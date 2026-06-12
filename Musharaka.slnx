@@ -1,0 +1,24 @@
+<Solution>
+    <Configurations>
+        <Platform Name="Any CPU" />
+    </Configurations>
+    <Folder Name="/src/">
+        <Project Path="src/Musharaka.Domain/Musharaka.Domain.csproj" />
+        <Project Path="src/Musharaka.Application/Musharaka.Application.csproj" />
+        <Project Path="src/Musharaka.EntityFrameworkCore/Musharaka.EntityFrameworkCore.csproj" />
+        <Project Path="src/Musharaka.Web/Musharaka.Web.csproj" />
+        <Project Path="src/Musharaka.Domain.Shared/Musharaka.Domain.Shared.csproj" />
+        <Project Path="src/Musharaka.Application.Contracts/Musharaka.Application.Contracts.csproj" />
+        <Project Path="src/Musharaka.HttpApi/Musharaka.HttpApi.csproj" />
+        <Project Path="src/Musharaka.HttpApi.Client/Musharaka.HttpApi.Client.csproj" />
+        <Project Path="src/Musharaka.DbMigrator/Musharaka.DbMigrator.csproj" />
+    </Folder>
+    <Folder Name="/test/">
+        <Project Path="test/Musharaka.Application.Tests/Musharaka.Application.Tests.csproj" />
+        <Project Path="test/Musharaka.Web.Tests/Musharaka.Web.Tests.csproj" />
+        <Project Path="test/Musharaka.EntityFrameworkCore.Tests/Musharaka.EntityFrameworkCore.Tests.csproj" />
+        <Project Path="test/Musharaka.TestBase/Musharaka.TestBase.csproj" />
+        <Project Path="test/Musharaka.Domain.Tests/Musharaka.Domain.Tests.csproj" />
+        <Project Path="test/Musharaka.HttpApi.Client.ConsoleTestApp/Musharaka.HttpApi.Client.ConsoleTestApp.csproj" />
+    </Folder>
+</Solution>

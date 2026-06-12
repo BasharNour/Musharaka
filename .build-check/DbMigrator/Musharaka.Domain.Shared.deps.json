@@ -1,0 +1,1384 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "Musharaka.Domain.Shared/1.0.0": {
+        "dependencies": {
+          "Microsoft.Extensions.FileProviders.Embedded": "10.0.7",
+          "Volo.Abp.AuditLogging.Domain.Shared": "10.4.1",
+          "Volo.Abp.BackgroundJobs.Domain.Shared": "10.4.1",
+          "Volo.Abp.BlobStoring.Database.Domain.Shared": "10.4.1",
+          "Volo.Abp.FeatureManagement.Domain.Shared": "10.4.1",
+          "Volo.Abp.GlobalFeatures": "10.4.1",
+          "Volo.Abp.Identity.Domain.Shared": "10.4.1",
+          "Volo.Abp.OpenIddict.Domain.Shared": "10.4.1",
+          "Volo.Abp.PermissionManagement.Domain.Shared": "10.4.1",
+          "Volo.Abp.SettingManagement.Domain.Shared": "10.4.1",
+          "Volo.Abp.TenantManagement.Domain.Shared": "10.4.1"
+        },
+        "runtime": {
+          "Musharaka.Domain.Shared.dll": {}
+        }
+      },
+      "JetBrains.Annotations/2025.2.2": {
+        "runtime": {
+          "lib/netstandard2.0/JetBrains.Annotations.dll": {
+            "assemblyVersion": "4242.42.42.42",
+            "fileVersion": "2025.2.2.0"
+          }
+        }
+      },
+      "Microsoft.AspNetCore.Authorization/10.0.7": {
+        "dependencies": {
+          "Microsoft.AspNetCore.Metadata": "10.0.7",
+          "Microsoft.Extensions.Diagnostics": "10.0.7",
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.7",
+          "Microsoft.Extensions.Options": "10.0.7"
+        },
+        "runtime": {
+          "lib/net10.0/Microsoft.AspNetCore.Authorization.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.726.21808"
+          }
+        }
+      },
+      "Microsoft.AspNetCore.Metadata/10.0.7": {
+        "runtime": {
+          "lib/net10.0/Microsoft.AspNetCore.Metadata.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.726.21808"
+          }
+        }
+      },
+      "Microsoft.Extensions.Configuration/10.0.7": {
+        "dependencies": {
+          "Microsoft.Extensions.Configuration.Abstractions": "10.0.7",
+          "Microsoft.Extensions.Primitives": "10.0.7"
+        },
+        "runtime": {
+          "lib/net10.0/Microsoft.Extensions.Configuration.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.726.21808"
+          }
+        }
+      },
+      "Microsoft.Extensions.Configuration.Abstractions/10.0.7": {
+        "dependencies": {
+          "Microsoft.Extensions.Primitives": "10.0.7"
+        },
+        "runtime": {
+          "lib/net10.0/Microsoft.Extensions.Configuration.Abstractions.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.726.21808"
+          }
+        }
+      },
+      "Microsoft.Extensions.Configuration.Binder/10.0.7": {
+        "dependencies": {
+          "Microsoft.Extensions.Configuration": "10.0.7",
+          "Microsoft.Extensions.Configuration.Abstractions": "10.0.7"
+        },
+        "runtime": {
+          "lib/net10.0/Microsoft.Extensions.Configuration.Binder.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.726.21808"
+          }
+        }
+      },
+      "Microsoft.Extensions.Configuration.CommandLine/10.0.7": {
+        "dependencies": {
+          "Microsoft.Extensions.Configuration": "10.0.7",
+          "Microsoft.Extensions.Configuration.Abstractions": "10.0.7"
+        },
+        "runtime": {
+          "lib/net10.0/Microsoft.Extensions.Configuration.CommandLine.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.726.21808"
+          }
+        }
+      },
+      "Microsoft.Extensions.Configuration.EnvironmentVariables/10.0.7": {
+        "dependencies": {
+          "Microsoft.Extensions.Configuration": "10.0.7",
+          "Microsoft.Extensions.Configuration.Abstractions": "10.0.7"
+        },
+        "runtime": {
+          "lib/net10.0/Microsoft.Extensions.Configuration.EnvironmentVariables.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.726.21808"
+          }
+        }
+      },
+      "Microsoft.Extensions.Configuration.FileExtensions/10.0.7": {
+        "dependencies": {
+          "Microsoft.Extensions.Configuration": "10.0.7",
+          "Microsoft.Extensions.Configuration.Abstractions": "10.0.7",
+          "Microsoft.Extensions.FileProviders.Abstractions": "10.0.7",
+          "Microsoft.Extensions.FileProviders.Physical": "10.0.7",
+          "Microsoft.Extensions.Primitives": "10.0.7"
+        },
+        "runtime": {
+          "lib/net10.0/Microsoft.Extensions.Configuration.FileExtensions.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.726.21808"
+          }
+        }
+      },
+      "Microsoft.Extensions.Configuration.Json/10.0.7": {
+        "dependencies": {
+          "Microsoft.Extensions.Configuration": "10.0.7",
+          "Microsoft.Extensions.Configuration.Abstractions": "10.0.7",
+          "Microsoft.Extensions.Configuration.FileExtensions": "10.0.7",
+          "Microsoft.Extensions.FileProviders.Abstractions": "10.0.7"
+        },
+        "runtime": {
+          "lib/net10.0/Microsoft.Extensions.Configuration.Json.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.726.21808"
+          }
+        }
+      },
+      "Microsoft.Extensions.Configuration.UserSecrets/10.0.7": {
+        "dependencies": {
+          "Microsoft.Extensions.Configuration.Abstractions": "10.0.7",
+          "Microsoft.Extensions.Configuration.Json": "10.0.7",
+          "Microsoft.Extensions.FileProviders.Abstractions": "10.0.7",
+          "Microsoft.Extensions.FileProviders.Physical": "10.0.7"
+        },
+        "runtime": {
+          "lib/net10.0/Microsoft.Extensions.Configuration.UserSecrets.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.726.21808"
+          }
+        }
+      },
+      "Microsoft.Extensions.DependencyInjection/10.0.7": {
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.7"
+        },
+        "runtime": {
+          "lib/net10.0/Microsoft.Extensions.DependencyInjection.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.726.21808"
+          }
+        }
+      },
+      "Microsoft.Extensions.DependencyInjection.Abstractions/10.0.7": {
+        "runtime": {
+          "lib/net10.0/Microsoft.Extensions.DependencyInjection.Abstractions.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.726.21808"
+          }
+        }
+      },
+      "Microsoft.Extensions.Diagnostics/10.0.7": {
+        "dependencies": {
+          "Microsoft.Extensions.Configuration": "10.0.7",
+          "Microsoft.Extensions.Diagnostics.Abstractions": "10.0.7",
+          "Microsoft.Extensions.Options.ConfigurationExtensions": "10.0.7"
+        },
+        "runtime": {
+          "lib/net10.0/Microsoft.Extensions.Diagnostics.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.726.21808"
+          }
+        }
+      },
+      "Microsoft.Extensions.Diagnostics.Abstractions/10.0.7": {
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.7",
+          "Microsoft.Extensions.Options": "10.0.7"
+        },
+        "runtime": {
+          "lib/net10.0/Microsoft.Extensions.Diagnostics.Abstractions.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.726.21808"
+          }
+        }
+      },
+      "Microsoft.Extensions.FileProviders.Abstractions/10.0.7": {
+        "dependencies": {
+          "Microsoft.Extensions.Primitives": "10.0.7"
+        },
+        "runtime": {
+          "lib/net10.0/Microsoft.Extensions.FileProviders.Abstractions.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.726.21808"
+          }
+        }
+      },
+      "Microsoft.Extensions.FileProviders.Composite/10.0.7": {
+        "dependencies": {
+          "Microsoft.Extensions.FileProviders.Abstractions": "10.0.7",
+          "Microsoft.Extensions.Primitives": "10.0.7"
+        },
+        "runtime": {
+          "lib/net10.0/Microsoft.Extensions.FileProviders.Composite.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.726.21808"
+          }
+        }
+      },
+      "Microsoft.Extensions.FileProviders.Embedded/10.0.7": {
+        "dependencies": {
+          "Microsoft.Extensions.FileProviders.Abstractions": "10.0.7"
+        },
+        "runtime": {
+          "lib/net10.0/Microsoft.Extensions.FileProviders.Embedded.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.726.21808"
+          }
+        }
+      },
+      "Microsoft.Extensions.FileProviders.Physical/10.0.7": {
+        "dependencies": {
+          "Microsoft.Extensions.FileProviders.Abstractions": "10.0.7",
+          "Microsoft.Extensions.FileSystemGlobbing": "10.0.7",
+          "Microsoft.Extensions.Primitives": "10.0.7"
+        },
+        "runtime": {
+          "lib/net10.0/Microsoft.Extensions.FileProviders.Physical.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.726.21808"
+          }
+        }
+      },
+      "Microsoft.Extensions.FileSystemGlobbing/10.0.7": {
+        "runtime": {
+          "lib/net10.0/Microsoft.Extensions.FileSystemGlobbing.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.726.21808"
+          }
+        }
+      },
+      "Microsoft.Extensions.Hosting.Abstractions/10.0.7": {
+        "dependencies": {
+          "Microsoft.Extensions.Configuration.Abstractions": "10.0.7",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.7",
+          "Microsoft.Extensions.Diagnostics.Abstractions": "10.0.7",
+          "Microsoft.Extensions.FileProviders.Abstractions": "10.0.7",
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.7"
+        },
+        "runtime": {
+          "lib/net10.0/Microsoft.Extensions.Hosting.Abstractions.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.726.21808"
+          }
+        }
+      },
+      "Microsoft.Extensions.Localization/10.0.7": {
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.7",
+          "Microsoft.Extensions.Localization.Abstractions": "10.0.7",
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.7",
+          "Microsoft.Extensions.Options": "10.0.7"
+        },
+        "runtime": {
+          "lib/net10.0/Microsoft.Extensions.Localization.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.726.21808"
+          }
+        }
+      },
+      "Microsoft.Extensions.Localization.Abstractions/10.0.7": {
+        "runtime": {
+          "lib/net10.0/Microsoft.Extensions.Localization.Abstractions.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.726.21808"
+          }
+        }
+      },
+      "Microsoft.Extensions.Logging/10.0.7": {
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection": "10.0.7",
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.7",
+          "Microsoft.Extensions.Options": "10.0.7"
+        },
+        "runtime": {
+          "lib/net10.0/Microsoft.Extensions.Logging.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.726.21808"
+          }
+        }
+      },
+      "Microsoft.Extensions.Logging.Abstractions/10.0.7": {
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.7"
+        },
+        "runtime": {
+          "lib/net10.0/Microsoft.Extensions.Logging.Abstractions.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.726.21808"
+          }
+        }
+      },
+      "Microsoft.Extensions.Options/10.0.7": {
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.7",
+          "Microsoft.Extensions.Primitives": "10.0.7"
+        },
+        "runtime": {
+          "lib/net10.0/Microsoft.Extensions.Options.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.726.21808"
+          }
+        }
+      },
+      "Microsoft.Extensions.Options.ConfigurationExtensions/10.0.7": {
+        "dependencies": {
+          "Microsoft.Extensions.Configuration.Abstractions": "10.0.7",
+          "Microsoft.Extensions.Configuration.Binder": "10.0.7",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.7",
+          "Microsoft.Extensions.Options": "10.0.7",
+          "Microsoft.Extensions.Primitives": "10.0.7"
+        },
+        "runtime": {
+          "lib/net10.0/Microsoft.Extensions.Options.ConfigurationExtensions.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.726.21808"
+          }
+        }
+      },
+      "Microsoft.Extensions.Primitives/10.0.7": {
+        "runtime": {
+          "lib/net10.0/Microsoft.Extensions.Primitives.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.726.21808"
+          }
+        }
+      },
+      "Microsoft.IdentityModel.Abstractions/8.16.0": {
+        "runtime": {
+          "lib/net10.0/Microsoft.IdentityModel.Abstractions.dll": {
+            "assemblyVersion": "8.16.0.0",
+            "fileVersion": "8.16.0.26043"
+          }
+        }
+      },
+      "Microsoft.IdentityModel.Logging/8.16.0": {
+        "dependencies": {
+          "Microsoft.IdentityModel.Abstractions": "8.16.0"
+        },
+        "runtime": {
+          "lib/net10.0/Microsoft.IdentityModel.Logging.dll": {
+            "assemblyVersion": "8.16.0.0",
+            "fileVersion": "8.16.0.26043"
+          }
+        }
+      },
+      "Microsoft.IdentityModel.Tokens/8.16.0": {
+        "dependencies": {
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.7",
+          "Microsoft.IdentityModel.Logging": "8.16.0"
+        },
+        "runtime": {
+          "lib/net10.0/Microsoft.IdentityModel.Tokens.dll": {
+            "assemblyVersion": "8.16.0.0",
+            "fileVersion": "8.16.0.26043"
+          }
+        }
+      },
+      "Nito.AsyncEx.Context/5.1.2": {
+        "dependencies": {
+          "Nito.AsyncEx.Tasks": "5.1.2"
+        },
+        "runtime": {
+          "lib/netstandard2.0/Nito.AsyncEx.Context.dll": {
+            "assemblyVersion": "5.1.2.0",
+            "fileVersion": "5.1.2.0"
+          }
+        }
+      },
+      "Nito.AsyncEx.Tasks/5.1.2": {
+        "dependencies": {
+          "Nito.Disposables": "2.2.1"
+        },
+        "runtime": {
+          "lib/netstandard2.0/Nito.AsyncEx.Tasks.dll": {
+            "assemblyVersion": "5.1.2.0",
+            "fileVersion": "5.1.2.0"
+          }
+        }
+      },
+      "Nito.Disposables/2.2.1": {
+        "runtime": {
+          "lib/netstandard2.1/Nito.Disposables.dll": {
+            "assemblyVersion": "2.2.1.0",
+            "fileVersion": "2.2.1.0"
+          }
+        }
+      },
+      "OpenIddict.Abstractions/7.5.0": {
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.7",
+          "Microsoft.Extensions.Primitives": "10.0.7",
+          "Microsoft.IdentityModel.Tokens": "8.16.0"
+        },
+        "runtime": {
+          "lib/net10.0/OpenIddict.Abstractions.dll": {
+            "assemblyVersion": "7.5.0.0",
+            "fileVersion": "7.500.26.22201"
+          }
+        }
+      },
+      "System.CodeDom/10.0.7": {
+        "runtime": {
+          "lib/net10.0/System.CodeDom.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.726.21808"
+          }
+        }
+      },
+      "System.Linq.Dynamic.Core/1.6.7": {
+        "runtime": {
+          "lib/net9.0/System.Linq.Dynamic.Core.dll": {
+            "assemblyVersion": "1.6.7.0",
+            "fileVersion": "1.6.7.0"
+          }
+        }
+      },
+      "System.Management/10.0.7": {
+        "dependencies": {
+          "System.CodeDom": "10.0.7"
+        },
+        "runtime": {
+          "lib/net10.0/System.Management.dll": {
+            "assemblyVersion": "10.0.0.7",
+            "fileVersion": "10.0.726.21808"
+          }
+        },
+        "runtimeTargets": {
+          "runtimes/win/lib/net10.0/System.Management.dll": {
+            "rid": "win",
+            "assetType": "runtime",
+            "assemblyVersion": "10.0.0.7",
+            "fileVersion": "10.0.726.21808"
+          }
+        }
+      },
+      "TimeZoneConverter/7.2.0": {
+        "runtime": {
+          "lib/net9.0/TimeZoneConverter.dll": {
+            "assemblyVersion": "7.2.0.0",
+            "fileVersion": "7.2.0.0"
+          }
+        }
+      },
+      "Volo.Abp.Auditing.Contracts/10.4.1": {
+        "dependencies": {
+          "Volo.Abp.Core": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.Auditing.Contracts.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      },
+      "Volo.Abp.AuditLogging.Domain.Shared/10.4.1": {
+        "dependencies": {
+          "Microsoft.Extensions.FileProviders.Embedded": "10.0.7",
+          "Volo.Abp.Localization": "10.4.1",
+          "Volo.Abp.Validation": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.AuditLogging.Domain.Shared.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      },
+      "Volo.Abp.Authorization.Abstractions/10.4.1": {
+        "dependencies": {
+          "Microsoft.AspNetCore.Authorization": "10.0.7",
+          "Volo.Abp.MultiTenancy.Abstractions": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.Authorization.Abstractions.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      },
+      "Volo.Abp.BackgroundJobs.Domain.Shared/10.4.1": {
+        "dependencies": {
+          "Volo.Abp.Core": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.BackgroundJobs.Domain.Shared.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      },
+      "Volo.Abp.BlobStoring.Database.Domain.Shared/10.4.1": {
+        "dependencies": {
+          "Volo.Abp.Validation": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.BlobStoring.Database.Domain.Shared.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      },
+      "Volo.Abp.Core/10.4.1": {
+        "dependencies": {
+          "JetBrains.Annotations": "2025.2.2",
+          "Microsoft.Extensions.Configuration.CommandLine": "10.0.7",
+          "Microsoft.Extensions.Configuration.EnvironmentVariables": "10.0.7",
+          "Microsoft.Extensions.Configuration.UserSecrets": "10.0.7",
+          "Microsoft.Extensions.DependencyInjection": "10.0.7",
+          "Microsoft.Extensions.Hosting.Abstractions": "10.0.7",
+          "Microsoft.Extensions.Localization": "10.0.7",
+          "Microsoft.Extensions.Logging": "10.0.7",
+          "Microsoft.Extensions.Options": "10.0.7",
+          "Microsoft.Extensions.Options.ConfigurationExtensions": "10.0.7",
+          "Nito.AsyncEx.Context": "5.1.2",
+          "System.Linq.Dynamic.Core": "1.6.7",
+          "System.Management": "10.0.7"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.Core.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      },
+      "Volo.Abp.Data/10.4.1": {
+        "dependencies": {
+          "Volo.Abp.EventBus.Abstractions": "10.4.1",
+          "Volo.Abp.ObjectExtending": "10.4.1",
+          "Volo.Abp.Uow": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.Data.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      },
+      "Volo.Abp.EventBus.Abstractions/10.4.1": {
+        "dependencies": {
+          "Volo.Abp.ObjectExtending": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.EventBus.Abstractions.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      },
+      "Volo.Abp.FeatureManagement.Domain.Shared/10.4.1": {
+        "dependencies": {
+          "Microsoft.Extensions.FileProviders.Embedded": "10.0.7",
+          "Volo.Abp.Json.SystemTextJson": "10.4.1",
+          "Volo.Abp.Validation": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.FeatureManagement.Domain.Shared.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      },
+      "Volo.Abp.Features/10.4.1": {
+        "dependencies": {
+          "Volo.Abp.Authorization.Abstractions": "10.4.1",
+          "Volo.Abp.Localization": "10.4.1",
+          "Volo.Abp.MultiTenancy": "10.4.1",
+          "Volo.Abp.Validation": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.Features.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      },
+      "Volo.Abp.GlobalFeatures/10.4.1": {
+        "dependencies": {
+          "Volo.Abp.Authorization.Abstractions": "10.4.1",
+          "Volo.Abp.Localization": "10.4.1",
+          "Volo.Abp.VirtualFileSystem": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.GlobalFeatures.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      },
+      "Volo.Abp.Identity.Domain.Shared/10.4.1": {
+        "dependencies": {
+          "Microsoft.Extensions.FileProviders.Embedded": "10.0.7",
+          "Volo.Abp.Auditing.Contracts": "10.4.1",
+          "Volo.Abp.Features": "10.4.1",
+          "Volo.Abp.Users.Domain.Shared": "10.4.1",
+          "Volo.Abp.Validation": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.Identity.Domain.Shared.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      },
+      "Volo.Abp.Json.Abstractions/10.4.1": {
+        "dependencies": {
+          "Volo.Abp.Core": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.Json.Abstractions.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      },
+      "Volo.Abp.Json.SystemTextJson/10.4.1": {
+        "dependencies": {
+          "Volo.Abp.Data": "10.4.1",
+          "Volo.Abp.Json.Abstractions": "10.4.1",
+          "Volo.Abp.Timing": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.Json.SystemTextJson.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      },
+      "Volo.Abp.Localization/10.4.1": {
+        "dependencies": {
+          "Volo.Abp.Localization.Abstractions": "10.4.1",
+          "Volo.Abp.Settings": "10.4.1",
+          "Volo.Abp.Threading": "10.4.1",
+          "Volo.Abp.VirtualFileSystem": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.Localization.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      },
+      "Volo.Abp.Localization.Abstractions/10.4.1": {
+        "dependencies": {
+          "Volo.Abp.Core": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.Localization.Abstractions.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      },
+      "Volo.Abp.MultiTenancy/10.4.1": {
+        "dependencies": {
+          "Volo.Abp.Data": "10.4.1",
+          "Volo.Abp.EventBus.Abstractions": "10.4.1",
+          "Volo.Abp.MultiTenancy.Abstractions": "10.4.1",
+          "Volo.Abp.Security": "10.4.1",
+          "Volo.Abp.Settings": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.MultiTenancy.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      },
+      "Volo.Abp.MultiTenancy.Abstractions/10.4.1": {
+        "dependencies": {
+          "Volo.Abp.Localization": "10.4.1",
+          "Volo.Abp.VirtualFileSystem": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.MultiTenancy.Abstractions.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      },
+      "Volo.Abp.ObjectExtending/10.4.1": {
+        "dependencies": {
+          "Volo.Abp.Localization.Abstractions": "10.4.1",
+          "Volo.Abp.Validation.Abstractions": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.ObjectExtending.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      },
+      "Volo.Abp.OpenIddict.Domain.Shared/10.4.1": {
+        "dependencies": {
+          "Microsoft.Extensions.FileProviders.Embedded": "10.0.7",
+          "OpenIddict.Abstractions": "7.5.0",
+          "Volo.Abp.Validation": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.OpenIddict.Domain.Shared.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      },
+      "Volo.Abp.PermissionManagement.Domain.Shared/10.4.1": {
+        "dependencies": {
+          "Microsoft.Extensions.FileProviders.Embedded": "10.0.7",
+          "Volo.Abp.Validation": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.PermissionManagement.Domain.Shared.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      },
+      "Volo.Abp.Security/10.4.1": {
+        "dependencies": {
+          "Volo.Abp.Core": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.Security.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      },
+      "Volo.Abp.SettingManagement.Domain.Shared/10.4.1": {
+        "dependencies": {
+          "Microsoft.Extensions.FileProviders.Embedded": "10.0.7",
+          "Volo.Abp.Features": "10.4.1",
+          "Volo.Abp.Localization": "10.4.1",
+          "Volo.Abp.Validation": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.SettingManagement.Domain.Shared.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      },
+      "Volo.Abp.Settings/10.4.1": {
+        "dependencies": {
+          "Volo.Abp.Data": "10.4.1",
+          "Volo.Abp.Localization.Abstractions": "10.4.1",
+          "Volo.Abp.Security": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.Settings.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      },
+      "Volo.Abp.TenantManagement.Domain.Shared/10.4.1": {
+        "dependencies": {
+          "Microsoft.Extensions.FileProviders.Embedded": "10.0.7",
+          "Volo.Abp.Auditing.Contracts": "10.4.1",
+          "Volo.Abp.Validation": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.TenantManagement.Domain.Shared.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      },
+      "Volo.Abp.Threading/10.4.1": {
+        "dependencies": {
+          "Volo.Abp.Core": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.Threading.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      },
+      "Volo.Abp.Timing/10.4.1": {
+        "dependencies": {
+          "TimeZoneConverter": "7.2.0",
+          "Volo.Abp.Localization": "10.4.1",
+          "Volo.Abp.Settings": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.Timing.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      },
+      "Volo.Abp.Uow/10.4.1": {
+        "dependencies": {
+          "Volo.Abp.Core": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.Uow.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      },
+      "Volo.Abp.Users.Domain.Shared/10.4.1": {
+        "dependencies": {
+          "Volo.Abp.Core": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.Users.Domain.Shared.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      },
+      "Volo.Abp.Validation/10.4.1": {
+        "dependencies": {
+          "Volo.Abp.Localization": "10.4.1",
+          "Volo.Abp.Validation.Abstractions": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.Validation.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      },
+      "Volo.Abp.Validation.Abstractions/10.4.1": {
+        "dependencies": {
+          "Volo.Abp.Core": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.Validation.Abstractions.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      },
+      "Volo.Abp.VirtualFileSystem/10.4.1": {
+        "dependencies": {
+          "Microsoft.Extensions.FileProviders.Composite": "10.0.7",
+          "Microsoft.Extensions.FileProviders.Embedded": "10.0.7",
+          "Microsoft.Extensions.FileProviders.Physical": "10.0.7",
+          "Volo.Abp.Core": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.VirtualFileSystem.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "Musharaka.Domain.Shared/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "JetBrains.Annotations/2025.2.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-0X56ZRizuHdrnPpgXjWV7f2tQO1FlQg5O1967OGKnI/4ZRNOK642J8L7brM1nYvrxTTU5TP1yRyXLRLaXLPQ8A==",
+      "path": "jetbrains.annotations/2025.2.2",
+      "hashPath": "jetbrains.annotations.2025.2.2.nupkg.sha512"
+    },
+    "Microsoft.AspNetCore.Authorization/10.0.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-1PoyntOWDXS0lzzs0NJyEq++d51B3JIEeZFBvMj6f0PHO5tNwXK5Sb5BhgHSuNFrYeiWD+KFUZSBu8KtslmBSg==",
+      "path": "microsoft.aspnetcore.authorization/10.0.7",
+      "hashPath": "microsoft.aspnetcore.authorization.10.0.7.nupkg.sha512"
+    },
+    "Microsoft.AspNetCore.Metadata/10.0.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-2R5OttDx1xwxcjp4Mhm/egEFtQBJq7haSX5L32QF7Q0wTN/PBdqEpuJoBnlvVVuph9gYz5jtWh2wpzz1tIFltg==",
+      "path": "microsoft.aspnetcore.metadata/10.0.7",
+      "hashPath": "microsoft.aspnetcore.metadata.10.0.7.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Configuration/10.0.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-wZbGh7J8R1vXN525O6d8dlcDTxhRTnd5MyW4LdfP5S0tSnTwTCseYSrq6g0Mxh7W9xn8P/2xPuf0D/m6k2dy2w==",
+      "path": "microsoft.extensions.configuration/10.0.7",
+      "hashPath": "microsoft.extensions.configuration.10.0.7.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Configuration.Abstractions/10.0.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-t56nEgvECcyLPojZIUFWJknQQDAbgfTf9J+QMYJE1YYvVgz69vN6B/AKL8Grvj3Lcnp8kTpNqwmwFhb3YLJmtQ==",
+      "path": "microsoft.extensions.configuration.abstractions/10.0.7",
+      "hashPath": "microsoft.extensions.configuration.abstractions.10.0.7.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Configuration.Binder/10.0.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-8bS1qIaRivny+WX+49pmeJ6iAylbtX8C0DLEcCQWZjdxQvLqaMssXiGD9P/6pYElrHbK5/nAHmjbQ8STqdMYeg==",
+      "path": "microsoft.extensions.configuration.binder/10.0.7",
+      "hashPath": "microsoft.extensions.configuration.binder.10.0.7.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Configuration.CommandLine/10.0.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-3lNjglxfFxOzI9zG+3HSg/YSGqo//8Fqw6u6iuIamZb4JCorbA3JLaeWOpfKTAPi2UJwaispOXWx14dUqcGz4A==",
+      "path": "microsoft.extensions.configuration.commandline/10.0.7",
+      "hashPath": "microsoft.extensions.configuration.commandline.10.0.7.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Configuration.EnvironmentVariables/10.0.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-TWto3imA+mJMLZI+5sbgLiFFoOFNFkizQYNaC5jTuiHKn3diwm1RN7mWDOEZN9kG2bixw7IvgpvtUG5/teSRzA==",
+      "path": "microsoft.extensions.configuration.environmentvariables/10.0.7",
+      "hashPath": "microsoft.extensions.configuration.environmentvariables.10.0.7.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Configuration.FileExtensions/10.0.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-qbZLvLsoTdArSloEnSxs21P781YUmwVmHc5NJPQD/ezAreQ7884z+6QfAZVKi86WAZtzx83jK2uC4itxOM44gQ==",
+      "path": "microsoft.extensions.configuration.fileextensions/10.0.7",
+      "hashPath": "microsoft.extensions.configuration.fileextensions.10.0.7.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Configuration.Json/10.0.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-64dimvyyKk0dbUbrLg/YCv4ugJ4sVz2aXLwfvZwR1EC4tJqW9ru/oVRcXwoJRa2lQGXtYtlpk4maWOeIb48tQw==",
+      "path": "microsoft.extensions.configuration.json/10.0.7",
+      "hashPath": "microsoft.extensions.configuration.json.10.0.7.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Configuration.UserSecrets/10.0.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-YqVIICoIdl0016wkeO2WQS+uEbEXbUhMLKdC5rZNl1X3nu59F+nwaAHdHjq/4OK+Cx31DYmNUSFh+MUot8qSDw==",
+      "path": "microsoft.extensions.configuration.usersecrets/10.0.7",
+      "hashPath": "microsoft.extensions.configuration.usersecrets.10.0.7.nupkg.sha512"
+    },
+    "Microsoft.Extensions.DependencyInjection/10.0.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-91F/o3emPV/+xY/ip3s2LqDNF14kjttlVtq0BXgg6p4MnCzeSZxnUJm+t6WRrtD3JdGo88/oX+z7OwK4y8PZuw==",
+      "path": "microsoft.extensions.dependencyinjection/10.0.7",
+      "hashPath": "microsoft.extensions.dependencyinjection.10.0.7.nupkg.sha512"
+    },
+    "Microsoft.Extensions.DependencyInjection.Abstractions/10.0.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-Z6mfFEaFcwCfSboxJwOLfu7/31npCY9q70WUamHW/vRQhDvBKOT4Vf9YkZj5J6hLvJpb0oDEYfHunQZj0xxvKw==",
+      "path": "microsoft.extensions.dependencyinjection.abstractions/10.0.7",
+      "hashPath": "microsoft.extensions.dependencyinjection.abstractions.10.0.7.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Diagnostics/10.0.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-l+smp1qPlU0OUXD0OGfdp7OUFrbdq7ZaP5T7m2WpfZ4RFKD7iG73BAT7tjSMxNmbSXkhAn1jYHOAqzYG1r9sNg==",
+      "path": "microsoft.extensions.diagnostics/10.0.7",
+      "hashPath": "microsoft.extensions.diagnostics.10.0.7.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Diagnostics.Abstractions/10.0.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-uJ9JP677y+uy+C0vtaSfi7XXgFAdz8DhU3M9lwwIXDfQKcyQ0yxM9DVYa0NXDtdVTYA2eBUtVFZ8LY0GCdeE/w==",
+      "path": "microsoft.extensions.diagnostics.abstractions/10.0.7",
+      "hashPath": "microsoft.extensions.diagnostics.abstractions.10.0.7.nupkg.sha512"
+    },
+    "Microsoft.Extensions.FileProviders.Abstractions/10.0.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-teioDgVpi8L186wUfrXQV1YuBt6lCSPmFZiMZo53+FZxHFjOV+f4GXo4LXgJ273Mku9//AdXWVjk9J7eJP6inw==",
+      "path": "microsoft.extensions.fileproviders.abstractions/10.0.7",
+      "hashPath": "microsoft.extensions.fileproviders.abstractions.10.0.7.nupkg.sha512"
+    },
+    "Microsoft.Extensions.FileProviders.Composite/10.0.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-WF+lmaHwk+zgOSv4eNeuDyyfqfDaaausNaOFJn1rtmVUWeej1OO6Udmg4fJDQu/sP6gDiWiwPOFey3dW6zqgNA==",
+      "path": "microsoft.extensions.fileproviders.composite/10.0.7",
+      "hashPath": "microsoft.extensions.fileproviders.composite.10.0.7.nupkg.sha512"
+    },
+    "Microsoft.Extensions.FileProviders.Embedded/10.0.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-Btm5vy3ZjIy4GwG5EGSnayiUrLeDsJ6n+RgaPs2xbjA53tXRTCtkZ9v086qHF71tJuVmQiJ8o0IXlm2XVibXJw==",
+      "path": "microsoft.extensions.fileproviders.embedded/10.0.7",
+      "hashPath": "microsoft.extensions.fileproviders.embedded.10.0.7.nupkg.sha512"
+    },
+    "Microsoft.Extensions.FileProviders.Physical/10.0.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-zhgWg/i0ECj5v0jLFBSZHplvc5ygCI91DR4nne+BP4XAKF5ycz0pEKnFiTw8C1jCABJEZsnBZh6pXAvn71kFmw==",
+      "path": "microsoft.extensions.fileproviders.physical/10.0.7",
+      "hashPath": "microsoft.extensions.fileproviders.physical.10.0.7.nupkg.sha512"
+    },
+    "Microsoft.Extensions.FileSystemGlobbing/10.0.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-NTUspqB+vH9g4wAD6KPOBx01xqYuKXR/cHXm449zpbq1GqfjdAxBmg7eJXrNsPw7SKwIdT2cJ05GxYVvc+lvsA==",
+      "path": "microsoft.extensions.filesystemglobbing/10.0.7",
+      "hashPath": "microsoft.extensions.filesystemglobbing.10.0.7.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Hosting.Abstractions/10.0.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-5s8d6qC6EA8UOI4wR/+zlsq7SXttJMRb9d7zvVZ7+bE3CQEfVtC9ITUDCommm87R1zzj6WJBbCnztuIJXnP3DA==",
+      "path": "microsoft.extensions.hosting.abstractions/10.0.7",
+      "hashPath": "microsoft.extensions.hosting.abstractions.10.0.7.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Localization/10.0.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-xUtyqnk0KSTrX1VZ7z++UlNcVqUQAlKgg2/NqTxmQbW9A26Ia3Zvkd1pIX71koue5F8FtV5pCZqsOlJOycvxMA==",
+      "path": "microsoft.extensions.localization/10.0.7",
+      "hashPath": "microsoft.extensions.localization.10.0.7.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Localization.Abstractions/10.0.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-UziyuPCVpRb0PJALYU3enqnYVvyIpdOpfe+DQca81aii1iQTeuxCroaCcOwJpzWUdKBusK9W/9s2G8Zrn+jIXQ==",
+      "path": "microsoft.extensions.localization.abstractions/10.0.7",
+      "hashPath": "microsoft.extensions.localization.abstractions.10.0.7.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Logging/10.0.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-hOeRIQ63GkgiYCB/MIFp+LQs8aXpJXpB55t6Aj37ab7t2/6WeFcPXxYM9hdy/o5tffzwf8mhqzLJP6mjGYCxjw==",
+      "path": "microsoft.extensions.logging/10.0.7",
+      "hashPath": "microsoft.extensions.logging.10.0.7.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Logging.Abstractions/10.0.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-tIEcQ2gvERrH2KiCjdsVcHGhXt9lIsuDStfOIeZWr7/fP8IXhGiYfx0/80PNI7WPO2IYuFtlZLSlnTS8+/Mchw==",
+      "path": "microsoft.extensions.logging.abstractions/10.0.7",
+      "hashPath": "microsoft.extensions.logging.abstractions.10.0.7.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Options/10.0.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-00SHUGTh2jSMvIr6x9Xwd2nE+B5/qFCO/9hDwUDhJsjYRDlADmaBZ7tqehXzBDsfjHSXJzuRHJzPYPPjphBQ7Q==",
+      "path": "microsoft.extensions.options/10.0.7",
+      "hashPath": "microsoft.extensions.options.10.0.7.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Options.ConfigurationExtensions/10.0.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-IT7f+EMXZtkjatEcF+o6aOw/7OE4etRrMiDGEWH/iiTu2R3uhC4NEQJCfHiibtX45U3sIQ5Fh6tbb1qaOz3YAg==",
+      "path": "microsoft.extensions.options.configurationextensions/10.0.7",
+      "hashPath": "microsoft.extensions.options.configurationextensions.10.0.7.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Primitives/10.0.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-D5M0Jr551iTgwkZMN9rm0pSkgNLj5quUWQUmQPMZh7k/bnvZTnXRGfE2KuvXf1EEjt/ofD9yw9IumpgdP9QCnw==",
+      "path": "microsoft.extensions.primitives/10.0.7",
+      "hashPath": "microsoft.extensions.primitives.10.0.7.nupkg.sha512"
+    },
+    "Microsoft.IdentityModel.Abstractions/8.16.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-gSxKLWRZzBpIsEoeUPkxfywNCCvRvl7hkq146XHPk5vOQc9izSf1I+uL1vh4y2U19QPxd9Z8K/8AdWyxYz2lSg==",
+      "path": "microsoft.identitymodel.abstractions/8.16.0",
+      "hashPath": "microsoft.identitymodel.abstractions.8.16.0.nupkg.sha512"
+    },
+    "Microsoft.IdentityModel.Logging/8.16.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-MTzXmETkNQPACR7/XCXM1OGM6oU9RkyibqeJRtO9Ndew2LnGjMf9Atqj2VSf4XC27X0FQycUAlzxxEgQMWn2xQ==",
+      "path": "microsoft.identitymodel.logging/8.16.0",
+      "hashPath": "microsoft.identitymodel.logging.8.16.0.nupkg.sha512"
+    },
+    "Microsoft.IdentityModel.Tokens/8.16.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-rtViGJcGsN7WcfUNErwNeQgjuU5cJNl6FDQsfi9TncwO+Epzn0FTfBsg3YuFW1Q0Ch/KPxaVdjLw3/+5Z5ceFQ==",
+      "path": "microsoft.identitymodel.tokens/8.16.0",
+      "hashPath": "microsoft.identitymodel.tokens.8.16.0.nupkg.sha512"
+    },
+    "Nito.AsyncEx.Context/5.1.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-rMwL7Nj3oNyvFu/jxUzQ/YBobEkM2RQHe+5mpCDRyq6mfD7vCj7Z3rjB6XgpM6Mqcx1CA2xGv0ascU/2Xk8IIg==",
+      "path": "nito.asyncex.context/5.1.2",
+      "hashPath": "nito.asyncex.context.5.1.2.nupkg.sha512"
+    },
+    "Nito.AsyncEx.Tasks/5.1.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-jEkCfR2/M26OK/U4G7SEN063EU/F4LiVA06TtpZILMdX/quIHCg+wn31Zerl2LC+u1cyFancjTY3cNAr2/89PA==",
+      "path": "nito.asyncex.tasks/5.1.2",
+      "hashPath": "nito.asyncex.tasks.5.1.2.nupkg.sha512"
+    },
+    "Nito.Disposables/2.2.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-6sZ5uynQeAE9dPWBQGKebNmxbY4xsvcc5VplB5WkYEESUS7oy4AwnFp0FhqxTSKm/PaFrFqLrYr696CYN8cugg==",
+      "path": "nito.disposables/2.2.1",
+      "hashPath": "nito.disposables.2.2.1.nupkg.sha512"
+    },
+    "OpenIddict.Abstractions/7.5.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-4m3smhkdeWITo1UWc3zYyGketh0ELn6UZRuZEnzcyS6fuflvl1MNSHbg1wPTTGldlxcq6VwWvVvKWyaTW/25Ig==",
+      "path": "openiddict.abstractions/7.5.0",
+      "hashPath": "openiddict.abstractions.7.5.0.nupkg.sha512"
+    },
+    "System.CodeDom/10.0.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-bwKU+E9lAt6wRDtSdPnmcnKEev5hpUrQOPBIOVYXfN69GQPYJv9IxeifiBOm53QzYmARUjEKNwPlFALE9Ab53Q==",
+      "path": "system.codedom/10.0.7",
+      "hashPath": "system.codedom.10.0.7.nupkg.sha512"
+    },
+    "System.Linq.Dynamic.Core/1.6.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-lH+YgtovXbxD6JImHl2VXUtXRUvN8BMEZB2ReZNvS+J5GnGGZV9ivxslQ2nJWmKlBjFTReAKsevnQKE4yLP2pA==",
+      "path": "system.linq.dynamic.core/1.6.7",
+      "hashPath": "system.linq.dynamic.core.1.6.7.nupkg.sha512"
+    },
+    "System.Management/10.0.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-urkYf/JYCGUSF7+95BF2yM5E+QwnpR1Sf23vBw/niZfNbIkxvwYgRV0eoOq5wmz44JLEZ2Jojxa6nvgkrPVGfg==",
+      "path": "system.management/10.0.7",
+      "hashPath": "system.management.10.0.7.nupkg.sha512"
+    },
+    "TimeZoneConverter/7.2.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-4Poqu79dTmacVETqUJ53g3x4U21V/cmWPSlehdsVE4Q00akavvlRq+SRjcg/CmfO9ibOCjRl6TeUV7hkC5RC4w==",
+      "path": "timezoneconverter/7.2.0",
+      "hashPath": "timezoneconverter.7.2.0.nupkg.sha512"
+    },
+    "Volo.Abp.Auditing.Contracts/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-ceZoMB7+65sjLgVSl3dm3R3jN+BfzZ8+qNlV3CrN3WPkjYOQrcKaGQqOOoLj3gwmEv99CzTQXorbhpMXdqpeDA==",
+      "path": "volo.abp.auditing.contracts/10.4.1",
+      "hashPath": "volo.abp.auditing.contracts.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.AuditLogging.Domain.Shared/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-LXebw47G5mBarxODT5QIlRJkIznehaWnh94Cad6kggwBJOA7aYDaNRhsdGFTiZcWyKbOm576TVFcoowiOJj0Uw==",
+      "path": "volo.abp.auditlogging.domain.shared/10.4.1",
+      "hashPath": "volo.abp.auditlogging.domain.shared.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.Authorization.Abstractions/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-pMwr8ZW1IrKNPFoYM5B1p5nQgCNlTZBegf3mB0V9G9ClN/f/ZoJ6lX84n67O91ClXUhR+ILRn0vTdAwFIqYn/Q==",
+      "path": "volo.abp.authorization.abstractions/10.4.1",
+      "hashPath": "volo.abp.authorization.abstractions.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.BackgroundJobs.Domain.Shared/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-ZWt9vQS5pHSr8xKPZBbcWhWLH8elZS0QyLZF8xwczyeuQv0utPiehp0ED51UNmKnvsHdo+Cgm28gU7YZxQ3TkQ==",
+      "path": "volo.abp.backgroundjobs.domain.shared/10.4.1",
+      "hashPath": "volo.abp.backgroundjobs.domain.shared.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.BlobStoring.Database.Domain.Shared/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-peeZFGdmm/TNp0ws4GtqQjTZV455RIJkwERoqHO5hDbYG/wLRKXi2mv0bkoFbN7fo4yLqMX5rxknflVjay9jNA==",
+      "path": "volo.abp.blobstoring.database.domain.shared/10.4.1",
+      "hashPath": "volo.abp.blobstoring.database.domain.shared.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.Core/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-TNmWjD8j/8s1V3OS9F9nNPmLQi8bz+ek5OEKUb6FOkF+rn08jgaknk+aMEdc4FufUBvWloQWgT5ZvdI4k+QcVw==",
+      "path": "volo.abp.core/10.4.1",
+      "hashPath": "volo.abp.core.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.Data/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-V7ffBZfwUI8neYvRm6lmjS5QIgvJYr80OJYfTboSvToDQ0OyHiH/gVA/rqJFthudqvmNKHmc7RBcBxxHrcg9/A==",
+      "path": "volo.abp.data/10.4.1",
+      "hashPath": "volo.abp.data.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.EventBus.Abstractions/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-fVa1o0EYBLLfROzC8vwowTjeEFGzbv1F7nEq5jkad5Oni3tsvADn2PKkxirfpEH3niADOAVRrcpusntv5/zbNQ==",
+      "path": "volo.abp.eventbus.abstractions/10.4.1",
+      "hashPath": "volo.abp.eventbus.abstractions.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.FeatureManagement.Domain.Shared/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-xyjuEQuqLdwUGYx6FsdFmnFOK1dFkMnDGShJD09MAyn0P0j90spiT4IyzXTSyo5iF2arRUHbOHgr84rnHvkBPA==",
+      "path": "volo.abp.featuremanagement.domain.shared/10.4.1",
+      "hashPath": "volo.abp.featuremanagement.domain.shared.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.Features/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-e1ITcUUixOm98WmVrcYczpf4GKYtug+EyfIlWX+M22SF515hAYI6NyTKwkBBkHDp8lBmqTOAWsTcc4alwrJXgw==",
+      "path": "volo.abp.features/10.4.1",
+      "hashPath": "volo.abp.features.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.GlobalFeatures/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-1cCewftWWDPnDxkG6S2Hxrp2l05SBW6QZgw2IfXHplZtSvfse0+VuDOfSNaCb89Be87L7DhtHEhvHbhopjQiVg==",
+      "path": "volo.abp.globalfeatures/10.4.1",
+      "hashPath": "volo.abp.globalfeatures.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.Identity.Domain.Shared/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-9Xt7umenohwGKIDJqIQR7yogO+/7hotUo1xtqYS3SmpF6Tlb41t+jYwH0G1E/4HSxfuOWARH5CdJAXYoauf80Q==",
+      "path": "volo.abp.identity.domain.shared/10.4.1",
+      "hashPath": "volo.abp.identity.domain.shared.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.Json.Abstractions/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-iBiOhUcZCbfAkFCNnxAKkDO7tu2nVL4lDSG2g0ewc3XQFuXYToeCONwtu02kGtFAx4CLQWyM3Dfm7qigpj616w==",
+      "path": "volo.abp.json.abstractions/10.4.1",
+      "hashPath": "volo.abp.json.abstractions.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.Json.SystemTextJson/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-+gtfVuHEM1cIBJcG3LJAN4vdBx31wgHiNYJlbjRtmHheysSvzn0uoXaeXklnoz9J8ma/nOP8ZUZpVRiKGcWu5Q==",
+      "path": "volo.abp.json.systemtextjson/10.4.1",
+      "hashPath": "volo.abp.json.systemtextjson.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.Localization/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-lTl4irsAPH8M8OvOB6WhyEHGYQTfZRPO+i0cG0benums6JYFubqufXI0cSxvsSkwd37w9QzWHx/6+i4fCTghxA==",
+      "path": "volo.abp.localization/10.4.1",
+      "hashPath": "volo.abp.localization.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.Localization.Abstractions/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-O/zxXXFTuA9aGEwRLLgEDMpzdW54UcMMnpZH4u/tvsODZAVa2k5ZI1cWV5fGvTLeIhPepdRztfJXDTVk/nYUYw==",
+      "path": "volo.abp.localization.abstractions/10.4.1",
+      "hashPath": "volo.abp.localization.abstractions.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.MultiTenancy/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-jWmZo7rA2ZLkyrWzJDdStWWDPkxqP5WziMnswFwsDDIGO9xSfpK/NBGygbuJHFy/IdDjtlA+36tZ/8PDz9hlEA==",
+      "path": "volo.abp.multitenancy/10.4.1",
+      "hashPath": "volo.abp.multitenancy.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.MultiTenancy.Abstractions/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-/UcW1rZVuK2HYoJxRT1X2C8jqEJTqkxZxSNQIvvc8MoEb3/EUsan97txAq3ynz8wCIQgyTKRprzvOT1Y7EvhUw==",
+      "path": "volo.abp.multitenancy.abstractions/10.4.1",
+      "hashPath": "volo.abp.multitenancy.abstractions.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.ObjectExtending/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-SvB9yBrSSq9vyuICp4A3WYv/SJZRyPToyuiTL38429BZ6uiBrcPoZrmTY69GKrlfuMeH7vPpb2gujFd3+IuXLQ==",
+      "path": "volo.abp.objectextending/10.4.1",
+      "hashPath": "volo.abp.objectextending.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.OpenIddict.Domain.Shared/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-xzZORYXXKX0VmIZTqTpW0Fm12HUKOnjacGGK6bOz19q9jkGOYNMXLvTaesPyT1c0aK6+wLiazm1EJIc+gX6fqA==",
+      "path": "volo.abp.openiddict.domain.shared/10.4.1",
+      "hashPath": "volo.abp.openiddict.domain.shared.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.PermissionManagement.Domain.Shared/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-0szx/mRVaZakGqWFJbnWhq+RpWUiQd1Y64eynAUrW3hXRKFRG1RBMBtLnqodDYCEAAVUlzXj4CFbQQRkYs2BzA==",
+      "path": "volo.abp.permissionmanagement.domain.shared/10.4.1",
+      "hashPath": "volo.abp.permissionmanagement.domain.shared.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.Security/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-zuGq2D8XlD49xQ0zYtHzuAv+fH018KBh1vhfru5JzUtalazoCED6J8x7GFDym+cT/vdSRwAVWNybFYKXKV0VWw==",
+      "path": "volo.abp.security/10.4.1",
+      "hashPath": "volo.abp.security.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.SettingManagement.Domain.Shared/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-2UtKrvITbeuk6FAUbXSCY+4ATCqYA7rU6z67XV2k6e4OXJavUQRINi7Q+mtFxUg7dS2+pv40xe9b+dYAY/FPUg==",
+      "path": "volo.abp.settingmanagement.domain.shared/10.4.1",
+      "hashPath": "volo.abp.settingmanagement.domain.shared.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.Settings/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-jA5cnqU8THLAsfFzyF8n9lsVzLbnSDl5vcko/XIt/ZuWd9GvBO3rT4cPeaCu7Glk5ijxHXmsBpAusRgBthmtFA==",
+      "path": "volo.abp.settings/10.4.1",
+      "hashPath": "volo.abp.settings.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.TenantManagement.Domain.Shared/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-zmsMuVeMY3gQkNCcKeQ42lqpC29ngA48pD7Na3iNq15oBw0xqcgq5yFy+9URDYDdCXV2x46DS4LOTkMgWYBY0g==",
+      "path": "volo.abp.tenantmanagement.domain.shared/10.4.1",
+      "hashPath": "volo.abp.tenantmanagement.domain.shared.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.Threading/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-NTGZj+JyKl/oqISNsbDQZzIadW7b0iydGM/9mSu8aaBiEjO4aLlmceIerfZBeuSg2hay1DeGeY7ns2vsr6MHuQ==",
+      "path": "volo.abp.threading/10.4.1",
+      "hashPath": "volo.abp.threading.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.Timing/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-ajioM4eaztxdNE6q9OA/AFs4FJ5ep3/zyB0rMHz4Rta7UHrEQn3C+rik1J4Vq8JpKs0lQHV8Nh5ue0ErdV/MaA==",
+      "path": "volo.abp.timing/10.4.1",
+      "hashPath": "volo.abp.timing.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.Uow/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-3LknTFH667luAXZMWz/0JlCRERUcj54XaFFXLgiGzIWrw285bIxE6KlFM/tUVTQh7daT15MsI7QMDt40o6AHww==",
+      "path": "volo.abp.uow/10.4.1",
+      "hashPath": "volo.abp.uow.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.Users.Domain.Shared/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-O3dqmRGKOHA+1kfTv0KT1iqXMzQ2RT68wIIqCQGpGpCtU9IS73Uvbcrd87TIWg8B3aEQNM/cf1uYSgp16KDEGw==",
+      "path": "volo.abp.users.domain.shared/10.4.1",
+      "hashPath": "volo.abp.users.domain.shared.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.Validation/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-+d72uMd/d1+istqLgzaQFrJJXnC0Jp0tRqVZURU05H1HTCDYI6UlmlL1WV30m29MmR8TsRlF6gHXvV9Cur7Haw==",
+      "path": "volo.abp.validation/10.4.1",
+      "hashPath": "volo.abp.validation.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.Validation.Abstractions/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-9gLbk9YnspG/+ghmqic7Hqerc08/UI20HiMKinsBdeQJAJN/1l41yn9t3TthD+6dChq8Gdvvu+mNC2ivuydziw==",
+      "path": "volo.abp.validation.abstractions/10.4.1",
+      "hashPath": "volo.abp.validation.abstractions.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.VirtualFileSystem/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-GlaXPF3V2mX6/DQp1TWYjIaFFF3BpRbz0dPgjkiRoXMITH0TxL1wGpkNTpBYXLri2QM3La65stTUGb0IeL0hbQ==",
+      "path": "volo.abp.virtualfilesystem/10.4.1",
+      "hashPath": "volo.abp.virtualfilesystem.10.4.1.nupkg.sha512"
+    }
+  }
+}

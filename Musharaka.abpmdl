@@ -1,0 +1,113 @@
+{
+  "template": "app",
+  "imports": {
+    "Volo.Abp.LeptonXLiteTheme": {
+      "version": "5.4.1",
+      "isInstalled": true,
+      "creationTime": "06/09/2026 20:22:34 +00:00"
+    },
+    "Volo.Abp.Account": {
+      "version": "10.4.1",
+      "isInstalled": true,
+      "creationTime": "06/09/2026 20:22:34 +00:00"
+    },
+    "Volo.Abp.OpenIddict": {
+      "version": "10.4.1",
+      "isInstalled": true,
+      "creationTime": "06/09/2026 20:22:34 +00:00"
+    },
+    "Volo.Abp.Identity": {
+      "version": "10.4.1",
+      "isInstalled": true,
+      "creationTime": "06/09/2026 20:22:34 +00:00"
+    },
+    "Volo.Abp.TenantManagement": {
+      "version": "10.4.1",
+      "isInstalled": true,
+      "creationTime": "06/09/2026 20:22:34 +00:00"
+    },
+    "Volo.Abp.SettingManagement": {
+      "version": "10.4.1",
+      "isInstalled": true,
+      "creationTime": "06/09/2026 20:22:34 +00:00"
+    },
+    "Volo.Abp.PermissionManagement": {
+      "version": "10.4.1",
+      "isInstalled": true,
+      "creationTime": "06/09/2026 20:22:34 +00:00"
+    },
+    "Volo.Abp.FeatureManagement": {
+      "version": "10.4.1",
+      "isInstalled": true,
+      "creationTime": "06/09/2026 20:22:34 +00:00"
+    }
+  },
+  "folders": {
+    "items": {
+      "src": {},
+      "test": {}
+    }
+  },
+  "packages": {
+    "Musharaka.Application": {
+      "path": "src/Musharaka.Application/Musharaka.Application.abppkg",
+      "folder": "src"
+    },
+    "Musharaka.Application.Tests": {
+      "path": "test/Musharaka.Application.Tests/Musharaka.Application.Tests.abppkg",
+      "folder": "test"
+    },
+    "Musharaka.Domain.Shared": {
+      "path": "src/Musharaka.Domain.Shared/Musharaka.Domain.Shared.abppkg",
+      "folder": "src"
+    },
+    "Musharaka.Application.Contracts": {
+      "path": "src/Musharaka.Application.Contracts/Musharaka.Application.Contracts.abppkg",
+      "folder": "src"
+    },
+    "Musharaka.HttpApi": {
+      "path": "src/Musharaka.HttpApi/Musharaka.HttpApi.abppkg",
+      "folder": "src"
+    },
+    "Musharaka.HttpApi.Client": {
+      "path": "src/Musharaka.HttpApi.Client/Musharaka.HttpApi.Client.abppkg",
+      "folder": "src"
+    },
+    "Musharaka.Web": {
+      "path": "src/Musharaka.Web/Musharaka.Web.abppkg",
+      "folder": "src"
+    },
+    "Musharaka.Web.Tests": {
+      "path": "test/Musharaka.Web.Tests/Musharaka.Web.Tests.abppkg",
+      "folder": "test"
+    },
+    "Musharaka.EntityFrameworkCore.Tests": {
+      "path": "test/Musharaka.EntityFrameworkCore.Tests/Musharaka.EntityFrameworkCore.Tests.abppkg",
+      "folder": "test"
+    },
+    "Musharaka.EntityFrameworkCore": {
+      "path": "src/Musharaka.EntityFrameworkCore/Musharaka.EntityFrameworkCore.abppkg",
+      "folder": "src"
+    },
+    "Musharaka.TestBase": {
+      "path": "test/Musharaka.TestBase/Musharaka.TestBase.abppkg",
+      "folder": "test"
+    },
+    "Musharaka.Domain.Tests": {
+      "path": "test/Musharaka.Domain.Tests/Musharaka.Domain.Tests.abppkg",
+      "folder": "test"
+    },
+    "Musharaka.HttpApi.Client.ConsoleTestApp": {
+      "path": "test/Musharaka.HttpApi.Client.ConsoleTestApp/Musharaka.HttpApi.Client.ConsoleTestApp.abppkg",
+      "folder": "test"
+    },
+    "Musharaka.DbMigrator": {
+      "path": "src/Musharaka.DbMigrator/Musharaka.DbMigrator.abppkg",
+      "folder": "src"
+    },
+    "Musharaka.Domain": {
+      "path": "src/Musharaka.Domain/Musharaka.Domain.abppkg",
+      "folder": "src"
+    }
+  }
+}
