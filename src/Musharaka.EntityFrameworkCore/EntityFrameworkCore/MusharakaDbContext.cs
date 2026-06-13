@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Volo.Abp.AuditLogging.EntityFrameworkCore;
+using Musharaka.Achievements;
 using Musharaka.Answers;
 using Musharaka.Books;
 using Musharaka.Challenges;
@@ -70,6 +71,10 @@ public class MusharakaDbContext :
     public DbSet<StudyChallenge> StudyChallenges { get; set; }
 
     public DbSet<ChallengeParticipant> ChallengeParticipants { get; set; }
+
+    public DbSet<AchievementRule> AchievementRules { get; set; }
+
+    public DbSet<CertificateRule> CertificateRules { get; set; }
 
     #region Entities from the modules
 
@@ -355,7 +360,32 @@ public class MusharakaDbContext :
             b.HasKey(x => new { x.ChallengeId, x.UserId });
             b.HasIndex(x => x.UserId);
         });
-        
+
+        builder.Entity<AchievementRule>(b =>
+        {
+            b.ToTable(MusharakaConsts.DbTablePrefix + "AchievementRules", MusharakaConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Code).IsRequired().HasMaxLength(AchievementConsts.MaxCodeLength);
+            b.Property(x => x.Title).IsRequired().HasMaxLength(AchievementConsts.MaxTitleLength);
+            b.Property(x => x.Description).IsRequired().HasMaxLength(AchievementConsts.MaxDescriptionLength);
+            b.Property(x => x.RequirementText).IsRequired().HasMaxLength(AchievementConsts.MaxRequirementTextLength);
+            b.Property(x => x.Icon).IsRequired().HasMaxLength(AchievementConsts.MaxIconLength);
+            b.HasIndex(x => x.Code).IsUnique();
+        });
+
+        builder.Entity<CertificateRule>(b =>
+        {
+            b.ToTable(MusharakaConsts.DbTablePrefix + "CertificateRules", MusharakaConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Code).IsRequired().HasMaxLength(AchievementConsts.MaxCodeLength);
+            b.Property(x => x.Title).IsRequired().HasMaxLength(AchievementConsts.MaxTitleLength);
+            b.Property(x => x.Description).IsRequired().HasMaxLength(AchievementConsts.MaxDescriptionLength);
+            b.Property(x => x.RequirementText).IsRequired().HasMaxLength(AchievementConsts.MaxRequirementTextLength);
+            b.Property(x => x.Level).IsRequired().HasMaxLength(AchievementConsts.MaxLevelLength);
+            b.Property(x => x.Icon).IsRequired().HasMaxLength(AchievementConsts.MaxIconLength);
+            b.HasIndex(x => x.Code).IsUnique();
+        });
+
         /* Configure your own tables/entities inside here */
 
         //builder.Entity<YourEntity>(b =>

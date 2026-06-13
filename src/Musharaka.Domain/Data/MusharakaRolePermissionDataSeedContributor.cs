@@ -116,7 +116,17 @@ public class MusharakaRolePermissionDataSeedContributor : IDataSeedContributor, 
             GroupName + ".Communities.Delete",
             GroupName + ".Challenges.Create",
             GroupName + ".Challenges.Edit",
-            GroupName + ".Challenges.Delete"
+            GroupName + ".Challenges.Delete",
+            GroupName + ".Achievements",
+            GroupName + ".Achievements.Manage",
+            GroupName + ".Achievements.Create",
+            GroupName + ".Achievements.Edit",
+            GroupName + ".Achievements.Delete",
+            GroupName + ".CertificateRules",
+            GroupName + ".CertificateRules.Manage",
+            GroupName + ".CertificateRules.Create",
+            GroupName + ".CertificateRules.Edit",
+            GroupName + ".CertificateRules.Delete"
         };
 
         foreach (var permission in adminOnlyPermissions)

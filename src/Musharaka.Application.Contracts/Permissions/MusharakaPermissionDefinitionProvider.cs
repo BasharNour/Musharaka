@@ -53,6 +53,18 @@ public class MusharakaPermissionDefinitionProvider : PermissionDefinitionProvide
 
         myGroup.AddPermission(MusharakaPermissions.Certificates.Default, L("Permission:Certificates"));
 
+        var achievementsPermission = myGroup.AddPermission(MusharakaPermissions.Achievements.Default, L("Permission:Achievements"));
+        achievementsPermission.AddChild(MusharakaPermissions.Achievements.Manage, L("Permission:Achievements.Manage"));
+        achievementsPermission.AddChild(MusharakaPermissions.Achievements.Create, L("Permission:Achievements.Create"));
+        achievementsPermission.AddChild(MusharakaPermissions.Achievements.Edit, L("Permission:Achievements.Edit"));
+        achievementsPermission.AddChild(MusharakaPermissions.Achievements.Delete, L("Permission:Achievements.Delete"));
+
+        var certificateRulesPermission = myGroup.AddPermission(MusharakaPermissions.CertificateRules.Default, L("Permission:CertificateRules"));
+        certificateRulesPermission.AddChild(MusharakaPermissions.CertificateRules.Manage, L("Permission:CertificateRules.Manage"));
+        certificateRulesPermission.AddChild(MusharakaPermissions.CertificateRules.Create, L("Permission:CertificateRules.Create"));
+        certificateRulesPermission.AddChild(MusharakaPermissions.CertificateRules.Edit, L("Permission:CertificateRules.Edit"));
+        certificateRulesPermission.AddChild(MusharakaPermissions.CertificateRules.Delete, L("Permission:CertificateRules.Delete"));
+
         var communitiesPermission = myGroup.AddPermission(MusharakaPermissions.Communities.Default, L("Permission:Communities"));
         communitiesPermission.AddChild(MusharakaPermissions.Communities.Create, L("Permission:Communities.Create"));
         communitiesPermission.AddChild(MusharakaPermissions.Communities.Edit, L("Permission:Communities.Edit"));

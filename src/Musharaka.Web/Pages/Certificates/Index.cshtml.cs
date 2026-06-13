@@ -5,7 +5,11 @@ namespace Musharaka.Web.Pages.Certificates;
 
 public class IndexModel : MusharakaPageModel
 {
-    public CertificateDto Certificate { get; set; }
+    public AchievementsPageDto Page { get; set; }
+
+    public AchievementsAdminDto Admin { get; set; }
+
+    public bool IsAdminView => Page?.IsAdminUser == true;
 
     private readonly ICertificateAppService _certificateAppService;
 
@@ -16,6 +20,11 @@ public class IndexModel : MusharakaPageModel
 
     public async Task OnGetAsync()
     {
-        Certificate = await _certificateAppService.GetMyCertificateAsync();
+        Page = await _certificateAppService.GetMyAchievementsAsync();
+
+        if (Page.IsAdminUser)
+        {
+            Admin = await _certificateAppService.GetAdminDashboardAsync();
+        }
     }
 }

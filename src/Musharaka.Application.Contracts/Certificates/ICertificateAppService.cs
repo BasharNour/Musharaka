@@ -41,4 +41,8 @@ public class CertificateDto
 public interface ICertificateAppService : IApplicationService
 {
     Task<CertificateDto> GetMyCertificateAsync();
+
+    Task<AchievementsPageDto> GetMyAchievementsAsync();
+
+    Task<AchievementsAdminDto> GetAdminDashboardAsync();
 }

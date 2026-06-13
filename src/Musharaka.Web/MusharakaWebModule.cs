@@ -194,6 +194,7 @@ public class MusharakaWebModule : AbpModule
                     bundle.AddFiles("/global-styles.css");
                     bundle.AddFiles("/css/musharaka-custom.css");
                     bundle.AddFiles("/css/musharaka-student.css");
+                    bundle.AddFiles("/css/musharaka-achievements.css");
                 }
             );
 
