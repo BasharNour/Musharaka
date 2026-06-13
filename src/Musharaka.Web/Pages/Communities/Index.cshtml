@@ -74,7 +74,7 @@
             @foreach (var community in Model.Communities)
             {
                 <div class="col-lg-4 col-md-6">
-                    <div class="mk-community-card @(community.IsMember ? "mk-community-card-joined" : "")">
+                    <div class="mk-community-card @(community.IsMember && !community.CanManage ? "mk-community-card-joined" : "")">
                         <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                             <h5 class="mb-0"><a href="/Communities/Detail?id=@community.Id">@community.Name</a></h5>
                             <span class="mk-meta-pill @(community.IsPublic ? "" : "mk-meta-pill-private")">
@@ -88,14 +88,59 @@
                                 <span class="mk-course-pill"><i class="fa fa-graduation-cap"></i>@community.CourseName</span>
                             }
                             <span class="mk-meta-pill"><i class="fa fa-users"></i>@community.MemberCount @L["Members"]</span>
-                            @if (community.IsMember)
+                            @if (community.IsMember && !community.CanManage)
                             {
                                 <span class="mk-badge"><i class="fa fa-check"></i>@L["Joined"]</span>
                             }
                         </div>
-                        <div class="d-flex gap-2">
-                            <a class="btn btn-sm btn-outline-primary" href="/Communities/Detail?id=@community.Id">@L["ViewCommunity"]</a>
-                            @if (!community.IsMember && await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Communities.Join))
+                        <div class="d-flex flex-wrap gap-2">
+                            <a class="btn btn-sm btn-outline-primary" href="/Communities/Detail?id=@community.Id">
+                                @((community.IsMember || community.CanManage) ? L["OpenCommunity"].Value : L["ViewCommunity"].Value)
+                            </a>
+                            @if (community.CanEdit)
+                            {
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-secondary edit-community-button"
+                                        data-community-id="@community.Id"
+                                        data-community-name="@community.Name"
+                                        data-community-description="@community.Description"
+                                        data-community-course-id="@community.CourseId"
+                                        data-community-rules="@community.Rules"
+                                        data-community-is-public="@(community.IsPublic ? "true" : "false")"
+                                        data-community-join-code="@community.JoinCode">
+                                    @L["Edit"]
+                                </button>
+                            }
+                            @if (community.CanDelete)
+                            {
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger delete-community-button"
+                                        data-community-id="@community.Id"
+                                        data-community-name="@community.Name">
+                                    @L["Delete"]
+                                </button>
+                            }
+                            @if (!community.CanManage && community.IsMember)
+                            {
+                                @if (community.CanLeave && await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Communities.Join))
+                                {
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-secondary leave-community-button"
+                                            data-community-id="@community.Id">
+                                        @L["LeaveCommunity"]
+                                    </button>
+                                }
+                                else if (community.IsOwner)
+                                {
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-secondary"
+                                            disabled
+                                            title="@L["CommunityOwnerCannotLeave"]">
+                                        @L["LeaveCommunity"]
+                                    </button>
+                                }
+                            }
+                            else if (community.CanJoin && await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Communities.Join))
                             {
                                 <button type="button"
                                         class="btn btn-sm btn-primary join-community-button"
@@ -142,6 +187,39 @@
                 <div class="form-text">@L["CreatePrivateCommunity"]</div>
             </div>
         </form>
+    </abp-modal-body>
+    <abp-modal-footer buttons="@(AbpModalButtons.Cancel|AbpModalButtons.Save)"></abp-modal-footer>
+</abp-modal>
+
+<abp-modal id="EditCommunityModal">
+    <abp-modal-header title="@L["EditCommunity"].Value"></abp-modal-header>
+    <abp-modal-body>
+        <input type="hidden" id="EditCommunityId" />
+        <div class="mb-3">
+            <label class="form-label" for="EditCommunityName">@L["Name"]</label>
+            <input type="text" id="EditCommunityName" class="form-control" required maxlength="128" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="EditCommunityDescription">@L["Description"]</label>
+            <textarea id="EditCommunityDescription" class="form-control" rows="3" maxlength="512"></textarea>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="EditCommunityCourseId">@L["Course"]</label>
+            <select id="EditCommunityCourseId" asp-items="Model.Courses" class="form-select"></select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="EditCommunityRules">@L["CommunityRules"]</label>
+            <textarea id="EditCommunityRules" class="form-control" rows="2" maxlength="2000"></textarea>
+        </div>
+        <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="EditCommunityIsPublic" />
+            <label class="form-check-label" for="EditCommunityIsPublic">@L["Public"]</label>
+        </div>
+        <div class="mb-3" id="EditJoinCodeGroup" style="display:none;">
+            <label class="form-label" for="EditCommunityJoinCode">@L["JoinCode"]</label>
+            <input type="text" id="EditCommunityJoinCode" class="form-control" maxlength="32" />
+            <div class="form-text">@L["CreatePrivateCommunity"]</div>
+        </div>
     </abp-modal-body>
     <abp-modal-footer buttons="@(AbpModalButtons.Cancel|AbpModalButtons.Save)"></abp-modal-footer>
 </abp-modal>

@@ -172,7 +172,7 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
 
     public async Task<List<CommunityPostDto>> GetPostsAsync(Guid communityId, Guid channelId)
     {
-        await EnsureMemberAsync(communityId);
+        await EnsureMemberOrManagerAsync(communityId);
 
         var posts = await _postRepository.GetListAsync(p =>
             p.CommunityId == communityId && p.ChannelId == channelId);
@@ -239,7 +239,7 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
             throw new AbpAuthorizationException();
         }
 
-        var joinCode = input.IsPublic ? null : input.JoinCode?.Trim();
+        var joinCode = input.IsPublic ? string.Empty : input.JoinCode?.Trim();
         if (!input.IsPublic && joinCode.IsNullOrWhiteSpace())
         {
             throw new UserFriendlyException(L["PrivateCommunityRequiresJoinCode"]);
@@ -252,7 +252,7 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
             input.CourseId,
             input.IsPublic,
             joinCode,
-            input.Rules?.Trim());
+            input.Rules?.Trim() ?? string.Empty);
 
         await _communityRepository.InsertAsync(community, autoSave: true);
 
@@ -261,6 +261,30 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
             autoSave: true);
 
         await CreateDefaultChannelsAsync(community.Id);
+
+        var dtos = await MapToDtosAsync(new List<StudyCommunity> { community });
+        return dtos[0];
+    }
+
+    [Authorize(MusharakaPermissions.Communities.Edit)]
+    public async Task<CommunityDto> UpdateAsync(Guid id, CreateCommunityDto input)
+    {
+        var community = await _communityRepository.GetAsync(id);
+
+        var joinCode = input.IsPublic ? string.Empty : input.JoinCode?.Trim();
+        if (!input.IsPublic && joinCode.IsNullOrWhiteSpace())
+        {
+            throw new UserFriendlyException(L["PrivateCommunityRequiresJoinCode"]);
+        }
+
+        community.Name = input.Name.Trim();
+        community.Description = input.Description?.Trim() ?? string.Empty;
+        community.CourseId = input.CourseId;
+        community.IsPublic = input.IsPublic;
+        community.JoinCode = joinCode;
+        community.Rules = input.Rules?.Trim() ?? string.Empty;
+
+        await _communityRepository.UpdateAsync(community, autoSave: true);
 
         var dtos = await MapToDtosAsync(new List<StudyCommunity> { community });
         return dtos[0];
@@ -285,6 +309,11 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
         if (!community.IsPublic)
         {
             var providedCode = input.JoinCode?.Trim() ?? string.Empty;
+            if (providedCode.IsNullOrWhiteSpace())
+            {
+                throw new UserFriendlyException(L["JoinCodeRequired"]);
+            }
+
             if (community.JoinCode.IsNullOrWhiteSpace() ||
                 !string.Equals(community.JoinCode, providedCode, StringComparison.OrdinalIgnoreCase))
             {
@@ -306,13 +335,14 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
         }
 
         var userId = CurrentUser.GetId();
+        var community = await _communityRepository.GetAsync(id);
         var membership = await _memberRepository.FindAsync(m => m.CommunityId == id && m.UserId == userId);
         if (membership == null)
         {
             return;
         }
 
-        if (membership.IsOwner)
+        if (membership.IsOwner || community.CreatorId == userId)
         {
             throw new UserFriendlyException(L["CommunityOwnerCannotLeave"]);
         }
@@ -320,10 +350,10 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
         await _memberRepository.DeleteAsync(membership, autoSave: true);
     }
 
+    [Authorize(MusharakaPermissions.Communities.Delete)]
     public async Task DeleteAsync(Guid id)
     {
         var community = await _communityRepository.GetAsync(id);
-        await EnsureCommunityOwnerOrAdminAsync(community);
 
         await DeleteCommunityChildrenAsync(id);
         await _memberRepository.DeleteAsync(m => m.CommunityId == id);
@@ -333,7 +363,7 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
     [Authorize(MusharakaPermissions.Communities.Join)]
     public async Task<CommunityPostDto> CreatePostAsync(CreateCommunityPostDto input)
     {
-        await EnsureMemberAsync(input.CommunityId);
+        await EnsureMemberOrManagerAsync(input.CommunityId);
 
         var channel = await _channelRepository.GetAsync(input.ChannelId);
         if (channel.CommunityId != input.CommunityId)
@@ -360,7 +390,7 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
     public async Task<CommunityPostDto> UpdatePostAsync(Guid id, UpdateCommunityPostDto input)
     {
         var post = await _postRepository.GetAsync(id);
-        await EnsureMemberAsync(post.CommunityId);
+        await EnsureMemberOrManagerAsync(post.CommunityId);
         await EnsurePostOwnerOrAdminAsync(post);
 
         var channel = await _channelRepository.GetAsync(post.ChannelId);
@@ -379,7 +409,7 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
     public async Task DeletePostAsync(Guid id)
     {
         var post = await _postRepository.GetAsync(id);
-        await EnsureMemberAsync(post.CommunityId);
+        await EnsureMemberOrManagerAsync(post.CommunityId);
         await EnsurePostOwnerOrAdminAsync(post);
 
         await _postRepository.DeleteAsync(post, autoSave: true);
@@ -432,9 +462,9 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
         }
     }
 
-    private async Task EnsureMemberOrPublicOverviewAsync(Guid communityId)
+    private async Task EnsureMemberOrManagerAsync(Guid communityId)
     {
-        if (!CurrentUser.IsAuthenticated)
+        if (await CanManageCommunityAsync(communityId))
         {
             return;
         }
@@ -465,29 +495,6 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
         }
 
         if (await CanManageCommunityAsync(post.CommunityId))
-        {
-            return;
-        }
-
-        throw new AbpAuthorizationException();
-    }
-
-    private async Task EnsureCommunityOwnerOrAdminAsync(StudyCommunity community)
-    {
-        if (await _permissionChecker.IsGrantedAsync(MusharakaPermissions.Communities.Delete))
-        {
-            return;
-        }
-
-        if (!CurrentUser.IsAuthenticated)
-        {
-            throw new AbpAuthorizationException();
-        }
-
-        var membership = await _memberRepository.FindAsync(m =>
-            m.CommunityId == community.Id && m.UserId == CurrentUser.GetId());
-
-        if (membership?.IsOwner == true)
         {
             return;
         }
@@ -565,6 +572,8 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
 
         var currentUserId = CurrentUser.Id;
         var canManageGlobal = await _permissionChecker.IsGrantedAsync(MusharakaPermissions.Communities.Manage);
+        var canEditGlobal = await _permissionChecker.IsGrantedAsync(MusharakaPermissions.Communities.Edit);
+        var canDeleteGlobal = await _permissionChecker.IsGrantedAsync(MusharakaPermissions.Communities.Delete);
 
         return communities.Select(community =>
         {
@@ -572,6 +581,9 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
             var myMembership = currentUserId.HasValue
                 ? communityMembers.FirstOrDefault(m => m.UserId == currentUserId.Value)
                 : null;
+            var isCreator = currentUserId.HasValue && community.CreatorId == currentUserId.Value;
+            var isOwner = (myMembership?.IsOwner ?? false) || isCreator;
+            var canManage = canManageGlobal || isOwner;
 
             return new CommunityDto
             {
@@ -583,11 +595,17 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
                     ? courseMap.GetValueOrDefault(community.CourseId.Value, string.Empty)
                     : string.Empty,
                 IsPublic = community.IsPublic,
+                JoinCode = canEditGlobal ? community.JoinCode : null,
                 Rules = community.Rules,
                 MemberCount = communityMembers.Count,
                 IsMember = myMembership != null,
-                IsOwner = myMembership?.IsOwner ?? false,
-                CanManage = canManageGlobal || (myMembership?.IsOwner ?? false),
+                IsOwner = isOwner,
+                IsCreator = isCreator,
+                CanJoin = myMembership == null && !canManage,
+                CanLeave = myMembership != null && !myMembership.IsOwner && !isCreator && !canManageGlobal,
+                CanManage = canManage,
+                CanEdit = canEditGlobal,
+                CanDelete = canDeleteGlobal,
                 CreationTime = community.CreationTime,
                 CreatorId = community.CreatorId
             };
