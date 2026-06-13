@@ -88,7 +88,6 @@ public class MusharakaRolePermissionDataSeedContributor : IDataSeedContributor, 
             GroupName + ".Profile",
             GroupName + ".Certificates",
             GroupName + ".Communities",
-            GroupName + ".Communities.Create",
             GroupName + ".Communities.Join",
             GroupName + ".Challenges",
             GroupName + ".Challenges.Join",
@@ -111,9 +110,13 @@ public class MusharakaRolePermissionDataSeedContributor : IDataSeedContributor, 
             GroupName + ".Tags.Edit",
             GroupName + ".Tags.Delete",
             GroupName + ".Dashboard",
+            GroupName + ".Communities.Create",
+            GroupName + ".Communities.Edit",
             GroupName + ".Communities.Manage",
             GroupName + ".Communities.Delete",
-            GroupName + ".Challenges.Create"
+            GroupName + ".Challenges.Create",
+            GroupName + ".Challenges.Edit",
+            GroupName + ".Challenges.Delete"
         };
 
         foreach (var permission in adminOnlyPermissions)

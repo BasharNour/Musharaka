@@ -20,6 +20,8 @@ public class CommunityDto : AuditedEntityDto<Guid>
 
     public bool IsPublic { get; set; }
 
+    public string? JoinCode { get; set; }
+
     public string Rules { get; set; }
 
     public int MemberCount { get; set; }
@@ -28,7 +30,17 @@ public class CommunityDto : AuditedEntityDto<Guid>
 
     public bool IsOwner { get; set; }
 
+    public bool IsCreator { get; set; }
+
+    public bool CanJoin { get; set; }
+
+    public bool CanLeave { get; set; }
+
     public bool CanManage { get; set; }
+
+    public bool CanEdit { get; set; }
+
+    public bool CanDelete { get; set; }
 }
 
 public class CommunityMemberDto
@@ -103,7 +115,7 @@ public class CreateCommunityDto
     public bool IsPublic { get; set; } = true;
 
     [StringLength(CommunityConsts.MaxJoinCodeLength)]
-    public string JoinCode { get; set; }
+    public string? JoinCode { get; set; }
 
     [StringLength(CommunityConsts.MaxRulesLength)]
     public string Rules { get; set; }
@@ -114,7 +126,7 @@ public class JoinCommunityDto
     public Guid CommunityId { get; set; }
 
     [StringLength(CommunityConsts.MaxJoinCodeLength)]
-    public string JoinCode { get; set; }
+    public string? JoinCode { get; set; }
 }
 
 public class CreateCommunityPostDto
@@ -171,6 +183,8 @@ public interface ICommunityAppService : IApplicationService
     Task<List<QuestionDto>> GetRelatedQuestionsAsync(Guid communityId, int maxResultCount = 5);
 
     Task<CommunityDto> CreateAsync(CreateCommunityDto input);
+
+    Task<CommunityDto> UpdateAsync(Guid id, CreateCommunityDto input);
 
     Task JoinAsync(JoinCommunityDto input);
 

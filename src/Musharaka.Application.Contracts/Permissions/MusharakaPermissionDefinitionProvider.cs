@@ -55,12 +55,15 @@ public class MusharakaPermissionDefinitionProvider : PermissionDefinitionProvide
 
         var communitiesPermission = myGroup.AddPermission(MusharakaPermissions.Communities.Default, L("Permission:Communities"));
         communitiesPermission.AddChild(MusharakaPermissions.Communities.Create, L("Permission:Communities.Create"));
+        communitiesPermission.AddChild(MusharakaPermissions.Communities.Edit, L("Permission:Communities.Edit"));
         communitiesPermission.AddChild(MusharakaPermissions.Communities.Join, L("Permission:Communities.Join"));
         communitiesPermission.AddChild(MusharakaPermissions.Communities.Manage, L("Permission:Communities.Manage"));
         communitiesPermission.AddChild(MusharakaPermissions.Communities.Delete, L("Permission:Communities.Delete"));
 
         var challengesPermission = myGroup.AddPermission(MusharakaPermissions.Challenges.Default, L("Permission:Challenges"));
         challengesPermission.AddChild(MusharakaPermissions.Challenges.Create, L("Permission:Challenges.Create"));
+        challengesPermission.AddChild(MusharakaPermissions.Challenges.Edit, L("Permission:Challenges.Edit"));
+        challengesPermission.AddChild(MusharakaPermissions.Challenges.Delete, L("Permission:Challenges.Delete"));
         challengesPermission.AddChild(MusharakaPermissions.Challenges.Join, L("Permission:Challenges.Join"));
 
         myGroup.AddPermission(MusharakaPermissions.AiAssistant.Default, L("Permission:AiAssistant"));

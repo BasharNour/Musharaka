@@ -12,6 +12,20 @@
 @{
     PageLayout.Content.Title = L["Menu:Challenges"].Value;
     PageLayout.Content.MenuItemName = MusharakaMenus.Challenges;
+    var canCreate = await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Challenges.Create);
+    var canEdit = await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Challenges.Edit);
+    var canDelete = await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Challenges.Delete);
+    var canManageChallenges = canCreate || canEdit || canDelete;
+}
+
+@section scripts {
+    <abp-script src="/Pages/Challenges/Index.js" />
+    @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+    {
+        <script>
+            abp.notify.success('@Model.StatusMessage');
+        </script>
+    }
 }
 
 <div class="mk-page mk-student-page">
@@ -20,16 +34,31 @@
             <h2>@L["Challenges"]</h2>
             <p class="mk-page-subtitle">@L["ChallengesPageSubtitle"]</p>
         </div>
+        @if (canCreate)
+        {
+            <abp-button id="NewChallengeButton"
+                        text="@L["NewChallenge"].Value"
+                        icon="plus"
+                        button-type="Primary" />
+        }
     </div>
 
     <div class="row g-3">
         @foreach (var challenge in Model.Challenges)
         {
             <div class="col-lg-6">
-                <div class="mk-challenge-card">
+                <div class="mk-challenge-card @(challenge.IsJoined ? "mk-challenge-card-joined" : "")">
                     <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                         <h5 class="mb-0">@challenge.Title</h5>
-                        @if (challenge.IsEnded)
+                        @if (challenge.IsCompleted)
+                        {
+                            <span class="mk-badge mk-badge-success"><i class="fa fa-check-circle"></i>@L["ChallengeCompleted"]</span>
+                        }
+                        else if (challenge.IsJoined)
+                        {
+                            <span class="mk-badge mk-badge-progress"><i class="fa fa-chart-line"></i>@L["ChallengeInProgress"] — @challenge.CurrentScore / @challenge.TargetScore</span>
+                        }
+                        else if (challenge.IsEnded)
                         {
                             <span class="mk-status mk-status-2">@L["ChallengeEnded"]</span>
                         }
@@ -41,7 +70,7 @@
                     <p class="mk-muted">@challenge.Description</p>
                     <div class="d-flex flex-wrap gap-2 mb-3">
                         <span class="mk-meta-pill"><i class="fa fa-bullseye"></i>@L["TargetScore"]: @challenge.TargetScore</span>
-                        <span class="mk-meta-pill"><i class="fa fa-users"></i>@challenge.ParticipantCount @L["Participants"]</span>
+                        <span class="mk-meta-pill"><i class="fa fa-users"></i>@challenge.ParticipantsCount @L["Participants"]</span>
                     </div>
                     <div class="small mk-muted mb-3">
                         @challenge.StartDate.ToString("d") - @challenge.EndDate.ToString("d")
@@ -61,28 +90,59 @@
                         </ol>
                     }
 
-                    @if (!challenge.IsJoined && await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Challenges.Join))
+                    @if (challenge.IsJoined)
                     {
-                        <form method="post" asp-page-handler="Join">
-                            <input type="hidden" name="id" value="@challenge.Id" />
-                            <button type="submit" class="btn btn-sm btn-primary">@L["JoinChallenge"]</button>
-                        </form>
+                        <div class="mk-progress-wrap mb-3">
+                            <div class="mk-progress-label">@L["ChallengeInProgress"] — @challenge.CurrentScore / @challenge.TargetScore</div>
+                            <div class="progress mk-progress">
+                                <div class="progress-bar"
+                                     role="progressbar"
+                                     style="width:@Math.Min(100, challenge.TargetScore == 0 ? 0 : (challenge.CurrentScore * 100 / challenge.TargetScore))%">
+                                </div>
+                            </div>
+                        </div>
                     }
-                    else if (challenge.IsJoined)
-                    {
-                        @if (challenge.IsTargetReached)
+
+                    <div class="d-flex flex-wrap gap-2">
+                        @if (canEdit)
                         {
-                            <span class="mk-badge"><i class="fa fa-trophy"></i>@L["ChallengeTargetReached"] (@challenge.MyScore / @challenge.TargetScore)</span>
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-primary edit-challenge-button"
+                                    data-challenge-id="@challenge.Id">
+                                @L["Edit"]
+                            </button>
                         }
-                        else if (challenge.IsEnded)
+                        @if (canDelete)
                         {
-                            <span class="mk-badge"><i class="fa fa-flag-checkered"></i>@L["Joined"] — @challenge.MyScore / @challenge.TargetScore</span>
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-danger delete-challenge-button"
+                                    data-challenge-id="@challenge.Id"
+                                    data-challenge-title="@challenge.Title">
+                                @L["Delete"]
+                            </button>
                         }
-                        else
+
+                        @if (!canManageChallenges && challenge.CanJoin && await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Challenges.Join))
                         {
-                            <span class="mk-badge"><i class="fa fa-chart-line"></i>@L["ChallengeInProgress"] — @challenge.MyScore / @challenge.TargetScore</span>
+                            <form method="post" asp-page-handler="Join">
+                                <input type="hidden" name="id" value="@challenge.Id" />
+                                <button type="submit" class="btn btn-sm btn-primary">@L["JoinChallenge"]</button>
+                            </form>
                         }
-                    }
+                        else if (!canManageChallenges && challenge.CanLeave && await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Challenges.Join))
+                        {
+                            <form method="post"
+                                  asp-page-handler="Leave"
+                                  onsubmit="return confirm('@L["LeaveChallengeConfirmationMessage"]');">
+                                <input type="hidden" name="id" value="@challenge.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">@L["LeaveChallenge"]</button>
+                            </form>
+                        }
+                        else if (!canManageChallenges && challenge.IsCompleted)
+                        {
+                            <span class="mk-badge mk-badge-success"><i class="fa fa-trophy"></i>@L["ChallengeCompleted"]</span>
+                        }
+                    </div>
                 </div>
             </div>
         }

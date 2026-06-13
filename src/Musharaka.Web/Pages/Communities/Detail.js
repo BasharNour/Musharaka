@@ -61,6 +61,64 @@
         });
     });
 
+    $('#DetailEditCommunityButton').on('click', function () {
+        $('#DetailEditCommunityModal').modal('show');
+    });
+
+    $('#DetailEditCommunityIsPublic').on('change', function () {
+        $('#DetailEditJoinCodeGroup').toggle(!this.checked);
+    });
+
+    $('#DetailEditCommunityModal').on('click', '.btn-primary', function (e) {
+        if ($(e.target).closest('[data-bs-dismiss]').length) {
+            return;
+        }
+
+        var isPublic = $('#DetailEditCommunityIsPublic').is(':checked');
+        communityService.update($('#DetailCommunityId').val(), {
+            name: $('#DetailEditCommunityName').val(),
+            description: $('#DetailEditCommunityDescription').val(),
+            courseId: $('#DetailEditCommunityCourseId').val() || null,
+            rules: $('#DetailEditCommunityRules').val(),
+            isPublic: isPublic,
+            joinCode: isPublic ? '' : $('#DetailEditCommunityJoinCode').val()
+        }).then(function () {
+            abp.notify.success(l('CommunityUpdatedSuccessfully'));
+            location.reload();
+        });
+    });
+
+    $('#DetailDeleteCommunityButton').on('click', function () {
+        var communityId = $(this).attr('data-community-id');
+        var communityName = $(this).attr('data-community-name');
+
+        abp.message.confirm(l('CommunityDeletionConfirmationMessage', communityName)).then(function (confirmed) {
+            if (!confirmed) {
+                return;
+            }
+
+            communityService.delete(communityId).then(function () {
+                abp.notify.success(l('CommunityDeletedSuccessfully'));
+                window.location = abp.appPath + 'Communities';
+            });
+        });
+    });
+
+    $('#DetailLeaveCommunityButton').on('click', function () {
+        var communityId = $(this).attr('data-community-id');
+
+        abp.message.confirm(l('LeaveCommunityConfirmationMessage')).then(function (confirmed) {
+            if (!confirmed) {
+                return;
+            }
+
+            communityService.leave(communityId).then(function () {
+                abp.notify.success(l('LeftCommunitySuccessfully'));
+                window.location = abp.appPath + 'Communities';
+            });
+        });
+    });
+
     $('#DetailJoinPrivateButton').on('click', function () {
         $('#DetailJoinCommunityId').val($(this).data('community-id'));
         $('#DetailJoinCodeInput').val('');
@@ -72,9 +130,15 @@
             return;
         }
 
+        var joinCode = $('#DetailJoinCodeInput').val();
+        if (!joinCode || !joinCode.trim()) {
+            abp.message.warn(l('JoinCodeRequired'));
+            return;
+        }
+
         communityService.join({
             communityId: $('#DetailJoinCommunityId').val(),
-            joinCode: $('#DetailJoinCodeInput').val()
+            joinCode: joinCode.trim()
         }).then(function () {
             abp.notify.success(l('JoinedCommunitySuccessfully'));
             location.reload();

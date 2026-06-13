@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Musharaka.Communities;
+using Musharaka.Courses;
 using Musharaka.Questions;
 
 namespace Musharaka.Web.Pages.Communities;
@@ -28,13 +30,19 @@ public class DetailModel : MusharakaPageModel
 
     public List<QuestionDto> RelatedQuestions { get; set; } = new();
 
+    public List<SelectListItem> Courses { get; set; } = new();
+
     public CommunityChannelDto SelectedChannel { get; set; }
 
     private readonly ICommunityAppService _communityAppService;
+    private readonly ICourseAppService _courseAppService;
 
-    public DetailModel(ICommunityAppService communityAppService)
+    public DetailModel(
+        ICommunityAppService communityAppService,
+        ICourseAppService courseAppService)
     {
         _communityAppService = communityAppService;
+        _courseAppService = courseAppService;
     }
 
     public async Task OnGetAsync()
@@ -44,12 +52,13 @@ public class DetailModel : MusharakaPageModel
         Channels = await _communityAppService.GetChannelsAsync(Id);
         Resources = await _communityAppService.GetResourcesAsync(Id);
         RelatedQuestions = await _communityAppService.GetRelatedQuestionsAsync(Id);
+        await LoadCoursesAsync();
 
         SelectedChannel = ChannelId.HasValue
             ? Channels.FirstOrDefault(c => c.Id == ChannelId.Value)
             : Channels.FirstOrDefault();
 
-        if (Community.IsMember && SelectedChannel != null)
+        if ((Community.IsMember || Community.CanManage) && SelectedChannel != null)
         {
             Posts = await _communityAppService.GetPostsAsync(Id, SelectedChannel.Id);
         }
@@ -69,5 +78,19 @@ public class DetailModel : MusharakaPageModel
     {
         await _communityAppService.LeaveAsync(id);
         return RedirectToPage("/Communities/Index");
+    }
+
+    private async Task LoadCoursesAsync()
+    {
+        var courses = await _courseAppService.GetListAsync(new CourseListFilterDto
+        {
+            MaxResultCount = 100
+        });
+
+        Courses = new List<SelectListItem> { new(L["AllCourses"].Value, "") };
+        Courses.AddRange(courses.Items.Select(c => new SelectListItem(c.Name, c.Id.ToString())
+        {
+            Selected = Community?.CourseId == c.Id
+        }));
     }
 }

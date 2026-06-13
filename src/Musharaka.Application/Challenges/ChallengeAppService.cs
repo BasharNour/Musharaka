@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Musharaka.Permissions;
 using Musharaka.Reputation;
+using Volo.Abp;
 using Volo.Abp.Application.Services;
 using Volo.Abp.Authorization;
 using Volo.Abp.Domain.Repositories;
@@ -68,6 +69,51 @@ public class ChallengeAppService : ApplicationService, IChallengeAppService
             .ToList();
     }
 
+    [Authorize(MusharakaPermissions.Challenges.Create)]
+    public async Task<ChallengeDto> CreateAsync(CreateUpdateChallengeDto input)
+    {
+        ValidateChallengeDates(input);
+
+        var challenge = new StudyChallenge(
+            GuidGenerator.Create(),
+            input.Title.Trim(),
+            input.Description?.Trim() ?? string.Empty,
+            input.StartDate,
+            input.EndDate,
+            input.TargetScore,
+            input.IsActive);
+
+        await _challengeRepository.InsertAsync(challenge, autoSave: true);
+        var dtos = await MapToDtosAsync(new List<StudyChallenge> { challenge });
+        return dtos[0];
+    }
+
+    [Authorize(MusharakaPermissions.Challenges.Edit)]
+    public async Task<ChallengeDto> UpdateAsync(Guid id, CreateUpdateChallengeDto input)
+    {
+        ValidateChallengeDates(input);
+
+        var challenge = await _challengeRepository.GetAsync(id);
+        challenge.Title = input.Title.Trim();
+        challenge.Description = input.Description?.Trim() ?? string.Empty;
+        challenge.StartDate = input.StartDate;
+        challenge.EndDate = input.EndDate;
+        challenge.TargetScore = input.TargetScore;
+        challenge.IsActive = input.IsActive;
+
+        await _challengeRepository.UpdateAsync(challenge, autoSave: true);
+        var dtos = await MapToDtosAsync(new List<StudyChallenge> { challenge });
+        return dtos[0];
+    }
+
+    [Authorize(MusharakaPermissions.Challenges.Delete)]
+    public async Task DeleteAsync(Guid id)
+    {
+        await _challengeRepository.GetAsync(id);
+        await _participantRepository.DeleteAsync(p => p.ChallengeId == id);
+        await _challengeRepository.DeleteAsync(id);
+    }
+
     [Authorize(MusharakaPermissions.Challenges.Join)]
     public async Task JoinAsync(Guid id)
     {
@@ -76,6 +122,7 @@ public class ChallengeAppService : ApplicationService, IChallengeAppService
             throw new AbpAuthorizationException();
         }
 
+        await _challengeRepository.GetAsync(id);
         var userId = CurrentUser.GetId();
         if (await _participantRepository.AnyAsync(p => p.ChallengeId == id && p.UserId == userId))
         {
@@ -88,6 +135,33 @@ public class ChallengeAppService : ApplicationService, IChallengeAppService
         await _participantRepository.InsertAsync(
             new ChallengeParticipant(id, userId, score, Clock.Now),
             autoSave: true);
+    }
+
+    [Authorize(MusharakaPermissions.Challenges.Join)]
+    public async Task LeaveAsync(Guid id)
+    {
+        if (!CurrentUser.IsAuthenticated)
+        {
+            throw new AbpAuthorizationException();
+        }
+
+        await _challengeRepository.GetAsync(id);
+        var userId = CurrentUser.GetId();
+        var participant = await _participantRepository.FindAsync(p => p.ChallengeId == id && p.UserId == userId);
+        if (participant == null)
+        {
+            return;
+        }
+
+        await _participantRepository.DeleteAsync(participant, autoSave: true);
+    }
+
+    private static void ValidateChallengeDates(CreateUpdateChallengeDto input)
+    {
+        if (input.EndDate <= input.StartDate)
+        {
+            throw new UserFriendlyException("End date must be after start date.");
+        }
     }
 
     private async Task<List<ChallengeDto>> MapToDtosAsync(List<StudyChallenge> challenges)
@@ -108,6 +182,10 @@ public class ChallengeAppService : ApplicationService, IChallengeAppService
 
             var isEnded = challenge.EndDate < Clock.Now;
             var myScore = myParticipation?.Score;
+            var currentScore = myScore ?? 0;
+            var isJoined = myParticipation != null;
+            var isCompleted = currentScore >= challenge.TargetScore;
+            var isActive = challenge.IsActive && !isEnded;
 
             return new ChallengeDto
             {
@@ -117,12 +195,17 @@ public class ChallengeAppService : ApplicationService, IChallengeAppService
                 StartDate = challenge.StartDate,
                 EndDate = challenge.EndDate,
                 TargetScore = challenge.TargetScore,
-                IsActive = challenge.IsActive && !isEnded,
+                IsActive = isActive,
                 IsEnded = isEnded,
-                IsTargetReached = myScore.HasValue && myScore.Value >= challenge.TargetScore,
+                IsTargetReached = isCompleted,
+                IsCompleted = isCompleted,
                 ParticipantCount = challengeParticipants.Count,
-                IsJoined = myParticipation != null,
+                ParticipantsCount = challengeParticipants.Count,
+                IsJoined = isJoined,
+                CanJoin = !isJoined && isActive,
+                CanLeave = isJoined && !isCompleted,
                 MyScore = myScore,
+                CurrentScore = currentScore,
                 CreationTime = challenge.CreationTime,
                 CreatorId = challenge.CreatorId
             };
