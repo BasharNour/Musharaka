@@ -1,0 +1,135 @@
+@page
+
+@using Musharaka.Localization
+
+@using Musharaka.Permissions
+
+@using Musharaka.Web.Pages.Questions
+
+@using Microsoft.AspNetCore.Authorization
+
+@using Microsoft.Extensions.Localization
+
+@model IndexModel
+
+@inject IStringLocalizer<MusharakaResource> L
+
+@inject IAuthorizationService AuthorizationService
+
+@section scripts
+
+{
+
+    <abp-script src="/Pages/Questions/Index.js" />
+
+}
+
+
+
+<div class="mk-page mk-student-page">
+
+    <div class="mk-page-header">
+
+        <div class="mk-page-header-text">
+
+            <h2>@L["Questions"]</h2>
+
+            <p class="mk-page-subtitle">@L["QuestionsPageSubtitle"]</p>
+
+        </div>
+
+        @if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Questions.Create))
+
+        {
+
+            <abp-button id="NewQuestionButton"
+
+                        text="@L["NewQuestion"].Value"
+
+                        icon="plus"
+
+                        button-type="Primary"/>
+
+        }
+
+    </div>
+
+
+
+    <div class="mk-feed-card mb-0">
+
+        <div class="card-body">
+
+            <div class="mk-filter-bar mb-4">
+
+                <abp-row>
+
+                    <abp-column size-md="_3">
+
+                        <label for="Filter" class="form-label">@L["Search"]</label>
+
+                        <input type="text" id="Filter" class="form-control" placeholder="@L["Search"]" />
+
+                    </abp-column>
+
+                    <abp-column size-md="_3">
+
+                        <label for="CourseId" class="form-label">@L["FilterByCourse"]</label>
+
+                        <select id="CourseId" asp-items="@Model.Courses" class="form-select"></select>
+
+                    </abp-column>
+
+                    <abp-column size-md="_2">
+
+                        <label for="TagId" class="form-label">@L["FilterByTag"]</label>
+
+                        <select id="TagId" asp-items="@Model.Tags" class="form-select"></select>
+
+                    </abp-column>
+
+                    <abp-column size-md="_2">
+
+                        <label for="Status" class="form-label">@L["FilterByStatus"]</label>
+
+                        <select id="Status" asp-items="@Model.Statuses" class="form-select"></select>
+
+                    </abp-column>
+
+                    <abp-column size-md="_2" class="d-flex align-items-end">
+
+                        <abp-button id="ClearFiltersButton"
+
+                                    text="@L["ClearFilters"].Value"
+
+                                    button-type="Secondary"
+
+                                    class="w-100" />
+
+                    </abp-column>
+
+                </abp-row>
+
+            </div>
+
+            <div id="QuestionsLoading" class="text-muted text-center py-4 d-none">
+                <i class="fa fa-spinner fa-spin me-1"></i>
+                <span class="questions-loading-text"></span>
+            </div>
+
+            <div id="QuestionsEmpty" class="mk-empty d-none">
+                <div class="mk-empty-icon"><i class="fa fa-comments"></i></div>
+                <div>@L["NoDataYet"]</div>
+            </div>
+
+            <div id="QuestionsFeed" class="mk-question-list"></div>
+
+            <nav id="QuestionsPagination" class="mk-question-pagination d-none" aria-label="Questions pagination"></nav>
+
+        </div>
+
+    </div>
+
+</div>
+
+

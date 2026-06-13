@@ -1,0 +1,680 @@
+/* Musharaka custom UI/UX layer.
+   Scoped to .mk-* classes to avoid conflicts with the LeptonX Lite theme. */
+
+:root {
+    --mk-accent: #4f46e5;
+    --mk-accent-2: #7c3aed;
+    --mk-accent-soft: rgba(79, 70, 229, 0.08);
+    --mk-success: #059669;
+    --mk-success-soft: rgba(5, 150, 105, 0.1);
+    --mk-radius: 16px;
+    --mk-radius-sm: 12px;
+    --mk-shadow: 0 6px 24px rgba(31, 41, 55, 0.08);
+    --mk-shadow-hover: 0 12px 32px rgba(79, 70, 229, 0.18);
+    --mk-vote-col-width: 56px;
+}
+
+/* ---------- Page shell ---------- */
+.mk-page {
+    max-width: 1200px;
+}
+
+.mk-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.mk-page-header-text h2,
+.mk-page-header-text h3 {
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.25rem;
+}
+
+.mk-page-subtitle {
+    color: #6b7280;
+    font-size: 0.95rem;
+    margin-bottom: 0;
+    max-width: 560px;
+}
+
+/* ---------- Generic soft card ---------- */
+.mk-card {
+    border: 1px solid rgba(31, 41, 55, 0.06);
+    border-radius: var(--mk-radius);
+    box-shadow: var(--mk-shadow);
+    background: #fff;
+}
+
+.mk-section-title {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 1rem;
+}
+
+.mk-muted {
+    color: #6b7280;
+}
+
+/* ---------- Hero / landing ---------- */
+.mk-hero {
+    border-radius: var(--mk-radius);
+    background: linear-gradient(135deg, var(--mk-accent) 0%, var(--mk-accent-2) 100%);
+    color: #fff;
+    padding: 2.75rem 2.25rem;
+    box-shadow: var(--mk-shadow);
+}
+
+.mk-hero h1 {
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.5rem;
+}
+
+.mk-hero .mk-hero-tagline {
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.8rem;
+    opacity: 0.85;
+    margin-bottom: 0.75rem;
+}
+
+.mk-hero .lead {
+    opacity: 0.95;
+    max-width: 720px;
+}
+
+.mk-hero .btn-light,
+.mk-hero .btn-outline-light {
+    border-radius: 999px;
+    font-weight: 600;
+    padding-inline: 1.25rem;
+}
+
+.mk-hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+/* ---------- How it works ---------- */
+.mk-how-it-works {
+    margin: 2.5rem 0 2rem;
+}
+
+.mk-step-card {
+    height: 100%;
+    border-radius: var(--mk-radius-sm);
+    border: 1px solid rgba(31, 41, 55, 0.06);
+    background: #fff;
+    padding: 1.35rem;
+    box-shadow: var(--mk-shadow);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.mk-step-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--mk-shadow-hover);
+}
+
+.mk-step-num {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: var(--mk-accent);
+    background: var(--mk-accent-soft);
+    margin-bottom: 0.85rem;
+}
+
+.mk-step-card h6 {
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+}
+
+.mk-step-card p {
+    font-size: 0.88rem;
+    color: #6b7280;
+    margin-bottom: 0;
+}
+
+/* ---------- Quick link cards ---------- */
+.mk-quick-card {
+    display: block;
+    height: 100%;
+    border-radius: var(--mk-radius);
+    border: 1px solid rgba(31, 41, 55, 0.06);
+    background: #fff;
+    padding: 1.5rem;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: var(--mk-shadow);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.mk-quick-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--mk-shadow-hover);
+    border-color: rgba(79, 70, 229, 0.35);
+    color: inherit;
+}
+
+.mk-quick-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    color: var(--mk-accent);
+    background: var(--mk-accent-soft);
+    margin-bottom: 1rem;
+}
+
+.mk-quick-card h5 {
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+}
+
+/* ---------- Stat cards ---------- */
+.mk-stat-card {
+    border-radius: var(--mk-radius);
+    border: 1px solid rgba(31, 41, 55, 0.06);
+    background: #fff;
+    padding: 1.25rem 1.35rem;
+    box-shadow: var(--mk-shadow);
+    height: 100%;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.mk-stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--mk-shadow-hover);
+}
+
+.mk-stat-value {
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: #111827;
+}
+
+.mk-stat-label {
+    color: #6b7280;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.mk-stat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    color: var(--mk-accent);
+    background: var(--mk-accent-soft);
+}
+
+/* ---------- Reputation ---------- */
+.mk-rep-score {
+    font-size: 3.25rem;
+    font-weight: 800;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--mk-accent), var(--mk-accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.mk-rep-explainer {
+    font-size: 0.95rem;
+    color: #6b7280;
+    line-height: 1.6;
+}
+
+/* ---------- Badges ---------- */
+.mk-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--mk-accent);
+    background: var(--mk-accent-soft);
+    border: 1px solid rgba(79, 70, 229, 0.2);
+    margin: 0 0.4rem 0.4rem 0;
+}
+
+.mk-tag-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.7rem;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #4338ca;
+    background: rgba(79, 70, 229, 0.08);
+    border: 1px solid rgba(79, 70, 229, 0.18);
+    margin: 0 0.35rem 0.35rem 0;
+}
+
+.mk-course-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.28rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #374151;
+    background: #f3f4f6;
+    border: 1px solid rgba(31, 41, 55, 0.08);
+}
+
+/* ---------- Profile header ---------- */
+.mk-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, var(--mk-accent), var(--mk-accent-2));
+    flex: 0 0 auto;
+}
+
+/* ---------- Stack Overflow style vote column ---------- */
+.mk-post-layout {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+}
+
+.mk-vote-column {
+    flex: 0 0 var(--mk-vote-col-width);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    padding-top: 0.25rem;
+}
+
+.mk-vote-score {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #374151;
+    line-height: 1.2;
+    text-align: center;
+    min-width: 2rem;
+}
+
+.mk-vote-column .vote-button {
+    width: 36px;
+    height: 32px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    border: 1px solid rgba(31, 41, 55, 0.12);
+    background: #f9fafb;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.mk-vote-column .vote-button.btn-outline-success:hover {
+    background: rgba(5, 150, 105, 0.12);
+    border-color: rgba(5, 150, 105, 0.4);
+}
+
+.mk-vote-column .vote-button.btn-outline-danger:hover {
+    background: rgba(220, 38, 38, 0.1);
+    border-color: rgba(220, 38, 38, 0.35);
+}
+
+.mk-post-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.mk-post-title {
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.35;
+    margin-bottom: 0.85rem;
+    color: #111827;
+}
+
+.mk-post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 1rem;
+}
+
+.mk-post-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    justify-content: flex-end;
+}
+
+/* ---------- Question detail ---------- */
+.mk-meta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    background: #f3f4f6;
+    font-size: 0.82rem;
+    color: #374151;
+}
+
+.mk-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.mk-status-0 { color: #1d4ed8; background: rgba(37, 99, 235, 0.12); }
+.mk-status-1 { color: #047857; background: rgba(5, 150, 105, 0.12); }
+.mk-status-2 { color: #6b7280; background: rgba(107, 114, 128, 0.14); }
+
+.mk-question-body {
+    font-size: 1.02rem;
+    line-height: 1.7;
+    color: #1f2937;
+}
+
+.mk-answer-card {
+    border: 1px solid rgba(31, 41, 55, 0.08);
+    border-radius: var(--mk-radius-sm);
+    background: #fff;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    transition: box-shadow 0.18s ease;
+}
+
+.mk-answer-card:hover {
+    box-shadow: var(--mk-shadow);
+}
+
+.mk-answer-accepted {
+    border-color: rgba(5, 150, 105, 0.45);
+    background: linear-gradient(180deg, rgba(5, 150, 105, 0.05), #fff 40%);
+    box-shadow: 0 0 0 1px rgba(5, 150, 105, 0.15);
+}
+
+.mk-answers-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid rgba(31, 41, 55, 0.08);
+}
+
+/* ---------- Comments (Reddit-style thread) ---------- */
+.mk-comments {
+    margin-top: 1.25rem;
+    padding-top: 0.85rem;
+    border-top: 1px dashed rgba(31, 41, 55, 0.12);
+}
+
+.mk-comments-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #6b7280;
+    margin-bottom: 0.5rem;
+}
+
+.mk-comment {
+    font-size: 0.9rem;
+    padding: 0.6rem 0 0.6rem 0.85rem;
+    border-left: 3px solid rgba(79, 70, 229, 0.22);
+    margin-bottom: 0.55rem;
+    background: rgba(249, 250, 251, 0.6);
+    border-radius: 0 8px 8px 0;
+}
+
+.mk-comment .mk-comment-meta {
+    font-size: 0.75rem;
+    color: #9ca3af;
+    margin-bottom: 0.2rem;
+}
+
+.mk-comment-form textarea {
+    font-size: 0.9rem;
+    border-radius: var(--mk-radius-sm);
+    border-color: rgba(31, 41, 55, 0.12);
+}
+
+/* ---------- Q&A feed table styling ---------- */
+.mk-feed-card {
+    border-radius: var(--mk-radius);
+    border: 1px solid rgba(31, 41, 55, 0.06);
+    box-shadow: var(--mk-shadow);
+    overflow: hidden;
+    background: #fff;
+}
+
+.mk-feed-card .card-header {
+    background: #fff;
+    border-bottom: 1px solid rgba(31, 41, 55, 0.06);
+    padding: 1.25rem 1.5rem;
+}
+
+.mk-feed-card .card-body {
+    padding: 1.25rem 1.5rem;
+}
+
+.mk-page #CoursesTable thead th,
+.mk-page #TagsTable thead th {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #6b7280;
+    font-weight: 600;
+    border-bottom-width: 1px;
+    background: #f9fafb;
+}
+
+.mk-page #CoursesTable tbody tr,
+.mk-page #TagsTable tbody tr {
+    transition: background 0.12s ease;
+}
+
+.mk-page #CoursesTable tbody tr:hover,
+.mk-page #TagsTable tbody tr:hover {
+    background: rgba(79, 70, 229, 0.03);
+}
+
+/* ---------- Questions list cards ---------- */
+.mk-question-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.mk-question-card {
+    border: 1px solid rgba(31, 41, 55, 0.08);
+    border-radius: var(--mk-radius-sm);
+    background: #fff;
+    padding: 1.1rem 1.25rem;
+    transition: box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.mk-question-card:hover {
+    border-color: rgba(79, 70, 229, 0.22);
+    box-shadow: var(--mk-shadow);
+}
+
+.mk-question-card-layout {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+}
+
+.mk-question-stats {
+    flex: 0 0 72px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding-top: 0.15rem;
+}
+
+.mk-question-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    min-width: 56px;
+}
+
+.mk-question-stat-value {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #374151;
+    line-height: 1.2;
+}
+
+.mk-question-stat-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #9ca3af;
+    margin-top: 0.15rem;
+}
+
+.mk-question-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.mk-question-title a {
+    color: #111827;
+    text-decoration: none;
+}
+
+.mk-question-title a:hover {
+    color: var(--mk-accent);
+}
+
+.mk-question-excerpt {
+    color: #4b5563;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    margin-bottom: 0.5rem;
+}
+
+.mk-question-meta {
+    font-size: 0.84rem;
+}
+
+.mk-question-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.mk-question-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid rgba(31, 41, 55, 0.06);
+}
+
+/* ---------- Dashboard tables ---------- */
+.mk-dash-table tbody tr {
+    border-bottom: 1px solid rgba(31, 41, 55, 0.05);
+}
+
+.mk-dash-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+/* ---------- Empty states ---------- */
+.mk-empty {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: #9ca3af;
+}
+
+.mk-empty-icon {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    opacity: 0.6;
+}
+
+/* ---------- Filter bar ---------- */
+.mk-filter-bar {
+    background: #f9fafb;
+    border: 1px solid rgba(31, 41, 55, 0.06);
+    border-radius: var(--mk-radius-sm);
+    padding: 1rem 1.1rem;
+}
+
+.mk-filter-bar .form-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #6b7280;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 576px) {
+    .mk-post-layout {
+        flex-direction: column;
+    }
+
+    .mk-vote-column {
+        flex-direction: row;
+        width: 100%;
+        justify-content: flex-start;
+        padding-top: 0;
+    }
+
+    .mk-hero {
+        padding: 2rem 1.5rem;
+    }
+
+    .mk-question-card-layout {
+        flex-direction: column;
+    }
+
+    .mk-question-stats {
+        flex-direction: row;
+        width: 100%;
+        justify-content: flex-start;
+        padding-top: 0;
+    }
+}
+
