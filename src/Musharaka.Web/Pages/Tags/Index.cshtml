@@ -1,0 +1,87 @@
+@page
+
+@using Musharaka.Localization
+
+@using Musharaka.Permissions
+
+@using Musharaka.Web.Pages.Tags
+
+@using Microsoft.AspNetCore.Authorization
+
+@using Microsoft.Extensions.Localization
+
+@model IndexModel
+
+@inject IStringLocalizer<MusharakaResource> L
+
+@inject IAuthorizationService AuthorizationService
+
+@section scripts
+
+{
+
+    <abp-script src="/Pages/Tags/Index.js" />
+
+}
+
+
+
+<div class="mk-page mk-student-page">
+
+    <div class="mk-page-header">
+
+        <div class="mk-page-header-text">
+
+            <h2>@L["Tags"]</h2>
+
+            <p class="mk-page-subtitle">@L["TagsPageSubtitle"]</p>
+
+        </div>
+
+        @if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Tags.Create))
+
+        {
+
+            <abp-button id="NewTagButton"
+
+                        text="@L["NewTag"].Value"
+
+                        icon="plus"
+
+                        button-type="Primary"/>
+
+        }
+
+    </div>
+
+
+
+    <div class="mk-feed-card">
+
+        <div class="card-body">
+
+            <div class="mk-filter-bar mb-4">
+
+                <abp-row>
+
+                    <abp-column size-md="_4">
+
+                        <label for="TagFilter" class="form-label">@L["Search"]</label>
+
+                        <input type="text" id="TagFilter" class="form-control" placeholder="@L["Search"]" />
+
+                    </abp-column>
+
+                </abp-row>
+
+            </div>
+
+            <abp-table striped-rows="true" id="TagsTable"></abp-table>
+
+        </div>
+
+    </div>
+
+</div>
+
+

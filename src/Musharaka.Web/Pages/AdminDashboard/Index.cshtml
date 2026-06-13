@@ -1,0 +1,123 @@
+@page
+@using Microsoft.Extensions.Localization
+@using Musharaka.Localization
+@using Musharaka.Web.Pages.AdminDashboard
+@model IndexModel
+@inject IStringLocalizer<MusharakaResource> L
+
+@{
+    var cards = new[]
+    {
+        (Label: L["TotalUsers"].Value, Value: Model.Dashboard.TotalUsers, Icon: "fa fa-users"),
+        (Label: L["TotalCourses"].Value, Value: Model.Dashboard.TotalCourses, Icon: "fa fa-graduation-cap"),
+        (Label: L["TotalTags"].Value, Value: Model.Dashboard.TotalTags, Icon: "fa fa-tag"),
+        (Label: L["TotalQuestions"].Value, Value: Model.Dashboard.TotalQuestions, Icon: "fa fa-question-circle"),
+        (Label: L["TotalAnswers"].Value, Value: Model.Dashboard.TotalAnswers, Icon: "fa fa-comments"),
+        (Label: L["TotalComments"].Value, Value: Model.Dashboard.TotalComments, Icon: "fa fa-comment-dots"),
+        (Label: L["TotalVotes"].Value, Value: Model.Dashboard.TotalVotes, Icon: "fa fa-arrow-up"),
+        (Label: L["TotalReputationRecords"].Value, Value: Model.Dashboard.TotalReputationRecords, Icon: "fa fa-star"),
+        (Label: L["TotalCommunities"].Value, Value: Model.Dashboard.TotalCommunities, Icon: "fa fa-users"),
+        (Label: L["TotalCommunityMembers"].Value, Value: Model.Dashboard.TotalCommunityMembers, Icon: "fa fa-user-group"),
+        (Label: L["TotalCommunityPosts"].Value, Value: Model.Dashboard.TotalCommunityPosts, Icon: "fa fa-message")
+    };
+}
+
+<div class="mk-page">
+    <div class="mk-page-header mb-4">
+        <div class="mk-page-header-text">
+            <h2>@L["AdminDashboard"]</h2>
+            <p class="mk-page-subtitle">@L["AdminDashboardSubtitle"]</p>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        @foreach (var card in cards)
+        {
+            <div class="col-xl-3 col-md-4 col-sm-6">
+                <div class="mk-stat-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="mk-stat-value">@card.Value</div>
+                            <div class="mk-stat-label">@card.Label</div>
+                        </div>
+                        <div class="mk-stat-icon"><i class="@card.Icon"></i></div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="mk-card p-4 h-100">
+                <h5 class="fw-bold mb-3"><i class="fa fa-trophy me-2 text-warning"></i>@L["TopUsersByReputation"]</h5>
+                @if (Model.Dashboard.TopUsersByReputation.Count == 0)
+                {
+                    <div class="mk-empty">
+                        <div class="mk-empty-icon"><i class="fa fa-user-slash"></i></div>
+                        <div>@L["NoDataYet"]</div>
+                    </div>
+                }
+                else
+                {
+                    <table class="table table-borderless align-middle mb-0 mk-dash-table">
+                        <thead>
+                            <tr class="mk-muted small text-uppercase">
+                                <th>@L["Name"]</th>
+                                <th class="text-end">@L["Score"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var user in Model.Dashboard.TopUsersByReputation)
+                            {
+                                <tr>
+                                    <td>
+                                        <a href="/Profile/User?id=@user.UserId" class="fw-semibold text-decoration-none">@user.UserName</a>
+                                    </td>
+                                    <td class="text-end"><span class="mk-badge mb-0">@user.Score</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="mk-card p-4 h-100">
+                <h5 class="fw-bold mb-3"><i class="fa fa-clock me-2 text-primary"></i>@L["RecentQuestions"]</h5>
+                @if (Model.Dashboard.RecentQuestions.Count == 0)
+                {
+                    <div class="mk-empty">
+                        <div class="mk-empty-icon"><i class="fa fa-inbox"></i></div>
+                        <div>@L["NoDataYet"]</div>
+                    </div>
+                }
+                else
+                {
+                    <table class="table table-borderless align-middle mb-0 mk-dash-table">
+                        <thead>
+                            <tr class="mk-muted small text-uppercase">
+                                <th>@L["QuestionTitle"]</th>
+                                <th>@L["QuestionStatus"]</th>
+                                <th class="text-end">@L["CreationTime"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var question in Model.Dashboard.RecentQuestions)
+                            {
+                                <tr>
+                                    <td>
+                                        <a href="/Questions/Detail?id=@question.Id" class="fw-semibold text-decoration-none">@question.Title</a>
+                                    </td>
+                                    <td><span class="mk-status mk-status-@((int)question.Status)">@L[$"Enum:QuestionStatus.{(int)question.Status}"]</span></td>
+                                    <td class="text-end mk-muted small">@question.CreationTime.ToString("g")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+

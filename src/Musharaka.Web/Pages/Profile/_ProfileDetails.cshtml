@@ -1,0 +1,77 @@
+@using Microsoft.Extensions.Localization
+@using Musharaka.Localization
+@using Musharaka.Profile
+@model ProfileDto
+@inject IStringLocalizer<MusharakaResource> L
+@{
+    var initial = string.IsNullOrWhiteSpace(Model.UserName) ? "?" : Model.UserName.Substring(0, 1).ToUpperInvariant();
+    var (rankTitle, nextRankAt, progressPercent) = Model.ReputationScore switch
+    {
+        >= 100 => (L["RankMaster"].Value, (int?)null, 100),
+        >= 75 => (L["RankExpert"].Value, 100, (int)((Model.ReputationScore - 75) * 100 / 25)),
+        >= 50 => (L["RankScholar"].Value, 75, (int)((Model.ReputationScore - 50) * 100 / 25)),
+        >= 25 => (L["RankLearner"].Value, 50, (int)((Model.ReputationScore - 25) * 100 / 25)),
+        _ => (L["RankNewcomer"].Value, 25, (int)(Model.ReputationScore * 100 / 25))
+    };
+    var stats = new[]
+    {
+        (Label: L["ReputationScore"].Value, Value: Model.ReputationScore, Icon: "fa fa-star"),
+        (Label: L["QuestionsCount"].Value, Value: Model.QuestionsCount, Icon: "fa fa-question-circle"),
+        (Label: L["AnswersCount"].Value, Value: Model.AnswersCount, Icon: "fa fa-comments"),
+        (Label: L["AcceptedAnswersCount"].Value, Value: Model.AcceptedAnswersCount, Icon: "fa fa-check-circle"),
+        (Label: L["CommentsCount"].Value, Value: Model.CommentsCount, Icon: "fa fa-comment-dots")
+    };
+}
+
+<div class="mk-card p-4 mb-4">
+    <div class="d-flex align-items-center gap-3">
+        <div class="mk-avatar">@initial</div>
+        <div class="flex-grow-1">
+            <h3 class="fw-bold mb-1">@Model.UserName</h3>
+            <span class="mk-badge"><i class="fa fa-star"></i>@Model.ReputationScore @L["ReputationScore"]</span>
+            <span class="mk-rank-title ms-2">@rankTitle</span>
+            @if (nextRankAt.HasValue)
+            {
+                <div class="mk-progress-wrap mt-3">
+                    <div class="mk-progress-label">@L["ProgressToNextRank", nextRankAt.Value]</div>
+                    <div class="progress mk-progress">
+                        <div class="progress-bar" style="width: @progressPercent%"></div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    @foreach (var stat in stats)
+    {
+        <div class="col-xl col-md-4 col-6">
+            <div class="mk-stat-card">
+                <div class="mk-stat-icon mb-2"><i class="@stat.Icon"></i></div>
+                <div class="mk-stat-value">@stat.Value</div>
+                <div class="mk-stat-label">@stat.Label</div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="mk-card p-4">
+    <h5 class="fw-bold mb-3">@L["EarnedBadges"]</h5>
+    @if (Model.Badges.Count == 0)
+    {
+        <div class="mk-empty">
+            <div class="mk-empty-icon"><i class="fa fa-award"></i></div>
+            <div>@L["NoBadgesYet"]</div>
+        </div>
+    }
+    else
+    {
+        <div>
+            @foreach (var badge in Model.Badges)
+            {
+                <span class="mk-badge"><i class="fa fa-award"></i>@L[$"Enum:BadgeType.{(int)badge}"]</span>
+            }
+        </div>
+    }
+</div>

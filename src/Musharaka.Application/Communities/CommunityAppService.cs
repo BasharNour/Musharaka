@@ -1,0 +1,596 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
+using Musharaka.Courses;
+using Musharaka.Permissions;
+using Musharaka.Questions;
+using Volo.Abp;
+using Volo.Abp.Application.Dtos;
+using Volo.Abp.Authorization;
+using Volo.Abp.Authorization.Permissions;
+using Volo.Abp.Domain.Repositories;
+using Volo.Abp.Identity;
+using Volo.Abp.Users;
+
+namespace Musharaka.Communities;
+
+[Authorize(MusharakaPermissions.Communities.Default)]
+public class CommunityAppService : MusharakaAppService, ICommunityAppService
+{
+    private readonly IRepository<StudyCommunity, Guid> _communityRepository;
+    private readonly IRepository<StudyCommunityMember> _memberRepository;
+    private readonly IRepository<CommunityChannel, Guid> _channelRepository;
+    private readonly IRepository<CommunityPost, Guid> _postRepository;
+    private readonly IRepository<CommunityResource, Guid> _resourceRepository;
+    private readonly IRepository<Course, Guid> _courseRepository;
+    private readonly IRepository<Question, Guid> _questionRepository;
+    private readonly IIdentityUserRepository _identityUserRepository;
+    private readonly IPermissionChecker _permissionChecker;
+
+    public CommunityAppService(
+        IRepository<StudyCommunity, Guid> communityRepository,
+        IRepository<StudyCommunityMember> memberRepository,
+        IRepository<CommunityChannel, Guid> channelRepository,
+        IRepository<CommunityPost, Guid> postRepository,
+        IRepository<CommunityResource, Guid> resourceRepository,
+        IRepository<Course, Guid> courseRepository,
+        IRepository<Question, Guid> questionRepository,
+        IIdentityUserRepository identityUserRepository,
+        IPermissionChecker permissionChecker)
+    {
+        _communityRepository = communityRepository;
+        _memberRepository = memberRepository;
+        _channelRepository = channelRepository;
+        _postRepository = postRepository;
+        _resourceRepository = resourceRepository;
+        _courseRepository = courseRepository;
+        _questionRepository = questionRepository;
+        _identityUserRepository = identityUserRepository;
+        _permissionChecker = permissionChecker;
+    }
+
+    public async Task<PagedResultDto<CommunityDto>> GetListAsync(CommunityListFilterDto input)
+    {
+        var queryable = await _communityRepository.GetQueryableAsync();
+        var communities = await AsyncExecuter.ToListAsync(queryable);
+
+        if (!input.Filter.IsNullOrWhiteSpace())
+        {
+            communities = communities
+                .Where(c => c.Name.Contains(input.Filter, StringComparison.OrdinalIgnoreCase) ||
+                            c.Description.Contains(input.Filter, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+
+        if (input.CourseId.HasValue)
+        {
+            communities = communities.Where(c => c.CourseId == input.CourseId.Value).ToList();
+        }
+
+        if (input.IsPublic.HasValue)
+        {
+            communities = communities.Where(c => c.IsPublic == input.IsPublic.Value).ToList();
+        }
+
+        if (input.JoinedOnly == true && CurrentUser.IsAuthenticated)
+        {
+            var userId = CurrentUser.GetId();
+            var myCommunityIds = (await _memberRepository.GetListAsync(m => m.UserId == userId))
+                .Select(m => m.CommunityId)
+                .ToHashSet();
+            communities = communities.Where(c => myCommunityIds.Contains(c.Id)).ToList();
+        }
+
+        var totalCount = communities.Count;
+        communities = communities
+            .OrderByDescending(c => c.CreationTime)
+            .Skip(input.SkipCount)
+            .Take(input.MaxResultCount)
+            .ToList();
+
+        var dtos = await MapToDtosAsync(communities);
+        return new PagedResultDto<CommunityDto>(totalCount, dtos);
+    }
+
+    public async Task<List<CommunityDto>> GetMyCommunitiesAsync(int maxResultCount = 5)
+    {
+        if (!CurrentUser.IsAuthenticated)
+        {
+            return new List<CommunityDto>();
+        }
+
+        var userId = CurrentUser.GetId();
+        var memberships = await _memberRepository.GetListAsync(m => m.UserId == userId);
+        var communityIds = memberships.Select(m => m.CommunityId).ToList();
+
+        if (!communityIds.Any())
+        {
+            return new List<CommunityDto>();
+        }
+
+        var communities = await _communityRepository.GetListAsync(c => communityIds.Contains(c.Id));
+        communities = communities
+            .OrderByDescending(c => c.CreationTime)
+            .Take(maxResultCount)
+            .ToList();
+
+        return await MapToDtosAsync(communities);
+    }
+
+    public async Task<CommunityDto> GetAsync(Guid id)
+    {
+        var community = await _communityRepository.GetAsync(id);
+        var dtos = await MapToDtosAsync(new List<StudyCommunity> { community });
+        return dtos[0];
+    }
+
+    public async Task<List<CommunityMemberDto>> GetMembersAsync(Guid id)
+    {
+        var members = await _memberRepository.GetListAsync(m => m.CommunityId == id);
+        var userIds = members.Select(m => m.UserId).ToList();
+        var users = userIds.Any()
+            ? await _identityUserRepository.GetListByIdsAsync(userIds)
+            : new List<IdentityUser>();
+        var userMap = users.ToDictionary(u => u.Id, u => u.UserName ?? string.Empty);
+
+        return members
+            .OrderByDescending(m => m.IsOwner)
+            .ThenBy(m => m.JoinedAt)
+            .Select(m => new CommunityMemberDto
+            {
+                UserId = m.UserId,
+                UserName = userMap.GetValueOrDefault(m.UserId, "Unknown"),
+                JoinedAt = m.JoinedAt,
+                IsOwner = m.IsOwner
+            })
+            .ToList();
+    }
+
+    public async Task<List<CommunityChannelDto>> GetChannelsAsync(Guid communityId)
+    {
+        await _communityRepository.GetAsync(communityId);
+
+        var channels = await _channelRepository.GetListAsync(c => c.CommunityId == communityId);
+        return channels
+            .OrderBy(c => c.DisplayOrder)
+            .Select(c => new CommunityChannelDto
+            {
+                Id = c.Id,
+                CommunityId = c.CommunityId,
+                Name = c.Name,
+                Description = c.Description,
+                Type = c.Type,
+                DisplayOrder = c.DisplayOrder,
+                IsReadOnly = c.IsReadOnly,
+                CreationTime = c.CreationTime,
+                CreatorId = c.CreatorId
+            })
+            .ToList();
+    }
+
+    public async Task<List<CommunityPostDto>> GetPostsAsync(Guid communityId, Guid channelId)
+    {
+        await EnsureMemberAsync(communityId);
+
+        var posts = await _postRepository.GetListAsync(p =>
+            p.CommunityId == communityId && p.ChannelId == channelId);
+
+        return await MapPostsToDtosAsync(posts, communityId);
+    }
+
+    public async Task<List<CommunityResourceDto>> GetResourcesAsync(Guid communityId)
+    {
+        await _communityRepository.GetAsync(communityId);
+
+        var resources = await _resourceRepository.GetListAsync(r => r.CommunityId == communityId);
+        return resources
+            .OrderByDescending(r => r.CreationTime)
+            .Select(r => new CommunityResourceDto
+            {
+                Id = r.Id,
+                CommunityId = r.CommunityId,
+                Title = r.Title,
+                Url = r.Url,
+                Description = r.Description,
+                Type = r.Type,
+                CreationTime = r.CreationTime,
+                CreatorId = r.CreatorId
+            })
+            .ToList();
+    }
+
+    public async Task<List<QuestionDto>> GetRelatedQuestionsAsync(Guid communityId, int maxResultCount = 5)
+    {
+        var community = await _communityRepository.GetAsync(communityId);
+        if (!community.CourseId.HasValue)
+        {
+            return new List<QuestionDto>();
+        }
+
+        var questions = await _questionRepository.GetListAsync(q => q.CourseId == community.CourseId.Value);
+        var courses = await _courseRepository.GetListAsync(c => c.Id == community.CourseId.Value);
+        var courseName = courses.FirstOrDefault()?.Name ?? string.Empty;
+
+        return questions
+            .OrderByDescending(q => q.CreationTime)
+            .Take(maxResultCount)
+            .Select(q => new QuestionDto
+            {
+                Id = q.Id,
+                Title = q.Title,
+                Body = q.Body,
+                CourseId = q.CourseId,
+                CourseName = courseName,
+                Status = q.Status,
+                ViewCount = q.ViewCount,
+                CreationTime = q.CreationTime,
+                CreatorId = q.CreatorId
+            })
+            .ToList();
+    }
+
+    [Authorize(MusharakaPermissions.Communities.Create)]
+    public async Task<CommunityDto> CreateAsync(CreateCommunityDto input)
+    {
+        if (!CurrentUser.IsAuthenticated)
+        {
+            throw new AbpAuthorizationException();
+        }
+
+        var joinCode = input.IsPublic ? null : input.JoinCode?.Trim();
+        if (!input.IsPublic && joinCode.IsNullOrWhiteSpace())
+        {
+            throw new UserFriendlyException(L["PrivateCommunityRequiresJoinCode"]);
+        }
+
+        var community = new StudyCommunity(
+            GuidGenerator.Create(),
+            input.Name.Trim(),
+            input.Description?.Trim() ?? string.Empty,
+            input.CourseId,
+            input.IsPublic,
+            joinCode,
+            input.Rules?.Trim());
+
+        await _communityRepository.InsertAsync(community, autoSave: true);
+
+        await _memberRepository.InsertAsync(
+            new StudyCommunityMember(community.Id, CurrentUser.GetId(), Clock.Now, isOwner: true),
+            autoSave: true);
+
+        await CreateDefaultChannelsAsync(community.Id);
+
+        var dtos = await MapToDtosAsync(new List<StudyCommunity> { community });
+        return dtos[0];
+    }
+
+    [Authorize(MusharakaPermissions.Communities.Join)]
+    public async Task JoinAsync(JoinCommunityDto input)
+    {
+        if (!CurrentUser.IsAuthenticated)
+        {
+            throw new AbpAuthorizationException();
+        }
+
+        var community = await _communityRepository.GetAsync(input.CommunityId);
+        var userId = CurrentUser.GetId();
+
+        if (await _memberRepository.AnyAsync(m => m.CommunityId == input.CommunityId && m.UserId == userId))
+        {
+            return;
+        }
+
+        if (!community.IsPublic)
+        {
+            var providedCode = input.JoinCode?.Trim() ?? string.Empty;
+            if (community.JoinCode.IsNullOrWhiteSpace() ||
+                !string.Equals(community.JoinCode, providedCode, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new UserFriendlyException(L["InvalidJoinCode"]);
+            }
+        }
+
+        await _memberRepository.InsertAsync(
+            new StudyCommunityMember(input.CommunityId, userId, Clock.Now),
+            autoSave: true);
+    }
+
+    [Authorize(MusharakaPermissions.Communities.Join)]
+    public async Task LeaveAsync(Guid id)
+    {
+        if (!CurrentUser.IsAuthenticated)
+        {
+            throw new AbpAuthorizationException();
+        }
+
+        var userId = CurrentUser.GetId();
+        var membership = await _memberRepository.FindAsync(m => m.CommunityId == id && m.UserId == userId);
+        if (membership == null)
+        {
+            return;
+        }
+
+        if (membership.IsOwner)
+        {
+            throw new UserFriendlyException(L["CommunityOwnerCannotLeave"]);
+        }
+
+        await _memberRepository.DeleteAsync(membership, autoSave: true);
+    }
+
+    public async Task DeleteAsync(Guid id)
+    {
+        var community = await _communityRepository.GetAsync(id);
+        await EnsureCommunityOwnerOrAdminAsync(community);
+
+        await DeleteCommunityChildrenAsync(id);
+        await _memberRepository.DeleteAsync(m => m.CommunityId == id);
+        await _communityRepository.DeleteAsync(community, autoSave: true);
+    }
+
+    [Authorize(MusharakaPermissions.Communities.Join)]
+    public async Task<CommunityPostDto> CreatePostAsync(CreateCommunityPostDto input)
+    {
+        await EnsureMemberAsync(input.CommunityId);
+
+        var channel = await _channelRepository.GetAsync(input.ChannelId);
+        if (channel.CommunityId != input.CommunityId)
+        {
+            throw new UserFriendlyException(L["ChannelNotInCommunity"]);
+        }
+
+        await EnsureCanPostInChannelAsync(input.CommunityId, channel);
+
+        var post = new CommunityPost(
+            GuidGenerator.Create(),
+            input.CommunityId,
+            input.ChannelId,
+            input.Title?.Trim(),
+            input.Body.Trim());
+
+        await _postRepository.InsertAsync(post, autoSave: true);
+
+        var dtos = await MapPostsToDtosAsync(new List<CommunityPost> { post }, input.CommunityId);
+        return dtos[0];
+    }
+
+    [Authorize(MusharakaPermissions.Communities.Join)]
+    public async Task<CommunityPostDto> UpdatePostAsync(Guid id, UpdateCommunityPostDto input)
+    {
+        var post = await _postRepository.GetAsync(id);
+        await EnsureMemberAsync(post.CommunityId);
+        await EnsurePostOwnerOrAdminAsync(post);
+
+        var channel = await _channelRepository.GetAsync(post.ChannelId);
+        await EnsureCanPostInChannelAsync(post.CommunityId, channel);
+
+        post.Title = input.Title?.Trim();
+        post.Body = input.Body.Trim();
+
+        await _postRepository.UpdateAsync(post, autoSave: true);
+
+        var dtos = await MapPostsToDtosAsync(new List<CommunityPost> { post }, post.CommunityId);
+        return dtos[0];
+    }
+
+    [Authorize(MusharakaPermissions.Communities.Join)]
+    public async Task DeletePostAsync(Guid id)
+    {
+        var post = await _postRepository.GetAsync(id);
+        await EnsureMemberAsync(post.CommunityId);
+        await EnsurePostOwnerOrAdminAsync(post);
+
+        await _postRepository.DeleteAsync(post, autoSave: true);
+    }
+
+    private async Task CreateDefaultChannelsAsync(Guid communityId)
+    {
+        var defaults = new (string Name, string Description, CommunityChannelType Type, int Order, bool ReadOnly)[]
+        {
+            ("general", "General discussion for all members.", CommunityChannelType.General, 0, false),
+            ("announcements", "Important updates from community leaders.", CommunityChannelType.Announcements, 1, true),
+            ("questions", "Ask and discuss course-related questions.", CommunityChannelType.Questions, 2, false),
+            ("resources", "Share helpful links and study materials.", CommunityChannelType.Resources, 3, false),
+            ("study-plan", "Weekly goals and study schedules.", CommunityChannelType.StudyPlan, 4, false)
+        };
+
+        foreach (var (name, description, type, order, readOnly) in defaults)
+        {
+            await _channelRepository.InsertAsync(
+                new CommunityChannel(
+                    GuidGenerator.Create(),
+                    communityId,
+                    name,
+                    description,
+                    type,
+                    order,
+                    readOnly),
+                autoSave: true);
+        }
+    }
+
+    private async Task DeleteCommunityChildrenAsync(Guid communityId)
+    {
+        await _postRepository.DeleteAsync(p => p.CommunityId == communityId);
+        await _resourceRepository.DeleteAsync(r => r.CommunityId == communityId);
+        await _channelRepository.DeleteAsync(c => c.CommunityId == communityId);
+    }
+
+    private async Task EnsureMemberAsync(Guid communityId)
+    {
+        if (!CurrentUser.IsAuthenticated)
+        {
+            throw new AbpAuthorizationException();
+        }
+
+        var userId = CurrentUser.GetId();
+        if (!await _memberRepository.AnyAsync(m => m.CommunityId == communityId && m.UserId == userId))
+        {
+            throw new AbpAuthorizationException();
+        }
+    }
+
+    private async Task EnsureMemberOrPublicOverviewAsync(Guid communityId)
+    {
+        if (!CurrentUser.IsAuthenticated)
+        {
+            return;
+        }
+
+        await EnsureMemberAsync(communityId);
+    }
+
+    private async Task EnsureCanPostInChannelAsync(Guid communityId, CommunityChannel channel)
+    {
+        if (!channel.IsReadOnly)
+        {
+            return;
+        }
+
+        if (await CanManageCommunityAsync(communityId))
+        {
+            return;
+        }
+
+        throw new UserFriendlyException(L["ChannelIsReadOnly"]);
+    }
+
+    private async Task EnsurePostOwnerOrAdminAsync(CommunityPost post)
+    {
+        if (post.CreatorId == CurrentUser.Id)
+        {
+            return;
+        }
+
+        if (await CanManageCommunityAsync(post.CommunityId))
+        {
+            return;
+        }
+
+        throw new AbpAuthorizationException();
+    }
+
+    private async Task EnsureCommunityOwnerOrAdminAsync(StudyCommunity community)
+    {
+        if (await _permissionChecker.IsGrantedAsync(MusharakaPermissions.Communities.Delete))
+        {
+            return;
+        }
+
+        if (!CurrentUser.IsAuthenticated)
+        {
+            throw new AbpAuthorizationException();
+        }
+
+        var membership = await _memberRepository.FindAsync(m =>
+            m.CommunityId == community.Id && m.UserId == CurrentUser.GetId());
+
+        if (membership?.IsOwner == true)
+        {
+            return;
+        }
+
+        throw new AbpAuthorizationException();
+    }
+
+    private async Task<bool> CanManageCommunityAsync(Guid communityId)
+    {
+        if (await _permissionChecker.IsGrantedAsync(MusharakaPermissions.Communities.Manage))
+        {
+            return true;
+        }
+
+        if (!CurrentUser.IsAuthenticated)
+        {
+            return false;
+        }
+
+        var membership = await _memberRepository.FindAsync(m =>
+            m.CommunityId == communityId && m.UserId == CurrentUser.GetId());
+
+        return membership?.IsOwner == true;
+    }
+
+    private async Task<List<CommunityPostDto>> MapPostsToDtosAsync(List<CommunityPost> posts, Guid communityId)
+    {
+        var canManage = await CanManageCommunityAsync(communityId);
+        var userId = CurrentUser.Id;
+
+        var creatorIds = posts.Where(p => p.CreatorId.HasValue).Select(p => p.CreatorId!.Value).Distinct().ToList();
+        var users = creatorIds.Any()
+            ? await _identityUserRepository.GetListByIdsAsync(creatorIds)
+            : new List<IdentityUser>();
+        var userMap = users.ToDictionary(u => u.Id, u => u.UserName ?? string.Empty);
+
+        return posts
+            .OrderByDescending(p => p.IsPinned)
+            .ThenByDescending(p => p.CreationTime)
+            .Select(post =>
+            {
+                var isOwner = post.CreatorId.HasValue && post.CreatorId == userId;
+                return new CommunityPostDto
+                {
+                    Id = post.Id,
+                    CommunityId = post.CommunityId,
+                    ChannelId = post.ChannelId,
+                    Title = post.Title,
+                    Body = post.Body,
+                    IsPinned = post.IsPinned,
+                    AuthorName = post.CreatorId.HasValue
+                        ? userMap.GetValueOrDefault(post.CreatorId.Value, "Unknown")
+                        : "Unknown",
+                    CanEdit = isOwner || canManage,
+                    CanDelete = isOwner || canManage,
+                    CreationTime = post.CreationTime,
+                    CreatorId = post.CreatorId
+                };
+            })
+            .ToList();
+    }
+
+    private async Task<List<CommunityDto>> MapToDtosAsync(List<StudyCommunity> communities)
+    {
+        var communityIds = communities.Select(c => c.Id).ToList();
+        var members = communityIds.Any()
+            ? await _memberRepository.GetListAsync(m => communityIds.Contains(m.CommunityId))
+            : new List<StudyCommunityMember>();
+
+        var courseIds = communities.Where(c => c.CourseId.HasValue).Select(c => c.CourseId!.Value).Distinct().ToList();
+        var courses = courseIds.Any()
+            ? await _courseRepository.GetListAsync(c => courseIds.Contains(c.Id))
+            : new List<Course>();
+        var courseMap = courses.ToDictionary(c => c.Id, c => c.Name);
+
+        var currentUserId = CurrentUser.Id;
+        var canManageGlobal = await _permissionChecker.IsGrantedAsync(MusharakaPermissions.Communities.Manage);
+
+        return communities.Select(community =>
+        {
+            var communityMembers = members.Where(m => m.CommunityId == community.Id).ToList();
+            var myMembership = currentUserId.HasValue
+                ? communityMembers.FirstOrDefault(m => m.UserId == currentUserId.Value)
+                : null;
+
+            return new CommunityDto
+            {
+                Id = community.Id,
+                Name = community.Name,
+                Description = community.Description,
+                CourseId = community.CourseId,
+                CourseName = community.CourseId.HasValue
+                    ? courseMap.GetValueOrDefault(community.CourseId.Value, string.Empty)
+                    : string.Empty,
+                IsPublic = community.IsPublic,
+                Rules = community.Rules,
+                MemberCount = communityMembers.Count,
+                IsMember = myMembership != null,
+                IsOwner = myMembership?.IsOwner ?? false,
+                CanManage = canManageGlobal || (myMembership?.IsOwner ?? false),
+                CreationTime = community.CreationTime,
+                CreatorId = community.CreatorId
+            };
+        }).ToList();
+    }
+}

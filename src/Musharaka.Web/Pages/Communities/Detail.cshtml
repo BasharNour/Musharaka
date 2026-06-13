@@ -1,0 +1,281 @@
+@page
+@model Musharaka.Web.Pages.Communities.DetailModel
+@using Microsoft.Extensions.Localization
+@using Musharaka.Localization
+@using Musharaka.Permissions
+@using Musharaka.Web.Menus
+@using Microsoft.AspNetCore.Authorization
+@using Volo.Abp.AspNetCore.Mvc.UI.Bootstrap.TagHelpers.Modal
+@using Volo.Abp.AspNetCore.Mvc.UI.Layout
+@inject IStringLocalizer<MusharakaResource> L
+@inject IPageLayout PageLayout
+@inject IAuthorizationService AuthorizationService
+@{
+    PageLayout.Content.Title = Model.Community.Name;
+    PageLayout.Content.MenuItemName = MusharakaMenus.Communities;
+    var selectedChannelId = Model.SelectedChannel?.Id;
+}
+
+@section scripts {
+    <abp-script src="/Pages/Communities/Detail.js" />
+}
+
+<div class="mk-page mk-student-page">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="mb-1">@Model.Community.Name</h2>
+            <p class="mk-muted mb-0">@Model.Community.Description</p>
+        </div>
+        <a abp-button="Secondary" href="/Communities"><i class="fa fa-arrow-left me-1"></i>@L["BackToCommunities"]</a>
+    </div>
+
+    @if (!Model.Community.IsMember)
+    {
+        <div class="mk-community-overview mk-card p-4 mb-4">
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                @if (!string.IsNullOrWhiteSpace(Model.Community.CourseName))
+                {
+                    <span class="mk-course-pill"><i class="fa fa-graduation-cap"></i>@Model.Community.CourseName</span>
+                }
+                <span class="mk-meta-pill"><i class="fa fa-users"></i>@Model.Community.MemberCount @L["Members"]</span>
+                <span class="mk-meta-pill">@(Model.Community.IsPublic ? L["Public"].Value : L["Private"].Value)</span>
+            </div>
+
+            <div class="alert alert-info mb-3">
+                <i class="fa fa-info-circle me-1"></i>@L["JoinToParticipate"]
+            </div>
+
+            @if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Communities.Join))
+            {
+                @if (Model.Community.IsPublic)
+                {
+                    <form method="post" asp-page-handler="Join">
+                        <input type="hidden" name="id" value="@Model.Community.Id" />
+                        <button type="submit" class="btn btn-primary">@L["JoinCommunity"]</button>
+                    </form>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-primary" id="DetailJoinPrivateButton" data-community-id="@Model.Community.Id">
+                        @L["JoinCommunity"]
+                    </button>
+                }
+            }
+
+            @if (Model.RelatedQuestions.Any())
+            {
+                <h5 class="fw-bold mt-4 mb-3">@L["RelatedQuestions"]</h5>
+                @foreach (var question in Model.RelatedQuestions)
+                {
+                    <a href="/Questions/Detail?id=@question.Id" class="mk-feed-item d-block">@question.Title</a>
+                }
+            }
+        </div>
+    }
+    else
+    {
+        <div class="mk-community-layout">
+            <aside class="mk-community-sidebar mk-community-channels mk-card p-3">
+                <h6 class="fw-bold mb-3">@L["Channels"]</h6>
+                <ul class="mk-channel-list">
+                    @foreach (var channel in Model.Channels)
+                    {
+                        <li class="@(channel.Id == selectedChannelId ? "active" : "")">
+                            <a href="/Communities/Detail?id=@Model.Community.Id&channelId=@channel.Id">
+                                <span class="mk-channel-hash">#</span>@channel.Name
+                                @if (channel.IsReadOnly)
+                                {
+                                    <i class="fa fa-lock ms-1 small" title="@L["ChannelIsReadOnly"]"></i>
+                                }
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </aside>
+
+            <main class="mk-community-main mk-card p-3">
+                @if (Model.SelectedChannel != null)
+                {
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h5 class="mb-0"><span class="mk-channel-hash">#</span>@Model.SelectedChannel.Name</h5>
+                            <p class="mk-muted small mb-0">@Model.SelectedChannel.Description</p>
+                        </div>
+                        @if (!Model.SelectedChannel.IsReadOnly || Model.Community.CanManage)
+                        {
+                            <button type="button" class="btn btn-sm btn-primary" id="NewPostButton"
+                                    data-channel-id="@Model.SelectedChannel.Id"
+                                    data-community-id="@Model.Community.Id"
+                                    data-read-only="@Model.SelectedChannel.IsReadOnly.ToString().ToLower()">
+                                <i class="fa fa-plus me-1"></i>@L["NewPost"]
+                            </button>
+                        }
+                    </div>
+
+                    <div id="PostsContainer">
+                        @if (!Model.Posts.Any())
+                        {
+                            <div class="mk-empty py-4 text-center">
+                                <div>@L["NoPostsYet"]</div>
+                            </div>
+                        }
+                        else
+                        {
+                            @foreach (var post in Model.Posts)
+                            {
+                                <div class="mk-community-post" data-post-id="@post.Id">
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <div>
+                                            @if (post.IsPinned)
+                                            {
+                                                <span class="mk-badge mb-2"><i class="fa fa-thumbtack"></i>@L["Pinned"]</span>
+                                            }
+                                            @if (!string.IsNullOrWhiteSpace(post.Title))
+                                            {
+                                                <h6 class="fw-bold mb-1">@post.Title</h6>
+                                            }
+                                            <div class="mk-muted small mb-2">@post.AuthorName · @post.CreationTime.ToString("g")</div>
+                                        </div>
+                                        @if (post.CanEdit || post.CanDelete)
+                                        {
+                                            <div class="btn-group btn-group-sm">
+                                                @if (post.CanEdit)
+                                                {
+                                                    <button type="button" class="btn btn-outline-secondary edit-post-button"
+                                                            data-post-id="@post.Id"
+                                                            data-title="@post.Title"
+                                                            data-body="@post.Body">@L["Edit"]</button>
+                                                }
+                                                @if (post.CanDelete)
+                                                {
+                                                    <button type="button" class="btn btn-outline-danger delete-post-button"
+                                                            data-post-id="@post.Id">@L["Delete"]</button>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="mk-post-body">@post.Body</div>
+                                </div>
+                            }
+                        }
+                    </div>
+                }
+            </main>
+
+            <aside class="mk-community-sidebar mk-community-info mk-card p-3">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    @if (!string.IsNullOrWhiteSpace(Model.Community.CourseName))
+                    {
+                        <span class="mk-course-pill"><i class="fa fa-graduation-cap"></i>@Model.Community.CourseName</span>
+                    }
+                    <span class="mk-meta-pill"><i class="fa fa-users"></i>@Model.Community.MemberCount</span>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.Community.Rules))
+                {
+                    <h6 class="fw-bold">@L["CommunityRules"]</h6>
+                    <p class="mk-muted small">@Model.Community.Rules</p>
+                }
+
+                <h6 class="fw-bold mt-3">@L["MembersPreview"]</h6>
+                <ul class="mk-member-preview list-unstyled mb-3">
+                    @foreach (var member in Model.Members.Take(8))
+                    {
+                        <li class="small py-1">
+                            <i class="fa fa-user me-1"></i>@member.UserName
+                            @if (member.IsOwner) { <span class="mk-badge ms-1">@L["Owner"]</span> }
+                        </li>
+                    }
+                </ul>
+
+                <h6 class="fw-bold">@L["Resources"]</h6>
+                @if (!Model.Resources.Any())
+                {
+                    <p class="mk-muted small">@L["NoResourcesYet"]</p>
+                }
+                else
+                {
+                    <ul class="list-unstyled mb-3">
+                        @foreach (var resource in Model.Resources.Take(5))
+                        {
+                            <li class="small py-1">
+                                @if (!string.IsNullOrWhiteSpace(resource.Url))
+                                {
+                                    <a href="@resource.Url" target="_blank" rel="noopener">@resource.Title</a>
+                                }
+                                else
+                                {
+                                    <span>@resource.Title</span>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+
+                @if (Model.RelatedQuestions.Any())
+                {
+                    <h6 class="fw-bold">@L["RelatedQuestions"]</h6>
+                    @foreach (var question in Model.RelatedQuestions.Take(3))
+                    {
+                        <a href="/Questions/Detail?id=@question.Id" class="mk-feed-item d-block small">@question.Title</a>
+                    }
+                }
+
+                <div class="mt-3 d-flex flex-column gap-2">
+                    @if (!Model.Community.IsOwner && await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Communities.Join))
+                    {
+                        <form method="post" asp-page-handler="Leave" onsubmit="return confirm('@L["AreYouSure"]');">
+                            <input type="hidden" name="id" value="@Model.Community.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-secondary w-100">@L["LeaveCommunity"]</button>
+                        </form>
+                    }
+                </div>
+            </aside>
+        </div>
+    }
+</div>
+
+<abp-modal id="NewPostModal">
+    <abp-modal-header title="@L["NewPost"].Value"></abp-modal-header>
+    <abp-modal-body>
+        <input type="hidden" id="PostCommunityId" />
+        <input type="hidden" id="PostChannelId" />
+        <div class="mb-3">
+            <label class="form-label" for="PostTitle">@L["PostTitle"]</label>
+            <input type="text" id="PostTitle" class="form-control" maxlength="256" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="PostBody">@L["PostBody"]</label>
+            <textarea id="PostBody" class="form-control" rows="4" required maxlength="8000"></textarea>
+        </div>
+    </abp-modal-body>
+    <abp-modal-footer buttons="@(AbpModalButtons.Cancel|AbpModalButtons.Save)"></abp-modal-footer>
+</abp-modal>
+
+<abp-modal id="EditPostModal">
+    <abp-modal-header title="@L["Edit"].Value"></abp-modal-header>
+    <abp-modal-body>
+        <input type="hidden" id="EditPostId" />
+        <div class="mb-3">
+            <label class="form-label" for="EditPostTitle">@L["PostTitle"]</label>
+            <input type="text" id="EditPostTitle" class="form-control" maxlength="256" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="EditPostBody">@L["PostBody"]</label>
+            <textarea id="EditPostBody" class="form-control" rows="4" required maxlength="8000"></textarea>
+        </div>
+    </abp-modal-body>
+    <abp-modal-footer buttons="@(AbpModalButtons.Cancel|AbpModalButtons.Save)"></abp-modal-footer>
+</abp-modal>
+
+<abp-modal id="DetailJoinCodeModal">
+    <abp-modal-header title="@L["JoinCommunity"].Value"></abp-modal-header>
+    <abp-modal-body>
+        <input type="hidden" id="DetailJoinCommunityId" />
+        <div class="mb-3">
+            <label class="form-label" for="DetailJoinCodeInput">@L["EnterJoinCode"]</label>
+            <input type="text" id="DetailJoinCodeInput" class="form-control" maxlength="32" />
+        </div>
+    </abp-modal-body>
+    <abp-modal-footer buttons="@(AbpModalButtons.Cancel|AbpModalButtons.Save)"></abp-modal-footer>
+</abp-modal>

@@ -1,0 +1,14 @@
+using System;
+using System.Threading.Tasks;
+using Volo.Abp.Application.Services;
+
+namespace Musharaka.Votes;
+
+public interface IVoteAppService : IApplicationService
+{
+    Task VoteAsync(VoteInputDto input);
+
+    Task<int> GetQuestionScoreAsync(Guid questionId);
+
+    Task<int> GetAnswerScoreAsync(Guid answerId);
+}

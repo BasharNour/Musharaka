@@ -1,0 +1,22 @@
+@using Microsoft.Extensions.Localization
+@using Musharaka.Localization
+@inject IStringLocalizer<MusharakaResource> L
+
+<div class="mk-ai-mini-card mk-card p-3 mb-3">
+    <h6 class="fw-bold mb-2"><i class="fa fa-robot me-1 text-primary"></i>@L["AiAssistant"]</h6>
+    <p class="small mk-muted mb-3">@L["AiAssistantMiniDesc"]</p>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <button type="button" class="btn btn-sm btn-outline-primary ai-mini-chip">@L["AiMiniAskQuestion"]</button>
+        <button type="button" class="btn btn-sm btn-outline-primary ai-mini-chip">@L["AiMiniReputation"]</button>
+    </div>
+    <a href="/AiAssistant" class="btn btn-sm btn-primary w-100">@L["OpenAiAssistant"]</a>
+</div>
+
+<script>
+    (function () {
+        $(document).on('click', '.ai-mini-chip', function () {
+            var prompt = $(this).text();
+            window.location.href = '/AiAssistant?prompt=' + encodeURIComponent(prompt);
+        });
+    })();
+</script>

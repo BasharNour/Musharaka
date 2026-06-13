@@ -1,0 +1,269 @@
+/* Musharaka student experience — scoped to .mk-student-page */
+
+.mk-student-page {
+    --mk-student-hero-from: #0f172a;
+    --mk-student-hero-to: #312e81;
+}
+
+.mk-student-page .mk-hero {
+    background: linear-gradient(135deg, var(--mk-student-hero-from), var(--mk-student-hero-to));
+    border-radius: var(--mk-radius);
+    color: #fff;
+    padding: 2.5rem;
+    box-shadow: var(--mk-shadow);
+}
+
+.mk-student-page .mk-feed-item {
+    padding: 0.85rem 0;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    text-decoration: none;
+    color: inherit;
+}
+
+.mk-student-page .mk-feed-item:hover {
+    color: var(--mk-accent);
+}
+
+.mk-student-page .mk-leaderboard {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.mk-student-page .mk-leaderboard li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.mk-student-page .mk-community-filters .form-label {
+    font-size: 0.85rem;
+    color: #6b7280;
+}
+
+.mk-student-page .mk-community-card-joined {
+    border-color: rgba(79, 70, 229, 0.25);
+    box-shadow: var(--mk-shadow-hover);
+}
+
+.mk-student-page .mk-meta-pill-private {
+    background: rgba(239, 68, 68, 0.1);
+    color: #b91c1c;
+}
+
+.mk-student-page .mk-community-layout {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr) 280px;
+    gap: 1rem;
+    align-items: start;
+}
+
+.mk-student-page .mk-community-sidebar {
+    min-height: 420px;
+}
+
+.mk-student-page .mk-channel-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.mk-student-page .mk-channel-list li a {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 8px;
+    text-decoration: none;
+    color: inherit;
+    font-weight: 500;
+}
+
+.mk-student-page .mk-channel-list li.active a,
+.mk-student-page .mk-channel-list li a:hover {
+    background: rgba(79, 70, 229, 0.1);
+    color: var(--mk-accent);
+}
+
+.mk-student-page .mk-channel-hash {
+    color: #9ca3af;
+    font-weight: 700;
+}
+
+.mk-student-page .mk-community-post {
+    padding: 1rem 0;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.mk-student-page .mk-community-post:last-child {
+    border-bottom: none;
+}
+
+.mk-student-page .mk-post-body {
+    white-space: pre-wrap;
+    line-height: 1.6;
+}
+
+.mk-student-page .mk-member-preview li {
+    border-bottom: 1px solid rgba(15, 23, 42, 0.05);
+}
+
+.mk-student-page .mk-community-overview {
+    max-width: 760px;
+}
+
+@media (max-width: 991px) {
+    .mk-student-page .mk-community-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+.mk-student-page .mk-community-card,
+.mk-student-page .mk-challenge-card {
+    background: #fff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: var(--mk-radius);
+    padding: 1.25rem;
+    height: 100%;
+    box-shadow: var(--mk-shadow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mk-student-page .mk-community-card:hover,
+.mk-student-page .mk-challenge-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--mk-shadow-hover);
+}
+
+.mk-student-page .mk-rank-title {
+    display: inline-block;
+    font-weight: 700;
+    color: var(--mk-accent-2);
+}
+
+.mk-student-page .mk-progress-wrap .mk-progress-label {
+    font-size: 0.85rem;
+    color: #6b7280;
+    margin-bottom: 0.35rem;
+}
+
+.mk-student-page .mk-progress {
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(79, 70, 229, 0.12);
+}
+
+.mk-student-page .mk-progress .progress-bar {
+    background: linear-gradient(90deg, var(--mk-accent), var(--mk-accent-2));
+    border-radius: 999px;
+}
+
+.mk-student-page .mk-certificate-card {
+    background: linear-gradient(180deg, #fff 0%, #f8fafc 100%);
+    border: 2px solid rgba(79, 70, 229, 0.15);
+    border-radius: var(--mk-radius);
+    padding: 2rem;
+    box-shadow: var(--mk-shadow);
+}
+
+.mk-student-page .mk-certificate-locked {
+    opacity: 0.92;
+}
+
+.mk-student-page .mk-certificate-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.mk-student-page .mk-certificate-seal {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, var(--mk-accent), var(--mk-accent-2));
+    color: #fff;
+    font-size: 1.5rem;
+}
+
+.mk-student-page .mk-certificate-label {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.75rem;
+    color: #6b7280;
+}
+
+.mk-student-page .mk-certificate-name {
+    font-size: 2rem;
+    font-weight: 800;
+    margin: 0.5rem 0;
+}
+
+.mk-student-page .mk-certificate-level {
+    font-size: 1.1rem;
+    color: var(--mk-accent-2);
+    font-weight: 700;
+}
+
+.mk-student-page .mk-certificate-footer {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px dashed rgba(15, 23, 42, 0.15);
+    color: #6b7280;
+}
+
+.mk-student-page .mk-ai-chat {
+    min-height: 420px;
+    display: flex;
+    flex-direction: column;
+}
+
+.mk-student-page .mk-ai-messages {
+    flex: 1;
+    overflow-y: auto;
+    max-height: 360px;
+}
+
+.mk-student-page .mk-ai-message {
+    padding: 0.85rem 1rem;
+    border-radius: 14px;
+    margin-bottom: 0.75rem;
+    max-width: 90%;
+    white-space: pre-wrap;
+}
+
+.mk-student-page .mk-ai-message-bot {
+    background: rgba(79, 70, 229, 0.08);
+}
+
+.mk-student-page .mk-ai-message-user {
+    background: #eef2ff;
+    margin-left: auto;
+}
+
+.mk-student-page .mk-ai-mini-card {
+    position: sticky;
+    top: 1rem;
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+
+    #CertificatePrintArea,
+    #CertificatePrintArea * {
+        visibility: visible;
+    }
+
+    #CertificatePrintArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+    }
+}

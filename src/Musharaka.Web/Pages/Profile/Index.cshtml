@@ -1,0 +1,33 @@
+@page
+
+@using Microsoft.Extensions.Localization
+
+@using Musharaka.Localization
+
+@using Musharaka.Web.Pages.Profile
+
+@model IndexModel
+
+@inject IStringLocalizer<MusharakaResource> L
+
+
+
+<div class="mk-page mk-student-page">
+
+    <div class="mk-page-header">
+
+        <div class="mk-page-header-text">
+
+            <h2>@L["MyProfile"]</h2>
+
+            <p class="mk-page-subtitle">@L["ProfilePageSubtitle"]</p>
+
+        </div>
+
+    </div>
+
+    <partial name="_ProfileDetails" model="Model.Profile" />
+
+</div>
+
+

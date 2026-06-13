@@ -1,0 +1,159 @@
+@page
+@model Musharaka.Web.Pages.Communities.IndexModel
+@using Microsoft.Extensions.Localization
+@using Musharaka.Localization
+@using Musharaka.Permissions
+@using Musharaka.Web.Menus
+@using Microsoft.AspNetCore.Authorization
+@using Volo.Abp.AspNetCore.Mvc.UI.Bootstrap.TagHelpers.Modal
+@using Volo.Abp.AspNetCore.Mvc.UI.Layout
+@inject IStringLocalizer<MusharakaResource> L
+@inject IPageLayout PageLayout
+@inject IAuthorizationService AuthorizationService
+@{
+    PageLayout.Content.Title = L["Menu:Communities"].Value;
+    PageLayout.Content.MenuItemName = MusharakaMenus.Communities;
+}
+
+@section scripts {
+    <abp-script src="/Pages/Communities/Index.js" />
+}
+
+<div class="mk-page mk-student-page">
+    <div class="mk-page-header">
+        <div class="mk-page-header-text">
+            <h2>@L["Communities"]</h2>
+            <p class="mk-page-subtitle">@L["CommunitiesPageSubtitle"]</p>
+        </div>
+        @if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Communities.Create))
+        {
+            <abp-button id="NewCommunityButton" text="@L["NewCommunity"].Value" icon="plus" button-type="Primary" />
+        }
+    </div>
+
+    <form method="get" class="mk-community-filters mk-card p-3 mb-4">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label" for="Filter">@L["Search"]</label>
+                <input type="text" id="Filter" name="Filter" value="@Model.Filter" class="form-control" placeholder="@L["Search"]" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="CourseId">@L["Course"]</label>
+                <select id="CourseId" name="CourseId" asp-items="Model.Courses" class="form-select"></select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label" for="Visibility">@L["FilterByVisibility"]</label>
+                <select id="Visibility" name="Visibility" class="form-select">
+                    <option value="" selected="@(string.IsNullOrEmpty(Model.Visibility))">@L["AllCourses"]</option>
+                    <option value="public" selected="@(Model.Visibility == "public")">@L["Public"]</option>
+                    <option value="private" selected="@(Model.Visibility == "private")">@L["Private"]</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <div class="form-check mt-4">
+                    <input class="form-check-input" type="checkbox" id="JoinedOnly" name="JoinedOnly" value="true" checked="@Model.JoinedOnly" />
+                    <label class="form-check-label" for="JoinedOnly">@L["JoinedOnly"]</label>
+                </div>
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary w-100"><i class="fa fa-search"></i></button>
+            </div>
+        </div>
+    </form>
+
+    @if (!Model.Communities.Any())
+    {
+        <div class="mk-empty mk-card p-5 text-center">
+            <div class="mk-empty-icon mb-2"><i class="fa fa-users"></i></div>
+            <div>@L["NoCommunitiesFound"]</div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var community in Model.Communities)
+            {
+                <div class="col-lg-4 col-md-6">
+                    <div class="mk-community-card @(community.IsMember ? "mk-community-card-joined" : "")">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <h5 class="mb-0"><a href="/Communities/Detail?id=@community.Id">@community.Name</a></h5>
+                            <span class="mk-meta-pill @(community.IsPublic ? "" : "mk-meta-pill-private")">
+                                @(community.IsPublic ? L["Public"].Value : L["Private"].Value)
+                            </span>
+                        </div>
+                        <p class="mk-muted">@community.Description</p>
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            @if (!string.IsNullOrWhiteSpace(community.CourseName))
+                            {
+                                <span class="mk-course-pill"><i class="fa fa-graduation-cap"></i>@community.CourseName</span>
+                            }
+                            <span class="mk-meta-pill"><i class="fa fa-users"></i>@community.MemberCount @L["Members"]</span>
+                            @if (community.IsMember)
+                            {
+                                <span class="mk-badge"><i class="fa fa-check"></i>@L["Joined"]</span>
+                            }
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a class="btn btn-sm btn-outline-primary" href="/Communities/Detail?id=@community.Id">@L["ViewCommunity"]</a>
+                            @if (!community.IsMember && await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Communities.Join))
+                            {
+                                <button type="button"
+                                        class="btn btn-sm btn-primary join-community-button"
+                                        data-community-id="@community.Id"
+                                        data-is-public="@community.IsPublic.ToString().ToLower()">
+                                    @L["JoinCommunity"]
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<abp-modal id="CreateCommunityModal">
+    <abp-modal-header title="@L["NewCommunity"].Value"></abp-modal-header>
+    <abp-modal-body>
+        <form id="CreateCommunityForm">
+            <div class="mb-3">
+                <label class="form-label" for="CommunityName">@L["Name"]</label>
+                <input type="text" id="CommunityName" class="form-control" required maxlength="128" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="CommunityDescription">@L["Description"]</label>
+                <textarea id="CommunityDescription" class="form-control" rows="3" maxlength="512"></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="CommunityCourseId">@L["Course"]</label>
+                <select id="CommunityCourseId" asp-items="Model.Courses" class="form-select"></select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="CommunityRules">@L["CommunityRules"]</label>
+                <textarea id="CommunityRules" class="form-control" rows="2" maxlength="2000"></textarea>
+            </div>
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="CommunityIsPublic" checked />
+                <label class="form-check-label" for="CommunityIsPublic">@L["Public"]</label>
+            </div>
+            <div class="mb-3" id="JoinCodeGroup" style="display:none;">
+                <label class="form-label" for="CommunityJoinCode">@L["JoinCode"]</label>
+                <input type="text" id="CommunityJoinCode" class="form-control" maxlength="32" />
+                <div class="form-text">@L["CreatePrivateCommunity"]</div>
+            </div>
+        </form>
+    </abp-modal-body>
+    <abp-modal-footer buttons="@(AbpModalButtons.Cancel|AbpModalButtons.Save)"></abp-modal-footer>
+</abp-modal>
+
+<abp-modal id="JoinCodeModal">
+    <abp-modal-header title="@L["JoinCommunity"].Value"></abp-modal-header>
+    <abp-modal-body>
+        <input type="hidden" id="JoinCommunityId" />
+        <div class="mb-3">
+            <label class="form-label" for="JoinCodeInput">@L["EnterJoinCode"]</label>
+            <input type="text" id="JoinCodeInput" class="form-control" maxlength="32" />
+        </div>
+    </abp-modal-body>
+    <abp-modal-footer buttons="@(AbpModalButtons.Cancel|AbpModalButtons.Save)"></abp-modal-footer>
+</abp-modal>

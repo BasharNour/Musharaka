@@ -1,0 +1,35 @@
+@page
+@using Musharaka.Localization
+@using Musharaka.Web.Pages.Questions
+@using Microsoft.Extensions.Localization
+@using Volo.Abp.AspNetCore.Mvc.UI.Bootstrap.TagHelpers.Modal
+@model CreateModalModel
+@inject IStringLocalizer<MusharakaResource> L
+@{
+    Layout = null;
+}
+<form method="post" asp-page="/Questions/CreateModal">
+    <abp-modal>
+        <abp-modal-header title="@L["NewQuestion"].Value"></abp-modal-header>
+        <abp-modal-body>
+            <abp-input asp-for="Question.Title" />
+            <abp-input asp-for="Question.Body" />
+            <div class="mb-3">
+                <label asp-for="Question.CourseId" class="form-label">@L["Course"]</label>
+                <select asp-for="Question.CourseId" asp-items="@Model.Courses" class="form-select"></select>
+                <span asp-validation-for="Question.CourseId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Question.Status" class="form-label">@L["QuestionStatus"]</label>
+                <select asp-for="Question.Status" asp-items="@Model.Statuses" class="form-select"></select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">@L["Tags"]</label>
+                <select asp-for="Question.TagIds" asp-items="@Model.AllTags"
+                        multiple="multiple" class="form-select" style="height:120px;"></select>
+                <small class="form-text text-muted">@L["TagsHint"]</small>
+            </div>
+        </abp-modal-body>
+        <abp-modal-footer buttons="@(AbpModalButtons.Cancel|AbpModalButtons.Save)"></abp-modal-footer>
+    </abp-modal>
+</form>

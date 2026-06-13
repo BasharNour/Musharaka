@@ -1,0 +1,89 @@
+@page
+@model Musharaka.Web.Pages.Certificates.IndexModel
+@using Microsoft.Extensions.Localization
+@using Musharaka.Localization
+@using Musharaka.Web.Menus
+@using Volo.Abp.AspNetCore.Mvc.UI.Layout
+@inject IStringLocalizer<MusharakaResource> L
+@inject IPageLayout PageLayout
+@{
+    PageLayout.Content.Title = L["Menu:Certificates"].Value;
+    PageLayout.Content.MenuItemName = MusharakaMenus.Certificates;
+}
+
+@section scripts {
+    <abp-script src="/Pages/Certificates/Index.js" />
+}
+
+<div class="mk-page mk-student-page">
+    <div class="mk-page-header">
+        <div class="mk-page-header-text">
+            <h2>@L["Certificates"]</h2>
+            <p class="mk-page-subtitle">@L["CertificatesPageSubtitle"]</p>
+        </div>
+        @if (Model.Certificate.IsEligible)
+        {
+            <button type="button" class="btn btn-primary" id="PrintCertificateButton">
+                <i class="fa fa-print me-1"></i>@L["PrintCertificate"]
+            </button>
+        }
+    </div>
+
+    <div id="CertificatePrintArea" class="mk-certificate-card @(Model.Certificate.IsEligible ? "mk-certificate-eligible" : "mk-certificate-locked")">
+        <div class="mk-certificate-header">
+            <div class="mk-certificate-seal"><i class="fa fa-award"></i></div>
+            <div>
+                <div class="mk-certificate-label">@L["CertificateOfAchievement"]</div>
+                <h3>@Model.Certificate.Title</h3>
+            </div>
+        </div>
+
+        <p class="mk-certificate-presented">@L["CertificatePresentedTo"]</p>
+        <div class="mk-certificate-name">@Model.Certificate.UserName</div>
+        <div class="mk-certificate-level">@Model.Certificate.Level</div>
+
+        <p class="mk-certificate-message">@Model.Certificate.EligibilityMessage</p>
+
+        @if (Model.Certificate.HasCommunityBuilderCertificate)
+        {
+            <div class="alert alert-success mt-3 mb-0">
+                <i class="fa fa-users me-1"></i><strong>@L["CommunityBuilder"]</strong> — @Model.Certificate.CommunityBuilderMessage
+            </div>
+        }
+        else
+        {
+            <p class="mk-muted small mt-3 mb-0">@Model.Certificate.CommunityBuilderMessage</p>
+        }
+
+        <div class="row g-3 mt-3">
+            <div class="col-md-3 col-6">
+                <div class="mk-stat-card">
+                    <div class="mk-stat-value">@Model.Certificate.ReputationScore</div>
+                    <div class="mk-stat-label">@L["ReputationScore"]</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="mk-stat-card">
+                    <div class="mk-stat-value">@Model.Certificate.QuestionsCount</div>
+                    <div class="mk-stat-label">@L["QuestionsCount"]</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="mk-stat-card">
+                    <div class="mk-stat-value">@Model.Certificate.AnswersCount</div>
+                    <div class="mk-stat-label">@L["AnswersCount"]</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="mk-stat-card">
+                    <div class="mk-stat-value">@Model.Certificate.AcceptedAnswersCount</div>
+                    <div class="mk-stat-label">@L["AcceptedAnswersCount"]</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mk-certificate-footer">
+            <span>@L["IssuedOn"]: @Model.Certificate.IssuedAt.ToString("D")</span>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,90 @@
+@page
+@model Musharaka.Web.Pages.Challenges.IndexModel
+@using Microsoft.Extensions.Localization
+@using Musharaka.Localization
+@using Musharaka.Permissions
+@using Musharaka.Web.Menus
+@using Microsoft.AspNetCore.Authorization
+@using Volo.Abp.AspNetCore.Mvc.UI.Layout
+@inject IStringLocalizer<MusharakaResource> L
+@inject IPageLayout PageLayout
+@inject IAuthorizationService AuthorizationService
+@{
+    PageLayout.Content.Title = L["Menu:Challenges"].Value;
+    PageLayout.Content.MenuItemName = MusharakaMenus.Challenges;
+}
+
+<div class="mk-page mk-student-page">
+    <div class="mk-page-header">
+        <div class="mk-page-header-text">
+            <h2>@L["Challenges"]</h2>
+            <p class="mk-page-subtitle">@L["ChallengesPageSubtitle"]</p>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        @foreach (var challenge in Model.Challenges)
+        {
+            <div class="col-lg-6">
+                <div class="mk-challenge-card">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <h5 class="mb-0">@challenge.Title</h5>
+                        @if (challenge.IsEnded)
+                        {
+                            <span class="mk-status mk-status-2">@L["ChallengeEnded"]</span>
+                        }
+                        else if (challenge.IsActive)
+                        {
+                            <span class="mk-status mk-status-1">@L["Active"]</span>
+                        }
+                    </div>
+                    <p class="mk-muted">@challenge.Description</p>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <span class="mk-meta-pill"><i class="fa fa-bullseye"></i>@L["TargetScore"]: @challenge.TargetScore</span>
+                        <span class="mk-meta-pill"><i class="fa fa-users"></i>@challenge.ParticipantCount @L["Participants"]</span>
+                    </div>
+                    <div class="small mk-muted mb-3">
+                        @challenge.StartDate.ToString("d") - @challenge.EndDate.ToString("d")
+                    </div>
+
+                    @if (Model.Leaderboards.TryGetValue(challenge.Id, out var leaderboard))
+                    {
+                        <h6 class="fw-bold">@L["Leaderboard"]</h6>
+                        <ol class="mk-leaderboard mb-3">
+                            @foreach (var entry in leaderboard.Take(5))
+                            {
+                                <li>
+                                    <span>@entry.UserName</span>
+                                    <strong>@entry.Score</strong>
+                                </li>
+                            }
+                        </ol>
+                    }
+
+                    @if (!challenge.IsJoined && await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Challenges.Join))
+                    {
+                        <form method="post" asp-page-handler="Join">
+                            <input type="hidden" name="id" value="@challenge.Id" />
+                            <button type="submit" class="btn btn-sm btn-primary">@L["JoinChallenge"]</button>
+                        </form>
+                    }
+                    else if (challenge.IsJoined)
+                    {
+                        @if (challenge.IsTargetReached)
+                        {
+                            <span class="mk-badge"><i class="fa fa-trophy"></i>@L["ChallengeTargetReached"] (@challenge.MyScore / @challenge.TargetScore)</span>
+                        }
+                        else if (challenge.IsEnded)
+                        {
+                            <span class="mk-badge"><i class="fa fa-flag-checkered"></i>@L["Joined"] — @challenge.MyScore / @challenge.TargetScore</span>
+                        }
+                        else
+                        {
+                            <span class="mk-badge"><i class="fa fa-chart-line"></i>@L["ChallengeInProgress"] — @challenge.MyScore / @challenge.TargetScore</span>
+                        }
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>

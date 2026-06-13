@@ -1,0 +1,19 @@
+@page
+@using Musharaka.Localization
+@using Musharaka.Web.Pages.Tags
+@using Microsoft.Extensions.Localization
+@using Volo.Abp.AspNetCore.Mvc.UI.Bootstrap.TagHelpers.Modal
+@model CreateModalModel
+@inject IStringLocalizer<MusharakaResource> L
+@{
+    Layout = null;
+}
+<abp-dynamic-form abp-model="Tag" asp-page="/Tags/CreateModal">
+    <abp-modal>
+        <abp-modal-header title="@L["NewTag"].Value"></abp-modal-header>
+        <abp-modal-body>
+            <abp-form-content />
+        </abp-modal-body>
+        <abp-modal-footer buttons="@(AbpModalButtons.Cancel|AbpModalButtons.Save)"></abp-modal-footer>
+    </abp-modal>
+</abp-dynamic-form>

@@ -1,0 +1,339 @@
+using System.Threading.Tasks;
+
+using Musharaka.Localization;
+
+using Musharaka.Permissions;
+
+using Musharaka.MultiTenancy;
+
+using Volo.Abp.Authorization.Permissions;
+
+using Volo.Abp.Identity;
+
+using Volo.Abp.SettingManagement.Web.Navigation;
+
+using Volo.Abp.Identity.Web.Navigation;
+
+using Volo.Abp.UI.Navigation;
+
+using Volo.Abp.TenantManagement.Web.Navigation;
+
+
+
+namespace Musharaka.Web.Menus;
+
+
+
+public class MusharakaMenuContributor : IMenuContributor
+
+{
+
+    public async Task ConfigureMenuAsync(MenuConfigurationContext context)
+
+    {
+
+        if (context.Menu.Name == StandardMenus.Main)
+
+        {
+
+            await ConfigureMainMenuAsync(context);
+
+        }
+
+    }
+
+
+
+    private static async Task ConfigureMainMenuAsync(MenuConfigurationContext context)
+
+    {
+
+        var l = context.GetLocalizer<MusharakaResource>();
+
+
+
+        context.Menu.AddItem(
+
+            new ApplicationMenuItem(
+
+                MusharakaMenus.Home,
+
+                l["Menu:Home"],
+
+                "~/",
+
+                icon: "fa fa-home",
+
+                order: 1
+
+            )
+
+        );
+
+
+
+        context.Menu.AddItem(
+
+            new ApplicationMenuItem(
+
+                MusharakaMenus.Questions,
+
+                l["Menu:Questions"],
+
+                url: "/Questions",
+
+                icon: "fa fa-comments",
+
+                order: 2
+
+            ).RequirePermissions(MusharakaPermissions.Questions.Default)
+
+        );
+
+
+
+        context.Menu.AddItem(
+
+            new ApplicationMenuItem(
+
+                MusharakaMenus.Courses,
+
+                l["Menu:Courses"],
+
+                url: "/Courses",
+
+                icon: "fa fa-graduation-cap",
+
+                order: 3
+
+            ).RequirePermissions(MusharakaPermissions.Courses.Default)
+
+        );
+
+
+
+        context.Menu.AddItem(
+
+            new ApplicationMenuItem(
+
+                MusharakaMenus.Tags,
+
+                l["Menu:Tags"],
+
+                url: "/Tags",
+
+                icon: "fa fa-tags",
+
+                order: 4
+
+            ).RequirePermissions(MusharakaPermissions.Tags.Default)
+
+        );
+
+
+
+        context.Menu.AddItem(
+
+            new ApplicationMenuItem(
+
+                MusharakaMenus.Communities,
+
+                l["Menu:Communities"],
+
+                url: "/Communities",
+
+                icon: "fa fa-users",
+
+                order: 5
+
+            ).RequirePermissions(MusharakaPermissions.Communities.Default)
+
+        );
+
+
+
+        context.Menu.AddItem(
+
+            new ApplicationMenuItem(
+
+                MusharakaMenus.Challenges,
+
+                l["Menu:Challenges"],
+
+                url: "/Challenges",
+
+                icon: "fa fa-trophy",
+
+                order: 6
+
+            ).RequirePermissions(MusharakaPermissions.Challenges.Default)
+
+        );
+
+
+
+        context.Menu.AddItem(
+
+            new ApplicationMenuItem(
+
+                MusharakaMenus.AiAssistant,
+
+                l["Menu:AiAssistant"],
+
+                url: "/AiAssistant",
+
+                icon: "fa fa-robot",
+
+                order: 7
+
+            ).RequirePermissions(MusharakaPermissions.AiAssistant.Default)
+
+        );
+
+
+
+        context.Menu.AddItem(
+
+            new ApplicationMenuItem(
+
+                MusharakaMenus.Certificates,
+
+                l["Menu:Certificates"],
+
+                url: "/Certificates",
+
+                icon: "fa fa-certificate",
+
+                order: 8
+
+            ).RequirePermissions(MusharakaPermissions.Certificates.Default)
+
+        );
+
+
+
+        context.Menu.AddItem(
+
+            new ApplicationMenuItem(
+
+                MusharakaMenus.Reputation,
+
+                l["Menu:Reputation"],
+
+                url: "/Reputation",
+
+                icon: "fa fa-star",
+
+                order: 9
+
+            ).RequirePermissions(MusharakaPermissions.Reputation.Default)
+
+        );
+
+
+
+        context.Menu.AddItem(
+
+            new ApplicationMenuItem(
+
+                MusharakaMenus.Profile,
+
+                l["Menu:MyProfile"],
+
+                url: "/Profile",
+
+                icon: "fa fa-user",
+
+                order: 10
+
+            ).RequirePermissions(MusharakaPermissions.Profile.Default)
+
+        );
+
+
+
+        context.Menu.AddItem(
+
+            new ApplicationMenuItem(
+
+                MusharakaMenus.AdminDashboard,
+
+                l["Menu:AdminDashboard"],
+
+                url: "/AdminDashboard",
+
+                icon: "fa fa-chart-line",
+
+                order: 11
+
+            ).RequirePermissions(MusharakaPermissions.Dashboard.Default)
+
+        );
+
+
+
+        if (await context.IsGrantedAsync(MusharakaPermissions.Books.Default))
+
+        {
+
+            context.Menu.AddItem(
+
+                new ApplicationMenuItem(
+
+                    "BooksStore",
+
+                    l["Menu:Musharaka"],
+
+                    icon: "fa fa-book"
+
+                ).AddItem(
+
+                    new ApplicationMenuItem(
+
+                        "BooksStore.Books",
+
+                        l["Menu:Books"],
+
+                        url: "/Books"
+
+                    ).RequirePermissions(MusharakaPermissions.Books.Default)
+
+                )
+
+            );
+
+        }
+
+
+
+        var administration = context.Menu.GetAdministration();
+
+        administration.Order = 100;
+
+        administration.SetSubItemOrder(IdentityMenuNames.GroupName, 1);
+
+
+
+        if (MultiTenancyConsts.IsEnabled)
+
+        {
+
+            administration.SetSubItemOrder(TenantManagementMenuNames.GroupName, 1);
+
+        }
+
+        else
+
+        {
+
+            administration.TryRemoveMenuItem(TenantManagementMenuNames.GroupName);
+
+        }
+
+
+
+        administration.SetSubItemOrder(SettingManagementMenuNames.GroupName, 3);
+
+    }
+
+}
