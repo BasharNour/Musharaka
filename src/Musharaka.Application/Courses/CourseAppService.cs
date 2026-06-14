@@ -4,21 +4,33 @@ using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Musharaka.Communities;
 using Musharaka.Permissions;
+using Musharaka.Questions;
+using Volo.Abp;
 using Volo.Abp.Application.Dtos;
-using Volo.Abp.Application.Services;
 using Volo.Abp.Domain.Repositories;
 
 namespace Musharaka.Courses;
 
 [Authorize(MusharakaPermissions.Courses.Default)]
-public class CourseAppService : ApplicationService, ICourseAppService
+public class CourseAppService : MusharakaAppService, ICourseAppService
 {
     private readonly IRepository<Course, Guid> _repository;
+    private readonly IRepository<Question, Guid> _questionRepository;
+    private readonly IRepository<StudyCommunity, Guid> _communityRepository;
+    private readonly IRepository<CourseResource, Guid> _courseResourceRepository;
 
-    public CourseAppService(IRepository<Course, Guid> repository)
+    public CourseAppService(
+        IRepository<Course, Guid> repository,
+        IRepository<Question, Guid> questionRepository,
+        IRepository<StudyCommunity, Guid> communityRepository,
+        IRepository<CourseResource, Guid> courseResourceRepository)
     {
         _repository = repository;
+        _questionRepository = questionRepository;
+        _communityRepository = communityRepository;
+        _courseResourceRepository = courseResourceRepository;
     }
 
     public async Task<CourseDto> GetAsync(Guid id)
@@ -73,6 +85,15 @@ public class CourseAppService : ApplicationService, ICourseAppService
     [Authorize(MusharakaPermissions.Courses.Delete)]
     public async Task DeleteAsync(Guid id)
     {
+        var questionCount = await _questionRepository.CountAsync(q => q.CourseId == id);
+        var communityCount = await _communityRepository.CountAsync(c => c.CourseId == id);
+        var resourceCount = await _courseResourceRepository.CountAsync(r => r.CourseId == id);
+
+        if (questionCount > 0 || communityCount > 0 || resourceCount > 0)
+        {
+            throw new UserFriendlyException(L["CourseCannotBeDeletedBecauseRelatedData"]);
+        }
+
         await _repository.DeleteAsync(id);
     }
 }

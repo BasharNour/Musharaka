@@ -132,6 +132,16 @@ $(function () {
             courseService.delete(course.id).then(function () {
                 abp.notify.success(l('DeletedSuccessfully'));
                 loadCourses();
+            }).catch(function (error) {
+                var apiError = error && error.responseJSON && error.responseJSON.error;
+                var message = (apiError && apiError.message) || (error && error.message);
+                if (message) {
+                    var localized = l(message);
+                    if (localized && localized !== message) {
+                        message = localized;
+                    }
+                }
+                abp.message.error(message || l('CourseCannotBeDeletedBecauseRelatedData'));
             });
         });
     }
