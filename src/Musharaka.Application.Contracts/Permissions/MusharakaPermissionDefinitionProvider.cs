@@ -20,6 +20,10 @@ public class MusharakaPermissionDefinitionProvider : PermissionDefinitionProvide
         coursesPermission.AddChild(MusharakaPermissions.Courses.Create, L("Permission:Courses.Create"));
         coursesPermission.AddChild(MusharakaPermissions.Courses.Edit, L("Permission:Courses.Edit"));
         coursesPermission.AddChild(MusharakaPermissions.Courses.Delete, L("Permission:Courses.Delete"));
+        var courseResourcesPermission = coursesPermission.AddChild(MusharakaPermissions.Courses.Resources.Default, L("Permission:Courses.Resources"));
+        courseResourcesPermission.AddChild(MusharakaPermissions.Courses.Resources.Create, L("Permission:Courses.Resources.Create"));
+        courseResourcesPermission.AddChild(MusharakaPermissions.Courses.Resources.Edit, L("Permission:Courses.Resources.Edit"));
+        courseResourcesPermission.AddChild(MusharakaPermissions.Courses.Resources.Delete, L("Permission:Courses.Resources.Delete"));
 
         var tagsPermission = myGroup.AddPermission(MusharakaPermissions.Tags.Default, L("Permission:Tags"));
         tagsPermission.AddChild(MusharakaPermissions.Tags.Create, L("Permission:Tags.Create"));

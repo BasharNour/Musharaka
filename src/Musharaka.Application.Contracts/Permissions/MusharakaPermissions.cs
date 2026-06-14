@@ -19,6 +19,14 @@ public static class MusharakaPermissions
         public const string Create = Default + ".Create";
         public const string Edit = Default + ".Edit";
         public const string Delete = Default + ".Delete";
+
+        public static class Resources
+        {
+            public const string Default = Courses.Default + ".Resources";
+            public const string Create = Default + ".Create";
+            public const string Edit = Default + ".Edit";
+            public const string Delete = Default + ".Delete";
+        }
     }
 
     public static class Tags

@@ -85,3 +85,61 @@
 </div>
 
 
+<div class="modal fade" id="CourseResourcesModal" tabindex="-1" aria-labelledby="CourseResourcesModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="CourseResourcesModalLabel">@L["CourseResources"]</h5>
+                    <div class="small text-muted" id="CourseResourcesCourseName"></div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+            </div>
+            <div class="modal-body">
+                @if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Courses.Resources.Create))
+                {
+                    <button type="button" class="btn btn-sm btn-primary mb-3" id="AddCourseResourceButton">
+                        <i class="fa fa-plus me-1"></i>@L["AddCourseResource"]
+                    </button>
+                }
+                <div id="CourseResourcesList" class="d-flex flex-column gap-2"></div>
+                <div id="NoCourseResourcesMessage" class="mk-muted py-3" style="display:none;">
+                    @L["NoCourseResourcesYet"]
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="CourseResourceFormModal" tabindex="-1" aria-labelledby="CourseResourceFormModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="CourseResourceFormModalLabel">@L["AddCourseResource"]</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="CourseResourceId" />
+                <input type="hidden" id="CourseResourceCourseId" />
+                <div class="mb-3">
+                    <label class="form-label" for="CourseResourceTitle">@L["Title"]</label>
+                    <input type="text" id="CourseResourceTitle" class="form-control" maxlength="128" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="CourseResourceDescription">@L["Description"]</label>
+                    <textarea id="CourseResourceDescription" class="form-control" rows="3" maxlength="512"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="CourseResourceUrl">@L["Url"]</label>
+                    <input type="url" id="CourseResourceUrl" class="form-control" maxlength="512" placeholder="https://example.com/resource" required />
+                    <div class="form-text">@L["CourseResourceUrlHelp"]</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@L["Cancel"]</button>
+                <button type="button" class="btn btn-primary" id="SaveCourseResourceButton">@L["Save"]</button>
+            </div>
+        </div>
+    </div>
+</div>
+

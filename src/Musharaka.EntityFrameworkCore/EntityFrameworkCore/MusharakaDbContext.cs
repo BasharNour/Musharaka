@@ -42,6 +42,8 @@ public class MusharakaDbContext :
 
     public DbSet<Course> Courses { get; set; }
 
+    public DbSet<CourseResource> CourseResources { get; set; }
+
     public DbSet<Tag> Tags { get; set; }
 
     public DbSet<Question> Questions { get; set; }
@@ -146,6 +148,23 @@ public class MusharakaDbContext :
             b.Property(x => x.Name).IsRequired().HasMaxLength(128);
             b.Property(x => x.Description).HasMaxLength(512);
             b.HasIndex(x => x.Code).IsUnique();
+        });
+
+        builder.Entity<CourseResource>(b =>
+        {
+            b.ToTable(MusharakaConsts.DbTablePrefix + "CourseResources",
+                MusharakaConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Title).IsRequired().HasMaxLength(128);
+            b.Property(x => x.Description).HasMaxLength(512);
+            b.Property(x => x.Type).IsRequired();
+            b.Property(x => x.Url).IsRequired().HasMaxLength(512);
+            b.HasOne<Course>()
+                .WithMany()
+                .HasForeignKey(x => x.CourseId)
+                .IsRequired()
+                .OnDelete(DeleteBehavior.Cascade);
+            b.HasIndex(x => x.CourseId);
         });
 
         builder.Entity<Tag>(b =>
