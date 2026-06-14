@@ -65,10 +65,6 @@
         $('#DetailEditCommunityModal').modal('show');
     });
 
-    $('#DetailEditCommunityIsPublic').on('change', function () {
-        $('#DetailEditJoinCodeGroup').toggle(!this.checked);
-    });
-
     $('#DetailEditCommunityModal').on('click', '.btn-primary', function (e) {
         if ($(e.target).closest('[data-bs-dismiss]').length) {
             return;
@@ -81,7 +77,7 @@
             courseId: $('#DetailEditCommunityCourseId').val() || null,
             rules: $('#DetailEditCommunityRules').val(),
             isPublic: isPublic,
-            joinCode: isPublic ? '' : $('#DetailEditCommunityJoinCode').val()
+            joinCode: ''
         }).then(function () {
             abp.notify.success(l('CommunityUpdatedSuccessfully'));
             location.reload();
@@ -119,28 +115,27 @@
         });
     });
 
-    $('#DetailJoinPrivateButton').on('click', function () {
-        $('#DetailJoinCommunityId').val($(this).data('community-id'));
-        $('#DetailJoinCodeInput').val('');
-        $('#DetailJoinCodeModal').modal('show');
+    $('#DetailRequestJoinButton').on('click', function () {
+        var communityId = $(this).data('community-id');
+
+        communityService.requestJoin(communityId).then(function () {
+            abp.notify.success(l('JoinRequestSubmittedSuccessfully'));
+            location.reload();
+        });
     });
 
-    $('#DetailJoinCodeModal').on('click', '.btn-primary', function (e) {
-        if ($(e.target).closest('[data-bs-dismiss]').length) {
-            return;
-        }
+    $('.approve-join-request-button').on('click', function () {
+        var requestId = $(this).attr('data-request-id');
+        communityService.approveJoinRequest(requestId).then(function () {
+            abp.notify.success(l('JoinRequestApprovedSuccessfully'));
+            location.reload();
+        });
+    });
 
-        var joinCode = $('#DetailJoinCodeInput').val();
-        if (!joinCode || !joinCode.trim()) {
-            abp.message.warn(l('JoinCodeRequired'));
-            return;
-        }
-
-        communityService.join({
-            communityId: $('#DetailJoinCommunityId').val(),
-            joinCode: joinCode.trim()
-        }).then(function () {
-            abp.notify.success(l('JoinedCommunitySuccessfully'));
+    $('.decline-join-request-button').on('click', function () {
+        var requestId = $(this).attr('data-request-id');
+        communityService.declineJoinRequest(requestId).then(function () {
+            abp.notify.success(l('JoinRequestDeclinedSuccessfully'));
             location.reload();
         });
     });

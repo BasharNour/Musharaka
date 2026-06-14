@@ -6,14 +6,6 @@
         $('#CreateCommunityModal').modal('show');
     });
 
-    $('#CommunityIsPublic').on('change', function () {
-        $('#JoinCodeGroup').toggle(!this.checked);
-    });
-
-    $('#EditCommunityIsPublic').on('change', function () {
-        $('#EditJoinCodeGroup').toggle(!this.checked);
-    });
-
     $('#CreateCommunityModal').on('click', '.btn-primary', function (e) {
         if ($(e.target).closest('[data-bs-dismiss]').length) {
             return;
@@ -26,7 +18,7 @@
             courseId: $('#CommunityCourseId').val() || null,
             rules: $('#CommunityRules').val(),
             isPublic: isPublic,
-            joinCode: isPublic ? '' : $('#CommunityJoinCode').val()
+            joinCode: ''
         }).then(function () {
             abp.notify.success(l('CommunityCreatedSuccessfully'));
             location.reload();
@@ -49,27 +41,8 @@
             return;
         }
 
-        $('#JoinCommunityId').val(communityId);
-        $('#JoinCodeInput').val('');
-        $('#JoinCodeModal').modal('show');
-    });
-
-    $('#JoinCodeModal').on('click', '.btn-primary', function (e) {
-        if ($(e.target).closest('[data-bs-dismiss]').length) {
-            return;
-        }
-
-        var joinCode = $('#JoinCodeInput').val();
-        if (!joinCode || !joinCode.trim()) {
-            abp.message.warn(l('JoinCodeRequired'));
-            return;
-        }
-
-        communityService.join({
-            communityId: $('#JoinCommunityId').val(),
-            joinCode: joinCode.trim()
-        }).then(function () {
-            abp.notify.success(l('JoinedCommunitySuccessfully'));
+        communityService.requestJoin(communityId).then(function () {
+            abp.notify.success(l('JoinRequestSubmittedSuccessfully'));
             location.reload();
         });
     });
@@ -99,8 +72,6 @@
         $('#EditCommunityCourseId').val($button.attr('data-community-course-id') || '');
         $('#EditCommunityRules').val($button.attr('data-community-rules') || '');
         $('#EditCommunityIsPublic').prop('checked', isPublic);
-        $('#EditCommunityJoinCode').val($button.attr('data-community-join-code') || '');
-        $('#EditJoinCodeGroup').toggle(!isPublic);
         $('#EditCommunityModal').modal('show');
     });
 
@@ -116,7 +87,7 @@
             courseId: $('#EditCommunityCourseId').val() || null,
             rules: $('#EditCommunityRules').val(),
             isPublic: isPublic,
-            joinCode: isPublic ? '' : $('#EditCommunityJoinCode').val()
+            joinCode: ''
         }).then(function () {
             abp.notify.success(l('CommunityUpdatedSuccessfully'));
             location.reload();

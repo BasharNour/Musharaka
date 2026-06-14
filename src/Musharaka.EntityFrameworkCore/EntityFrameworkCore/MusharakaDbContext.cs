@@ -62,6 +62,8 @@ public class MusharakaDbContext :
 
     public DbSet<StudyCommunityMember> StudyCommunityMembers { get; set; }
 
+    public DbSet<StudyCommunityJoinRequest> StudyCommunityJoinRequests { get; set; }
+
     public DbSet<CommunityChannel> CommunityChannels { get; set; }
 
     public DbSet<CommunityPost> CommunityPosts { get; set; }
@@ -338,6 +340,22 @@ public class MusharakaDbContext :
             b.ConfigureByConvention();
             b.HasKey(x => new { x.CommunityId, x.UserId });
             b.HasIndex(x => x.UserId);
+        });
+
+        builder.Entity<StudyCommunityJoinRequest>(b =>
+        {
+            b.ToTable(MusharakaConsts.DbTablePrefix + "StudyCommunityJoinRequests", MusharakaConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Status).IsRequired();
+            b.Property(x => x.RequestedAt).IsRequired();
+            b.HasOne<StudyCommunity>()
+                .WithMany()
+                .HasForeignKey(x => x.CommunityId)
+                .IsRequired()
+                .OnDelete(DeleteBehavior.Cascade);
+            b.HasIndex(x => x.CommunityId);
+            b.HasIndex(x => x.UserId);
+            b.HasIndex(x => new { x.CommunityId, x.UserId }).IsUnique();
         });
 
         builder.Entity<StudyChallenge>(b =>

@@ -92,6 +92,10 @@
                             {
                                 <span class="mk-badge"><i class="fa fa-check"></i>@L["Joined"]</span>
                             }
+                            @if (community.HasPendingJoinRequest)
+                            {
+                                <span class="mk-badge"><i class="fa fa-clock"></i>@L["RequestPending"]</span>
+                            }
                         </div>
                         <div class="d-flex flex-wrap gap-2">
                             <a class="btn btn-sm btn-outline-primary" href="/Communities/Detail?id=@community.Id">
@@ -106,8 +110,7 @@
                                         data-community-description="@community.Description"
                                         data-community-course-id="@community.CourseId"
                                         data-community-rules="@community.Rules"
-                                        data-community-is-public="@(community.IsPublic ? "true" : "false")"
-                                        data-community-join-code="@community.JoinCode">
+                                        data-community-is-public="@(community.IsPublic ? "true" : "false")">
                                     @L["Edit"]
                                 </button>
                             }
@@ -146,7 +149,13 @@
                                         class="btn btn-sm btn-primary join-community-button"
                                         data-community-id="@community.Id"
                                         data-is-public="@community.IsPublic.ToString().ToLower()">
-                                    @L["JoinCommunity"]
+                                    @(community.IsPublic ? L["JoinCommunity"].Value : L["RequestToJoin"].Value)
+                                </button>
+                            }
+                            else if (community.HasPendingJoinRequest)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-secondary" disabled>
+                                    @L["RequestPending"]
                                 </button>
                             }
                         </div>
@@ -181,11 +190,6 @@
                 <input class="form-check-input" type="checkbox" id="CommunityIsPublic" checked />
                 <label class="form-check-label" for="CommunityIsPublic">@L["Public"]</label>
             </div>
-            <div class="mb-3" id="JoinCodeGroup" style="display:none;">
-                <label class="form-label" for="CommunityJoinCode">@L["JoinCode"]</label>
-                <input type="text" id="CommunityJoinCode" class="form-control" maxlength="32" />
-                <div class="form-text">@L["CreatePrivateCommunity"]</div>
-            </div>
         </form>
     </abp-modal-body>
     <abp-modal-footer buttons="@(AbpModalButtons.Cancel|AbpModalButtons.Save)"></abp-modal-footer>
@@ -214,23 +218,6 @@
         <div class="form-check mb-3">
             <input class="form-check-input" type="checkbox" id="EditCommunityIsPublic" />
             <label class="form-check-label" for="EditCommunityIsPublic">@L["Public"]</label>
-        </div>
-        <div class="mb-3" id="EditJoinCodeGroup" style="display:none;">
-            <label class="form-label" for="EditCommunityJoinCode">@L["JoinCode"]</label>
-            <input type="text" id="EditCommunityJoinCode" class="form-control" maxlength="32" />
-            <div class="form-text">@L["CreatePrivateCommunity"]</div>
-        </div>
-    </abp-modal-body>
-    <abp-modal-footer buttons="@(AbpModalButtons.Cancel|AbpModalButtons.Save)"></abp-modal-footer>
-</abp-modal>
-
-<abp-modal id="JoinCodeModal">
-    <abp-modal-header title="@L["JoinCommunity"].Value"></abp-modal-header>
-    <abp-modal-body>
-        <input type="hidden" id="JoinCommunityId" />
-        <div class="mb-3">
-            <label class="form-label" for="JoinCodeInput">@L["EnterJoinCode"]</label>
-            <input type="text" id="JoinCodeInput" class="form-control" maxlength="32" />
         </div>
     </abp-modal-body>
     <abp-modal-footer buttons="@(AbpModalButtons.Cancel|AbpModalButtons.Save)"></abp-modal-footer>

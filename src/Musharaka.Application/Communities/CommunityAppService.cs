@@ -21,6 +21,7 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
 {
     private readonly IRepository<StudyCommunity, Guid> _communityRepository;
     private readonly IRepository<StudyCommunityMember> _memberRepository;
+    private readonly IRepository<StudyCommunityJoinRequest, Guid> _joinRequestRepository;
     private readonly IRepository<CommunityChannel, Guid> _channelRepository;
     private readonly IRepository<CommunityPost, Guid> _postRepository;
     private readonly IRepository<CommunityResource, Guid> _resourceRepository;
@@ -32,6 +33,7 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
     public CommunityAppService(
         IRepository<StudyCommunity, Guid> communityRepository,
         IRepository<StudyCommunityMember> memberRepository,
+        IRepository<StudyCommunityJoinRequest, Guid> joinRequestRepository,
         IRepository<CommunityChannel, Guid> channelRepository,
         IRepository<CommunityPost, Guid> postRepository,
         IRepository<CommunityResource, Guid> resourceRepository,
@@ -42,6 +44,7 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
     {
         _communityRepository = communityRepository;
         _memberRepository = memberRepository;
+        _joinRequestRepository = joinRequestRepository;
         _channelRepository = channelRepository;
         _postRepository = postRepository;
         _resourceRepository = resourceRepository;
@@ -239,11 +242,7 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
             throw new AbpAuthorizationException();
         }
 
-        var joinCode = input.IsPublic ? string.Empty : input.JoinCode?.Trim();
-        if (!input.IsPublic && joinCode.IsNullOrWhiteSpace())
-        {
-            throw new UserFriendlyException(L["PrivateCommunityRequiresJoinCode"]);
-        }
+        var joinCode = string.Empty;
 
         var community = new StudyCommunity(
             GuidGenerator.Create(),
@@ -271,11 +270,7 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
     {
         var community = await _communityRepository.GetAsync(id);
 
-        var joinCode = input.IsPublic ? string.Empty : input.JoinCode?.Trim();
-        if (!input.IsPublic && joinCode.IsNullOrWhiteSpace())
-        {
-            throw new UserFriendlyException(L["PrivateCommunityRequiresJoinCode"]);
-        }
+        var joinCode = string.Empty;
 
         community.Name = input.Name.Trim();
         community.Description = input.Description?.Trim() ?? string.Empty;
@@ -308,22 +303,121 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
 
         if (!community.IsPublic)
         {
-            var providedCode = input.JoinCode?.Trim() ?? string.Empty;
-            if (providedCode.IsNullOrWhiteSpace())
-            {
-                throw new UserFriendlyException(L["JoinCodeRequired"]);
-            }
-
-            if (community.JoinCode.IsNullOrWhiteSpace() ||
-                !string.Equals(community.JoinCode, providedCode, StringComparison.OrdinalIgnoreCase))
-            {
-                throw new UserFriendlyException(L["InvalidJoinCode"]);
-            }
+            await RequestJoinAsync(input.CommunityId);
+            return;
         }
 
         await _memberRepository.InsertAsync(
             new StudyCommunityMember(input.CommunityId, userId, Clock.Now),
             autoSave: true);
+    }
+
+    [Authorize(MusharakaPermissions.Communities.Join)]
+    public async Task RequestJoinAsync(Guid id)
+    {
+        if (!CurrentUser.IsAuthenticated)
+        {
+            throw new AbpAuthorizationException();
+        }
+
+        var community = await _communityRepository.GetAsync(id);
+        var userId = CurrentUser.GetId();
+
+        if (await _memberRepository.AnyAsync(m => m.CommunityId == id && m.UserId == userId))
+        {
+            return;
+        }
+
+        if (community.IsPublic)
+        {
+            await _memberRepository.InsertAsync(
+                new StudyCommunityMember(id, userId, Clock.Now),
+                autoSave: true);
+            return;
+        }
+
+        if (await CanManageCommunityAsync(id))
+        {
+            return;
+        }
+
+        var request = await _joinRequestRepository.FindAsync(r => r.CommunityId == id && r.UserId == userId);
+        if (request == null)
+        {
+            await _joinRequestRepository.InsertAsync(
+                new StudyCommunityJoinRequest(GuidGenerator.Create(), id, userId, Clock.Now),
+                autoSave: true);
+            return;
+        }
+
+        request.MarkPending(Clock.Now);
+        await _joinRequestRepository.UpdateAsync(request, autoSave: true);
+    }
+
+    public async Task<List<CommunityJoinRequestDto>> GetJoinRequestsAsync(Guid id)
+    {
+        await EnsureCanManageCommunityAsync(id);
+
+        var requests = await _joinRequestRepository.GetListAsync(r =>
+            r.CommunityId == id && r.Status == CommunityJoinRequestStatus.Pending);
+
+        var userIds = requests.Select(r => r.UserId).Distinct().ToList();
+        var users = userIds.Any()
+            ? await _identityUserRepository.GetListByIdsAsync(userIds)
+            : new List<IdentityUser>();
+        var userMap = users.ToDictionary(u => u.Id, u => u.UserName ?? string.Empty);
+
+        return requests
+            .OrderBy(r => r.RequestedAt)
+            .Select(r => new CommunityJoinRequestDto
+            {
+                Id = r.Id,
+                CommunityId = r.CommunityId,
+                UserId = r.UserId,
+                UserName = userMap.GetValueOrDefault(r.UserId, "Unknown"),
+                Status = r.Status,
+                RequestedAt = r.RequestedAt,
+                ReviewedAt = r.ReviewedAt,
+                ReviewedByUserId = r.ReviewedByUserId,
+                CreationTime = r.CreationTime,
+                CreatorId = r.CreatorId
+            })
+            .ToList();
+    }
+
+    public async Task ApproveJoinRequestAsync(Guid id)
+    {
+        if (!CurrentUser.IsAuthenticated)
+        {
+            throw new AbpAuthorizationException();
+        }
+
+        var request = await _joinRequestRepository.GetAsync(id);
+        await EnsureCanManageCommunityAsync(request.CommunityId);
+
+        if (!await _memberRepository.AnyAsync(m => m.CommunityId == request.CommunityId && m.UserId == request.UserId))
+        {
+            await _memberRepository.InsertAsync(
+                new StudyCommunityMember(request.CommunityId, request.UserId, Clock.Now),
+                autoSave: true);
+        }
+
+        request.Approve(Clock.Now, CurrentUser.GetId());
+        await _joinRequestRepository.UpdateAsync(request, autoSave: true);
+    }
+
+    public async Task DeclineJoinRequestAsync(Guid id)
+    {
+        if (!CurrentUser.IsAuthenticated)
+        {
+            throw new AbpAuthorizationException();
+        }
+
+        var request = await _joinRequestRepository.GetAsync(id);
+        await EnsureCanManageCommunityAsync(request.CommunityId);
+
+        request.Decline(Clock.Now, CurrentUser.GetId());
+        await _joinRequestRepository.UpdateAsync(request, autoSave: true);
     }
 
     [Authorize(MusharakaPermissions.Communities.Join)]
@@ -443,6 +537,7 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
 
     private async Task DeleteCommunityChildrenAsync(Guid communityId)
     {
+        await _joinRequestRepository.DeleteAsync(r => r.CommunityId == communityId);
         await _postRepository.DeleteAsync(p => p.CommunityId == communityId);
         await _resourceRepository.DeleteAsync(r => r.CommunityId == communityId);
         await _channelRepository.DeleteAsync(c => c.CommunityId == communityId);
@@ -520,6 +615,14 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
         return membership?.IsOwner == true;
     }
 
+    private async Task EnsureCanManageCommunityAsync(Guid communityId)
+    {
+        if (!await CanManageCommunityAsync(communityId))
+        {
+            throw new AbpAuthorizationException();
+        }
+    }
+
     private async Task<List<CommunityPostDto>> MapPostsToDtosAsync(List<CommunityPost> posts, Guid communityId)
     {
         var canManage = await CanManageCommunityAsync(communityId);
@@ -564,6 +667,11 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
             ? await _memberRepository.GetListAsync(m => communityIds.Contains(m.CommunityId))
             : new List<StudyCommunityMember>();
 
+        var joinRequests = communityIds.Any() && CurrentUser.Id.HasValue
+            ? await _joinRequestRepository.GetListAsync(r =>
+                communityIds.Contains(r.CommunityId) && r.UserId == CurrentUser.Id.Value)
+            : new List<StudyCommunityJoinRequest>();
+
         var courseIds = communities.Where(c => c.CourseId.HasValue).Select(c => c.CourseId!.Value).Distinct().ToList();
         var courses = courseIds.Any()
             ? await _courseRepository.GetListAsync(c => courseIds.Contains(c.Id))
@@ -584,6 +692,10 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
             var isCreator = currentUserId.HasValue && community.CreatorId == currentUserId.Value;
             var isOwner = (myMembership?.IsOwner ?? false) || isCreator;
             var canManage = canManageGlobal || isOwner;
+            var myJoinRequest = currentUserId.HasValue
+                ? joinRequests.FirstOrDefault(r => r.CommunityId == community.Id && r.UserId == currentUserId.Value)
+                : null;
+            var hasPendingJoinRequest = myJoinRequest?.Status == CommunityJoinRequestStatus.Pending;
 
             return new CommunityDto
             {
@@ -601,7 +713,9 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
                 IsMember = myMembership != null,
                 IsOwner = isOwner,
                 IsCreator = isCreator,
-                CanJoin = myMembership == null && !canManage,
+                HasPendingJoinRequest = hasPendingJoinRequest,
+                JoinRequestStatus = myJoinRequest?.Status,
+                CanJoin = myMembership == null && !canManage && !hasPendingJoinRequest,
                 CanLeave = myMembership != null && !myMembership.IsOwner && !isCreator && !canManageGlobal,
                 CanManage = canManage,
                 CanEdit = canEditGlobal,

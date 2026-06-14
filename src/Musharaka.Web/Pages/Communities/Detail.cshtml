@@ -63,7 +63,13 @@
                 <i class="fa fa-info-circle me-1"></i>@L["JoinToParticipate"]
             </div>
 
-            @if (Model.Community.CanJoin && await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Communities.Join))
+            @if (Model.Community.HasPendingJoinRequest)
+            {
+                <button type="button" class="btn btn-outline-secondary" disabled>
+                    <i class="fa fa-clock me-1"></i>@L["RequestPending"]
+                </button>
+            }
+            else if (Model.Community.CanJoin && await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Communities.Join))
             {
                 @if (Model.Community.IsPublic)
                 {
@@ -74,8 +80,8 @@
                 }
                 else
                 {
-                    <button type="button" class="btn btn-primary" id="DetailJoinPrivateButton" data-community-id="@Model.Community.Id">
-                        @L["JoinCommunity"]
+                    <button type="button" class="btn btn-primary" id="DetailRequestJoinButton" data-community-id="@Model.Community.Id">
+                        @L["RequestToJoin"]
                     </button>
                 }
             }
@@ -195,6 +201,39 @@
                     <p class="mk-muted small">@Model.Community.Rules</p>
                 }
 
+                @if (Model.Community.CanManage)
+                {
+                    <h6 class="fw-bold mt-3">@L["PendingJoinRequests"]</h6>
+                    @if (!Model.JoinRequests.Any())
+                    {
+                        <p class="mk-muted small">@L["NoPendingJoinRequests"]</p>
+                    }
+                    else
+                    {
+                        <ul class="list-unstyled mb-3">
+                            @foreach (var request in Model.JoinRequests)
+                            {
+                                <li class="small py-2 border-bottom">
+                                    <div class="fw-semibold">@request.UserName</div>
+                                    <div class="mk-muted mb-2">@L["RequestedOn"] @request.RequestedAt.ToString("g")</div>
+                                    <div class="d-flex gap-2">
+                                        <button type="button"
+                                                class="btn btn-sm btn-success approve-join-request-button"
+                                                data-request-id="@request.Id">
+                                            @L["Approve"]
+                                        </button>
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-danger decline-join-request-button"
+                                                data-request-id="@request.Id">
+                                            @L["Decline"]
+                                        </button>
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    }
+                }
+
                 <h6 class="fw-bold mt-3">@L["MembersPreview"]</h6>
                 <ul class="mk-member-preview list-unstyled mb-3">
                     @foreach (var member in Model.Members.Take(8))
@@ -310,23 +349,6 @@
         <div class="form-check mb-3">
             <input class="form-check-input" type="checkbox" id="DetailEditCommunityIsPublic" @(Model.Community.IsPublic ? "checked" : null) />
             <label class="form-check-label" for="DetailEditCommunityIsPublic">@L["Public"]</label>
-        </div>
-        <div class="mb-3" id="DetailEditJoinCodeGroup" style="@(Model.Community.IsPublic ? "display:none;" : "")">
-            <label class="form-label" for="DetailEditCommunityJoinCode">@L["JoinCode"]</label>
-            <input type="text" id="DetailEditCommunityJoinCode" class="form-control" maxlength="32" value="@Model.Community.JoinCode" />
-            <div class="form-text">@L["CreatePrivateCommunity"]</div>
-        </div>
-    </abp-modal-body>
-    <abp-modal-footer buttons="@(AbpModalButtons.Cancel|AbpModalButtons.Save)"></abp-modal-footer>
-</abp-modal>
-
-<abp-modal id="DetailJoinCodeModal">
-    <abp-modal-header title="@L["JoinCommunity"].Value"></abp-modal-header>
-    <abp-modal-body>
-        <input type="hidden" id="DetailJoinCommunityId" />
-        <div class="mb-3">
-            <label class="form-label" for="DetailJoinCodeInput">@L["EnterJoinCode"]</label>
-            <input type="text" id="DetailJoinCodeInput" class="form-control" maxlength="32" />
         </div>
     </abp-modal-body>
     <abp-modal-footer buttons="@(AbpModalButtons.Cancel|AbpModalButtons.Save)"></abp-modal-footer>

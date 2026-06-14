@@ -30,6 +30,8 @@ public class DetailModel : MusharakaPageModel
 
     public List<QuestionDto> RelatedQuestions { get; set; } = new();
 
+    public List<CommunityJoinRequestDto> JoinRequests { get; set; } = new();
+
     public List<SelectListItem> Courses { get; set; } = new();
 
     public CommunityChannelDto SelectedChannel { get; set; }
@@ -52,6 +54,10 @@ public class DetailModel : MusharakaPageModel
         Channels = await _communityAppService.GetChannelsAsync(Id);
         Resources = await _communityAppService.GetResourcesAsync(Id);
         RelatedQuestions = await _communityAppService.GetRelatedQuestionsAsync(Id);
+        if (Community.CanManage)
+        {
+            JoinRequests = await _communityAppService.GetJoinRequestsAsync(Id);
+        }
         await LoadCoursesAsync();
 
         SelectedChannel = ChannelId.HasValue
