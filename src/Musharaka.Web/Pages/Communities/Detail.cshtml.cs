@@ -32,19 +32,24 @@ public class DetailModel : MusharakaPageModel
 
     public List<CommunityJoinRequestDto> JoinRequests { get; set; } = new();
 
+    public List<CourseResourceDto> CourseResources { get; set; } = new();
+
     public List<SelectListItem> Courses { get; set; } = new();
 
     public CommunityChannelDto SelectedChannel { get; set; }
 
     private readonly ICommunityAppService _communityAppService;
     private readonly ICourseAppService _courseAppService;
+    private readonly ICourseResourceAppService _courseResourceAppService;
 
     public DetailModel(
         ICommunityAppService communityAppService,
-        ICourseAppService courseAppService)
+        ICourseAppService courseAppService,
+        ICourseResourceAppService courseResourceAppService)
     {
         _communityAppService = communityAppService;
         _courseAppService = courseAppService;
+        _courseResourceAppService = courseResourceAppService;
     }
 
     public async Task OnGetAsync()
@@ -58,6 +63,12 @@ public class DetailModel : MusharakaPageModel
         {
             JoinRequests = await _communityAppService.GetJoinRequestsAsync(Id);
         }
+
+        if (Community.CourseId.HasValue)
+        {
+            CourseResources = await _courseResourceAppService.GetListByCourseIdAsync(Community.CourseId.Value);
+        }
+
         await LoadCoursesAsync();
 
         SelectedChannel = ChannelId.HasValue

@@ -86,6 +86,35 @@
                 }
             }
 
+            <h5 class="fw-bold mt-4 mb-3">@L["CourseResourcesFromCourse"]</h5>
+            @if (!Model.Community.CourseId.HasValue)
+            {
+                <p class="mk-muted">@L["CommunityNoLinkedCourse"]</p>
+            }
+            else if (!Model.CourseResources.Any())
+            {
+                <p class="mk-muted">@L["NoCourseResourcesYet"]</p>
+            }
+            else
+            {
+                <ul class="mk-course-resource-list list-unstyled mb-3">
+                    @foreach (var resource in Model.CourseResources)
+                    {
+                        <li class="mk-course-resource-item">
+                            <div class="mk-course-resource-icon"><i class="fa fa-link"></i></div>
+                            <div class="mk-course-resource-text">
+                                <a href="@resource.Url" target="_blank" rel="noopener" class="mk-course-resource-title">@resource.Title</a>
+                                @if (!string.IsNullOrWhiteSpace(resource.Description))
+                                {
+                                    <div class="mk-muted small">@resource.Description</div>
+                                }
+                            </div>
+                            <a href="@resource.Url" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary mk-course-resource-open">@L["OpenResource"]</a>
+                        </li>
+                    }
+                </ul>
+            }
+
             @if (Model.RelatedQuestions.Any())
             {
                 <h5 class="fw-bold mt-4 mb-3">@L["RelatedQuestions"]</h5>
@@ -264,6 +293,34 @@
                                 {
                                     <span>@resource.Title</span>
                                 }
+                            </li>
+                        }
+                    </ul>
+                }
+
+                <h6 class="fw-bold mt-3">@L["CourseResourcesFromCourse"]</h6>
+                @if (!Model.Community.CourseId.HasValue)
+                {
+                    <p class="mk-muted small">@L["CommunityNoLinkedCourse"]</p>
+                }
+                else if (!Model.CourseResources.Any())
+                {
+                    <p class="mk-muted small">@L["NoCourseResourcesYet"]</p>
+                }
+                else
+                {
+                    <ul class="mk-course-resource-list list-unstyled mb-3">
+                        @foreach (var resource in Model.CourseResources)
+                        {
+                            <li class="mk-course-resource-item">
+                                <div class="mk-course-resource-icon"><i class="fa fa-link"></i></div>
+                                <div class="mk-course-resource-text">
+                                    <a href="@resource.Url" target="_blank" rel="noopener" class="mk-course-resource-title">@resource.Title</a>
+                                    @if (!string.IsNullOrWhiteSpace(resource.Description))
+                                    {
+                                        <div class="mk-muted small">@resource.Description</div>
+                                    }
+                                </div>
                             </li>
                         }
                     </ul>

@@ -2,89 +2,148 @@ $(function () {
     var l = abp.localization.getResource('Musharaka');
     var createModal = new abp.ModalManager(abp.appPath + 'Courses/CreateModal');
     var editModal = new abp.ModalManager(abp.appPath + 'Courses/EditModal');
+    var courseService = musharaka.courses.course;
     var resourceService = musharaka.courses.courseResource;
     var selectedCourseId;
     var selectedCourseName;
     var searchTimer;
 
-    var dataTable = $('#CoursesTable').DataTable(
-        abp.libs.datatables.normalizeConfiguration({
-            serverSide: true,
-            paging: true,
-            order: [[1, "asc"]],
-            searching: false,
-            scrollX: true,
-            ajax: abp.libs.datatables.createAjax(musharaka.courses.course.getList, function () {
-                return {
-                    filter: $('#CourseFilter').val()
-                };
-            }),
-            columnDefs: [
-                {
-                    title: l('Actions'),
-                    rowAction: {
-                        items:
-                            [
-                                {
-                                    text: l('Resources'),
-                                    visible: abp.auth.isGranted('Musharaka.Courses.Resources'),
-                                    action: function (data) {
-                                        openResources(data.record.id, data.record.name);
-                                    }
-                                },
-                                {
-                                    text: l('Edit'),
-                                    visible: abp.auth.isGranted('Musharaka.Courses.Edit'),
-                                    action: function (data) {
-                                        editModal.open({ id: data.record.id });
-                                    }
-                                },
-                                {
-                                    text: l('Delete'),
-                                    visible: abp.auth.isGranted('Musharaka.Courses.Delete'),
-                                    confirmMessage: function (data) {
-                                        return l('CourseDeletionConfirmationMessage', data.record.name);
-                                    },
-                                    action: function (data) {
-                                        musharaka.courses.course
-                                            .delete(data.record.id)
-                                            .then(function() {
-                                                abp.notify.success(l('DeletedSuccessfully'));
-                                                dataTable.ajax.reload();
-                                            });
-                                    }
-                                }
-                            ]
-                    }
-                },
-                {
-                    title: l('CourseCode'),
-                    data: "code"
-                },
-                {
-                    title: l('Name'),
-                    data: "name"
-                },
-                {
-                    title: l('Description'),
-                    data: "description"
-                },
-                {
-                    title: l('CreationTime'), data: "creationTime",
-                    dataFormat: "datetime"
-                }
-            ]
-        })
-    );
+    var canEditCourse = abp.auth.isGranted('Musharaka.Courses.Edit');
+    var canDeleteCourse = abp.auth.isGranted('Musharaka.Courses.Delete');
+    var canViewResources = abp.auth.isGranted('Musharaka.Courses.Resources');
+    var canEditResource = abp.auth.isGranted('Musharaka.Courses.Resources.Edit');
+    var canDeleteResource = abp.auth.isGranted('Musharaka.Courses.Resources.Delete');
+    var canCreateResource = abp.auth.isGranted('Musharaka.Courses.Resources.Create');
+
+    function escapeHtml(value) {
+        return $('<div></div>').text(value == null ? '' : value).html();
+    }
+
+    function loadCourses() {
+        $('#CoursesLoading').show();
+        $('#CoursesEmpty').hide();
+
+        courseService.getList({
+            filter: $('#CourseFilter').val(),
+            maxResultCount: 200,
+            sorting: 'Code'
+        }).then(function (result) {
+            $('#CoursesLoading').hide();
+            var courses = (result && result.items) || [];
+            renderCourses(courses);
+        }).catch(function () {
+            $('#CoursesLoading').hide();
+        });
+    }
+
+    function renderCourses(courses) {
+        var $grid = $('#CoursesGrid');
+        $grid.empty();
+
+        if (!courses.length) {
+            $('#CoursesEmpty').show();
+            return;
+        }
+
+        $('#CoursesEmpty').hide();
+
+        courses.forEach(function (course) {
+            var initial = (course.code || course.name || '?').trim().charAt(0).toUpperCase();
+
+            var $card = $('<div class="mk-course-card"></div>');
+
+            var $banner = $('<div class="mk-course-card-banner"></div>');
+            $banner.append($('<span class="mk-course-card-initial"></span>').text(initial));
+            $banner.append($('<span class="mk-course-card-code"></span>').text(course.code || ''));
+            $card.append($banner);
+
+            var $body = $('<div class="mk-course-card-body"></div>');
+            $body.append($('<h3 class="mk-course-card-title"></h3>').text(course.name || ''));
+
+            if (course.description) {
+                $body.append($('<p class="mk-course-card-desc"></p>').text(course.description));
+            }
+
+            var $meta = $('<div class="mk-course-card-meta"></div>');
+            var $resourceMeta = $('<span class="mk-course-card-stat" data-course-resource-count="' + course.id + '"><i class="fa fa-link"></i><span class="mk-course-card-stat-value">…</span> ' + escapeHtml(l('Resources')) + '</span>');
+            $meta.append($resourceMeta);
+            $body.append($meta);
+
+            var $actions = $('<div class="mk-course-card-actions"></div>');
+
+            if (canViewResources) {
+                $('<button type="button" class="btn btn-sm btn-primary"></button>')
+                    .html('<i class="fa fa-book-open me-1"></i>' + escapeHtml(l('Resources')))
+                    .on('click', function () {
+                        openResources(course.id, course.name);
+                    })
+                    .appendTo($actions);
+            }
+
+            if (canEditCourse) {
+                $('<button type="button" class="btn btn-sm btn-outline-secondary"></button>')
+                    .text(l('Edit'))
+                    .on('click', function () {
+                        editModal.open({ id: course.id });
+                    })
+                    .appendTo($actions);
+            }
+
+            if (canDeleteCourse) {
+                $('<button type="button" class="btn btn-sm btn-outline-danger"></button>')
+                    .text(l('Delete'))
+                    .on('click', function () {
+                        deleteCourse(course);
+                    })
+                    .appendTo($actions);
+            }
+
+            $body.append($actions);
+            $card.append($body);
+            $grid.append($card);
+
+            if (canViewResources) {
+                loadResourceCount(course.id);
+            } else {
+                $resourceMeta.find('.mk-course-card-stat-value').text('0');
+            }
+        });
+    }
+
+    function loadResourceCount(courseId) {
+        resourceService.getListByCourseId(courseId).then(function (resources) {
+            var count = (resources && resources.length) || 0;
+            $('[data-course-resource-count="' + courseId + '"]')
+                .find('.mk-course-card-stat-value')
+                .text(count);
+        }).catch(function () {
+            $('[data-course-resource-count="' + courseId + '"]')
+                .find('.mk-course-card-stat-value')
+                .text('0');
+        });
+    }
+
+    function deleteCourse(course) {
+        abp.message.confirm(l('CourseDeletionConfirmationMessage', course.name)).then(function (confirmed) {
+            if (!confirmed) {
+                return;
+            }
+
+            courseService.delete(course.id).then(function () {
+                abp.notify.success(l('DeletedSuccessfully'));
+                loadCourses();
+            });
+        });
+    }
 
     createModal.onResult(function () {
         abp.notify.success(l('CreatedSuccessfully'));
-        dataTable.ajax.reload();
+        loadCourses();
     });
 
     editModal.onResult(function () {
         abp.notify.success(l('SavedSuccessfully'));
-        dataTable.ajax.reload();
+        loadCourses();
     });
 
     $('#NewCourseButton').click(function (e) {
@@ -95,7 +154,7 @@ $(function () {
     $('#CourseFilter').on('input', function () {
         clearTimeout(searchTimer);
         searchTimer = setTimeout(function () {
-            dataTable.ajax.reload();
+            loadCourses();
         }, 300);
     });
 
@@ -115,43 +174,42 @@ $(function () {
             $('#NoCourseResourcesMessage').toggle(!resources || resources.length === 0);
 
             (resources || []).forEach(function (resource) {
-                var $item = $('<div class="mk-card p-3"></div>');
-                var $header = $('<div class="d-flex justify-content-between align-items-start gap-2"></div>');
-                var $text = $('<div></div>');
+                var $item = $('<div class="mk-resource-item"></div>');
 
-                $('<h6 class="fw-bold mb-1"></h6>').text(resource.title).appendTo($text);
+                var $icon = $('<div class="mk-resource-item-icon"><i class="fa fa-link"></i></div>');
+                $item.append($icon);
+
+                var $text = $('<div class="mk-resource-item-text"></div>');
+                $('<div class="mk-resource-item-title"></div>').text(resource.title).appendTo($text);
                 if (resource.description) {
-                    $('<p class="mk-muted small mb-2"></p>').text(resource.description).appendTo($text);
+                    $('<div class="mk-resource-item-desc"></div>').text(resource.description).appendTo($text);
                 }
+                $item.append($text);
+
+                var $actions = $('<div class="mk-resource-item-actions"></div>');
                 $('<a class="btn btn-sm btn-outline-primary" target="_blank" rel="noopener"></a>')
                     .attr('href', resource.url)
-                    .text(l('OpenResource'))
-                    .appendTo($text);
+                    .html('<i class="fa fa-external-link-alt me-1"></i>' + escapeHtml(l('OpenResource')))
+                    .appendTo($actions);
 
-                $header.append($text);
-
-                if (abp.auth.isGranted('Musharaka.Courses.Resources.Edit') || abp.auth.isGranted('Musharaka.Courses.Resources.Delete')) {
-                    var $actions = $('<div class="btn-group btn-group-sm"></div>');
-                    if (abp.auth.isGranted('Musharaka.Courses.Resources.Edit')) {
-                        $('<button type="button" class="btn btn-outline-secondary"></button>')
-                            .text(l('Edit'))
-                            .on('click', function () {
-                                openResourceForm(resource);
-                            })
-                            .appendTo($actions);
-                    }
-                    if (abp.auth.isGranted('Musharaka.Courses.Resources.Delete')) {
-                        $('<button type="button" class="btn btn-outline-danger"></button>')
-                            .text(l('Delete'))
-                            .on('click', function () {
-                                deleteResource(resource);
-                            })
-                            .appendTo($actions);
-                    }
-                    $header.append($actions);
+                if (canEditResource) {
+                    $('<button type="button" class="btn btn-sm btn-outline-secondary"></button>')
+                        .text(l('Edit'))
+                        .on('click', function () {
+                            openResourceForm(resource);
+                        })
+                        .appendTo($actions);
+                }
+                if (canDeleteResource) {
+                    $('<button type="button" class="btn btn-sm btn-outline-danger"></button>')
+                        .text(l('Delete'))
+                        .on('click', function () {
+                            deleteResource(resource);
+                        })
+                        .appendTo($actions);
                 }
 
-                $item.append($header);
+                $item.append($actions);
                 $list.append($item);
             });
         });
@@ -188,6 +246,7 @@ $(function () {
             abp.notify.success(resourceId ? l('CourseResourceUpdatedSuccessfully') : l('CourseResourceCreatedSuccessfully'));
             $('#CourseResourceFormModal').modal('hide');
             loadResources();
+            loadResourceCount(selectedCourseId);
         });
     });
 
@@ -200,7 +259,10 @@ $(function () {
             resourceService.delete(resource.id).then(function () {
                 abp.notify.success(l('CourseResourceDeletedSuccessfully'));
                 loadResources();
+                loadResourceCount(selectedCourseId);
             });
         });
     }
+
+    loadCourses();
 });

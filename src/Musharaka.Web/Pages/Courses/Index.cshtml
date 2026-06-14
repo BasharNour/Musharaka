@@ -56,30 +56,22 @@
 
 
 
-    <div class="mk-feed-card">
-
-        <div class="card-body">
-
-            <div class="mk-filter-bar mb-4">
-
-                <abp-row>
-
-                    <abp-column size-md="_4">
-
-                        <label for="CourseFilter" class="form-label">@L["Search"]</label>
-
-                        <input type="text" id="CourseFilter" class="form-control" placeholder="@L["Search"]" />
-
-                    </abp-column>
-
-                </abp-row>
-
-            </div>
-
-            <abp-table striped-rows="true" id="CoursesTable"></abp-table>
-
+    <div class="mk-course-toolbar mb-4">
+        <div class="mk-course-search">
+            <i class="fa fa-search"></i>
+            <input type="text" id="CourseFilter" class="form-control" placeholder="@L["Search"]" />
         </div>
+    </div>
 
+    <div id="CoursesGrid" class="mk-course-grid"></div>
+
+    <div id="CoursesEmpty" class="mk-empty mk-card p-5 text-center" style="display:none;">
+        <div class="mk-empty-icon mb-2"><i class="fa fa-graduation-cap"></i></div>
+        <div>@L["NoCoursesFound"]</div>
+    </div>
+
+    <div id="CoursesLoading" class="mk-muted text-center py-5">
+        <i class="fa fa-spinner fa-spin me-2"></i>@L["Loading"]
     </div>
 
 </div>
