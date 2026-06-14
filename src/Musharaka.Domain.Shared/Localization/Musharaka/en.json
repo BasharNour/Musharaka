@@ -37,6 +37,7 @@
     "CourseCode": "Code",
     "Description": "Description",
     "CourseDeletionConfirmationMessage": "Are you sure to delete the course '{0}'?",
+    "CourseDeletionCascadeConfirmationMessage": "Deleting this course will also delete its questions and resources. Communities will remain but will no longer be linked to this course.",
     "CourseCannotBeDeletedBecauseRelatedData": "This course cannot be deleted because it has related questions, communities, or resources.",
     "Permission:Courses": "Course Management",
     "Permission:Courses.Create": "Creating new courses",

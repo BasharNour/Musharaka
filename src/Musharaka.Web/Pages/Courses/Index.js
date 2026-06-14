@@ -124,7 +124,7 @@ $(function () {
     }
 
     function deleteCourse(course) {
-        abp.message.confirm(l('CourseDeletionConfirmationMessage', course.name)).then(function (confirmed) {
+        abp.message.confirm(l('CourseDeletionCascadeConfirmationMessage')).then(function (confirmed) {
             if (!confirmed) {
                 return;
             }

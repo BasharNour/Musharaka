@@ -4,10 +4,12 @@ using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Musharaka.Answers;
+using Musharaka.Comments;
 using Musharaka.Communities;
 using Musharaka.Permissions;
 using Musharaka.Questions;
-using Volo.Abp;
+using Musharaka.Votes;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.Domain.Repositories;
 
@@ -18,17 +20,26 @@ public class CourseAppService : MusharakaAppService, ICourseAppService
 {
     private readonly IRepository<Course, Guid> _repository;
     private readonly IRepository<Question, Guid> _questionRepository;
+    private readonly IRepository<Answer, Guid> _answerRepository;
+    private readonly IRepository<Comment, Guid> _commentRepository;
+    private readonly IRepository<Vote, Guid> _voteRepository;
     private readonly IRepository<StudyCommunity, Guid> _communityRepository;
     private readonly IRepository<CourseResource, Guid> _courseResourceRepository;
 
     public CourseAppService(
         IRepository<Course, Guid> repository,
         IRepository<Question, Guid> questionRepository,
+        IRepository<Answer, Guid> answerRepository,
+        IRepository<Comment, Guid> commentRepository,
+        IRepository<Vote, Guid> voteRepository,
         IRepository<StudyCommunity, Guid> communityRepository,
         IRepository<CourseResource, Guid> courseResourceRepository)
     {
         _repository = repository;
         _questionRepository = questionRepository;
+        _answerRepository = answerRepository;
+        _commentRepository = commentRepository;
+        _voteRepository = voteRepository;
         _communityRepository = communityRepository;
         _courseResourceRepository = courseResourceRepository;
     }
@@ -85,13 +96,39 @@ public class CourseAppService : MusharakaAppService, ICourseAppService
     [Authorize(MusharakaPermissions.Courses.Delete)]
     public async Task DeleteAsync(Guid id)
     {
-        var questionCount = await _questionRepository.CountAsync(q => q.CourseId == id);
-        var communityCount = await _communityRepository.CountAsync(c => c.CourseId == id);
-        var resourceCount = await _courseResourceRepository.CountAsync(r => r.CourseId == id);
+        await _repository.GetAsync(id);
 
-        if (questionCount > 0 || communityCount > 0 || resourceCount > 0)
+        var questions = await _questionRepository.GetListAsync(q => q.CourseId == id);
+        var questionIds = questions.Select(q => q.Id).ToList();
+
+        if (questionIds.Count > 0)
         {
-            throw new UserFriendlyException(L["CourseCannotBeDeletedBecauseRelatedData"]);
+            await _commentRepository.DeleteAsync(c =>
+                c.QuestionId.HasValue && questionIds.Contains(c.QuestionId.Value));
+
+            var answers = await _answerRepository.GetListAsync(a => questionIds.Contains(a.QuestionId));
+            var answerIds = answers.Select(a => a.Id).ToList();
+
+            if (answerIds.Count > 0)
+            {
+                await _commentRepository.DeleteAsync(c =>
+                    c.AnswerId.HasValue && answerIds.Contains(c.AnswerId.Value));
+                await _voteRepository.DeleteAsync(v =>
+                    v.AnswerId.HasValue && answerIds.Contains(v.AnswerId.Value));
+            }
+
+            await _voteRepository.DeleteAsync(v =>
+                v.QuestionId.HasValue && questionIds.Contains(v.QuestionId.Value));
+            await _questionRepository.DeleteAsync(q => questionIds.Contains(q.Id));
+        }
+
+        await _courseResourceRepository.DeleteAsync(r => r.CourseId == id);
+
+        var linkedCommunities = await _communityRepository.GetListAsync(c => c.CourseId == id);
+        foreach (var community in linkedCommunities)
+        {
+            community.CourseId = null;
+            await _communityRepository.UpdateAsync(community);
         }
 
         await _repository.DeleteAsync(id);
