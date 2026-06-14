@@ -221,6 +221,17 @@ $(function () {
             });
     });
 
+    $('#QuestionsFeed').on('dblclick', '.mk-question-card', function (e) {
+        if ($(e.target).closest('a, button, input, select, textarea, .dropdown, .dropdown-menu').length) {
+            return;
+        }
+
+        var questionId = $(this).data('question-id');
+        if (questionId) {
+            window.location.href = abp.appPath + 'Questions/Detail?id=' + questionId;
+        }
+    });
+
     $('#QuestionsPagination').on('click', '#QuestionsPrevPage', function () {
         if ($(this).is(':disabled') || currentPage <= 0) {
             return;

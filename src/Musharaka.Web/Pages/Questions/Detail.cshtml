@@ -1,530 +1,317 @@
 @page
-
 @using Microsoft.AspNetCore.Authorization
-
 @using Microsoft.Extensions.Localization
-
 @using Musharaka.Localization
-
 @using Musharaka.Permissions
-
 @using Musharaka.Votes
-
 @using Musharaka.Comments
-
 @using Musharaka.Web.Pages.Questions
-
 @model DetailModel
-
 @inject IStringLocalizer<MusharakaResource> L
-
 @inject IAuthorizationService AuthorizationService
 
-@section scripts
-
-{
-
+@section scripts {
     <abp-script src="/Pages/Questions/Detail.js" />
-
 }
 
+@functions {
+    string Initial(string? name)
+    {
+        var n = string.IsNullOrWhiteSpace(name) ? "Unknown" : name;
+        return n.Substring(0, 1).ToUpperInvariant();
+    }
 
+    string Display(string? name)
+    {
+        return string.IsNullOrWhiteSpace(name) ? "Unknown" : name;
+    }
+}
 
 <input type="hidden" id="QuestionId" value="@Model.Id" />
 
+<div class="mk-page mk-student-page mk-question-detail-rebuild">
 
-
-<div class="mk-page mk-student-page">
-
-    <div class="d-flex justify-content-end mb-3">
-
+    <div class="mk-qd-toolbar">
         <a abp-button="Secondary" href="/Questions"><i class="fa fa-arrow-left me-1"></i>@L["BackToQuestions"]</a>
-
     </div>
-
-
 
     <div class="row g-4">
+        <div class="col-lg-8 mk-qd-main">
 
-        <div class="col-lg-8">
+            @* ---------- Main question post ---------- *@
+            <article class="mk-qd-card mk-qd-question">
+                <div class="mk-qd-row">
 
-    <div class="mk-post-layout mk-card p-4 mb-4">
+                    <div class="mk-qd-vote">
+                        @if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Votes.Create))
+                        {
+                            <button type="button"
+                                    class="btn vote-button mk-qd-vote-btn mk-qd-vote-up"
+                                    data-target-type="@((int)VoteTargetType.Question)"
+                                    data-question-id="@Model.Question.Id"
+                                    data-vote-value="@((int)VoteValue.Upvote)"
+                                    data-score-selector="#QuestionScore"
+                                    title="@L["Upvote"]">
+                                <i class="fa fa-arrow-up"></i>
+                            </button>
+                        }
+                        <div class="mk-qd-score" id="QuestionScore">@Model.QuestionScore</div>
+                        @if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Votes.Create))
+                        {
+                            <button type="button"
+                                    class="btn vote-button mk-qd-vote-btn mk-qd-vote-down"
+                                    data-target-type="@((int)VoteTargetType.Question)"
+                                    data-question-id="@Model.Question.Id"
+                                    data-vote-value="@((int)VoteValue.Downvote)"
+                                    data-score-selector="#QuestionScore"
+                                    title="@L["Downvote"]">
+                                <i class="fa fa-arrow-down"></i>
+                            </button>
+                        }
+                    </div>
 
-        <div class="mk-vote-column">
+                    <div class="mk-qd-content">
 
-            @if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Votes.Create))
+                        <div class="mk-qd-head">
+                            <div class="mk-qd-avatar">@Initial(Model.Question.AuthorName)</div>
+                            <div class="mk-qd-head-meta">
+                                <span class="mk-qd-author">@Display(Model.Question.AuthorName)</span>
+                                <span class="mk-qd-date">@Model.Question.CreationTime.ToString("g")</span>
+                            </div>
+                        </div>
 
-            {
+                        <h1 class="mk-qd-title">@Model.Question.Title</h1>
 
-                <button type="button"
+                        <div class="mk-qd-chips">
+                            <span class="mk-qd-chip mk-qd-chip-course"><i class="fa fa-graduation-cap me-1"></i>@Model.Question.CourseName</span>
+                            <span class="mk-qd-chip mk-status mk-status-@((int)Model.Question.Status)">
+                                @L[$"Enum:QuestionStatus.{(int)Model.Question.Status}"]
+                            </span>
+                            @foreach (var tag in Model.Question.TagNames)
+                            {
+                                <span class="mk-qd-chip mk-qd-chip-tag">@tag</span>
+                            }
+                        </div>
 
-                        class="btn btn-sm btn-outline-success vote-button"
+                        <div class="mk-qd-text">@Model.Question.Body</div>
 
-                        data-target-type="@((int)VoteTargetType.Question)"
+                        <div class="mk-qd-actions">
+                            <span class="mk-qd-action-pill"><i class="fa fa-comment me-1"></i>@Model.QuestionComments.Count @L["Comments"]</span>
+                            <span class="mk-qd-action-pill"><i class="fa fa-reply me-1"></i>@Model.Answers.Count @L["Answers"]</span>
+                            @if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Answers.Create))
+                            {
+                                <button id="NewAnswerButton" type="button" class="btn btn-primary mk-qd-btn mk-qd-btn-primary">
+                                    <i class="fa fa-plus me-1"></i>@L["AddAnswer"]
+                                </button>
+                            }
+                        </div>
 
-                        data-question-id="@Model.Question.Id"
+                        @* ---------- Question comments ---------- *@
+                        <div class="comments-section mk-qd-comments" data-question-comments="true">
+                            <div class="mk-qd-comments-title">@L["Comments"]</div>
 
-                        data-vote-value="@((int)VoteValue.Upvote)"
+                            @if (Model.QuestionComments.Count == 0)
+                            {
+                                <p class="mk-qd-empty-line">@L["NoCommentsYet"]</p>
+                            }
+                            else
+                            {
+                                foreach (var comment in Model.QuestionComments)
+                                {
+                                    <div class="comment-item mk-qd-comment" data-comment-id="@comment.Id">
+                                        <div class="mk-qd-comment-avatar">@Initial(comment.AuthorName)</div>
+                                        <div class="mk-qd-comment-content">
+                                            <div class="mk-qd-comment-head">
+                                                <span class="mk-qd-comment-author">@Display(comment.AuthorName)</span>
+                                                <span class="mk-qd-comment-date">@comment.CreationTime.ToString("g")</span>
+                                            </div>
+                                            <div class="mk-qd-comment-body">@comment.Body</div>
+                                            @if (comment.CanEdit || comment.CanDelete)
+                                            {
+                                                <div class="mk-qd-comment-actions">
+                                                    @if (comment.CanEdit)
+                                                    {
+                                                        <button type="button" class="mk-qd-link edit-comment-button" data-comment-id="@comment.Id">@L["Edit"]</button>
+                                                    }
+                                                    @if (comment.CanDelete)
+                                                    {
+                                                        <button type="button" class="mk-qd-link mk-qd-link-danger delete-comment-button" data-comment-id="@comment.Id">@L["Delete"]</button>
+                                                    }
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            }
 
-                        data-score-selector="#QuestionScore"
+                            @if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Comments.Create))
+                            {
+                                <div class="mk-qd-form">
+                                    <textarea id="QuestionCommentBody"
+                                              class="form-control mk-qd-textarea"
+                                              rows="2"
+                                              maxlength="1000"
+                                              placeholder="@L["AddComment"].Value"></textarea>
+                                    <button type="button" class="btn btn-primary mk-qd-btn mk-qd-btn-primary add-question-comment-button">
+                                        <i class="fa fa-paper-plane me-1"></i>@L["AddComment"]
+                                    </button>
+                                </div>
+                            }
+                        </div>
 
-                        title="@L["Upvote"]">
+                    </div>
+                </div>
+            </article>
 
-                    <i class="fa fa-arrow-up"></i>
-
-                </button>
-
-            }
-
-            <div class="mk-vote-score" id="QuestionScore">@Model.QuestionScore</div>
-
-            @if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Votes.Create))
-
-            {
-
-                <button type="button"
-
-                        class="btn btn-sm btn-outline-danger vote-button"
-
-                        data-target-type="@((int)VoteTargetType.Question)"
-
-                        data-question-id="@Model.Question.Id"
-
-                        data-vote-value="@((int)VoteValue.Downvote)"
-
-                        data-score-selector="#QuestionScore"
-
-                        title="@L["Downvote"]">
-
-                    <i class="fa fa-arrow-down"></i>
-
-                </button>
-
-            }
-
-        </div>
-
-        <div class="mk-post-body p-4 ps-0">
-
-            <h1 class="mk-post-title">@Model.Question.Title</h1>
-
-            <div class="mk-post-meta">
-
-                <span class="mk-status mk-status-@((int)Model.Question.Status)">
-
-                    @L[$"Enum:QuestionStatus.{(int)Model.Question.Status}"]
-
-                </span>
-
-                <span class="mk-course-pill"><i class="fa fa-graduation-cap"></i>@Model.Question.CourseName</span>
-
-                @foreach (var tag in Model.Question.TagNames)
-
-                {
-
-                    <span class="mk-tag-badge">@tag</span>
-
-                }
-
-                <span class="mk-meta-pill"><i class="fa fa-clock"></i>@Model.Question.CreationTime.ToString("g")</span>
-
+            @* ---------- Answers ---------- *@
+            <div class="mk-qd-answers-head">
+                <h4 class="mk-qd-answers-title">@L["Answers"] <span class="mk-qd-count">(@Model.Answers.Count)</span></h4>
             </div>
 
-
-
-            <div class="mk-question-body mb-3">
-
-                @Model.Question.Body
-
-            </div>
-
-
-
-            <div class="comments-section mk-comments" data-question-comments="true">
-
-                <div class="mk-comments-title">@L["Comments"]</div>
-
-                @if (Model.QuestionComments.Count == 0)
-
+            @if (Model.Answers.Count == 0)
+            {
+                <div class="mk-qd-card mk-qd-empty">
+                    <div class="mk-qd-empty-icon"><i class="fa fa-comments"></i></div>
+                    <div>@L["NoAnswersYet"]</div>
+                </div>
+            }
+            else
+            {
+                foreach (var answer in Model.Answers)
                 {
+                    var answerScoreId = $"AnswerScore_{answer.Id}";
 
-                    <p class="mk-muted small">@L["NoCommentsYet"]</p>
+                    <div class="answer-item mk-qd-card mk-qd-answer @(answer.IsAccepted ? "mk-qd-answer-accepted" : null)" data-answer-id="@answer.Id">
+                        <div class="mk-qd-row">
 
-                }
-
-                else
-
-                {
-
-                    foreach (var comment in Model.QuestionComments)
-
-                    {
-
-                        <div class="comment-item mk-comment" data-comment-id="@comment.Id">
-
-                            <div class="mk-comment-meta">@comment.AuthorName · @comment.CreationTime.ToString("g")</div>
-
-                            <div>@comment.Body</div>
-
-                            <div class="mt-1">
-
-                                @if (comment.CanEdit)
-
+                            <div class="mk-qd-vote">
+                                @if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Votes.Create))
                                 {
-
                                     <button type="button"
-
-                                            class="btn btn-sm btn-link p-0 me-2 edit-comment-button"
-
-                                            data-comment-id="@comment.Id">
-
-                                        @L["Edit"]
-
+                                            class="btn vote-button mk-qd-vote-btn mk-qd-vote-up"
+                                            data-target-type="@((int)VoteTargetType.Answer)"
+                                            data-answer-id="@answer.Id"
+                                            data-vote-value="@((int)VoteValue.Upvote)"
+                                            data-score-selector="#@answerScoreId"
+                                            title="@L["Upvote"]">
+                                        <i class="fa fa-arrow-up"></i>
                                     </button>
-
                                 }
-
-                                @if (comment.CanDelete)
-
+                                <div class="mk-qd-score" id="@answerScoreId">@Model.GetAnswerScore(answer.Id)</div>
+                                @if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Votes.Create))
                                 {
-
                                     <button type="button"
-
-                                            class="btn btn-sm btn-link text-danger p-0 delete-comment-button"
-
-                                            data-comment-id="@comment.Id">
-
-                                        @L["Delete"]
-
+                                            class="btn vote-button mk-qd-vote-btn mk-qd-vote-down"
+                                            data-target-type="@((int)VoteTargetType.Answer)"
+                                            data-answer-id="@answer.Id"
+                                            data-vote-value="@((int)VoteValue.Downvote)"
+                                            data-score-selector="#@answerScoreId"
+                                            title="@L["Downvote"]">
+                                        <i class="fa fa-arrow-down"></i>
                                     </button>
-
                                 }
-
                             </div>
 
-                        </div>
-
-                    }
-
-                }
-
-                @if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Comments.Create))
-
-                {
-
-                    <div class="mk-comment-form mt-2">
-
-                        <textarea id="QuestionCommentBody"
-
-                                  class="form-control form-control-sm mb-2"
-
-                                  rows="2"
-
-                                  maxlength="1000"
-
-                                  placeholder="@L["AddComment"].Value"></textarea>
-
-                        <button type="button" class="btn btn-sm btn-primary add-question-comment-button">
-
-                            <i class="fa fa-paper-plane me-1"></i>@L["AddComment"]
-
-                        </button>
-
-                    </div>
-
-                }
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-
-    <div class="mk-answers-header">
-
-        <h4 class="mk-section-title mb-0">@L["Answers"] <span class="mk-muted">(@Model.Answers.Count)</span></h4>
-
-        @if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Answers.Create))
-
-        {
-
-            <abp-button id="NewAnswerButton"
-
-                        text="@L["AddAnswer"].Value"
-
-                        icon="plus"
-
-                        button-type="Primary" />
-
-        }
-
-    </div>
-
-
-
-    @if (Model.Answers.Count == 0)
-
-    {
-
-        <div class="mk-card mk-empty">
-
-            <div class="mk-empty-icon"><i class="fa fa-comments"></i></div>
-
-            <div>@L["NoAnswersYet"]</div>
-
-        </div>
-
-    }
-
-    else
-
-    {
-
-        foreach (var answer in Model.Answers)
-
-        {
-
-            var answerScoreId = $"AnswerScore_{answer.Id}";
-
-            <div class="answer-item mk-post-layout mk-answer-card @(answer.IsAccepted ? "mk-answer-accepted" : null)" data-answer-id="@answer.Id">
-
-                <div class="mk-vote-column">
-
-                    @if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Votes.Create))
-
-                    {
-
-                        <button type="button"
-
-                                class="btn btn-sm btn-outline-success vote-button"
-
-                                data-target-type="@((int)VoteTargetType.Answer)"
-
-                                data-answer-id="@answer.Id"
-
-                                data-vote-value="@((int)VoteValue.Upvote)"
-
-                                data-score-selector="#@answerScoreId"
-
-                                title="@L["Upvote"]">
-
-                            <i class="fa fa-arrow-up"></i>
-
-                        </button>
-
-                    }
-
-                    <div class="mk-vote-score" id="@answerScoreId">@Model.GetAnswerScore(answer.Id)</div>
-
-                    @if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Votes.Create))
-
-                    {
-
-                        <button type="button"
-
-                                class="btn btn-sm btn-outline-danger vote-button"
-
-                                data-target-type="@((int)VoteTargetType.Answer)"
-
-                                data-answer-id="@answer.Id"
-
-                                data-vote-value="@((int)VoteValue.Downvote)"
-
-                                data-score-selector="#@answerScoreId"
-
-                                title="@L["Downvote"]">
-
-                            <i class="fa fa-arrow-down"></i>
-
-                        </button>
-
-                    }
-
-                </div>
-
-                <div class="mk-post-body">
-
-                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
-
-                        <div class="d-flex flex-wrap align-items-center gap-2">
-
-                            @if (answer.IsAccepted)
-
-                            {
-
-                                <span class="mk-status mk-status-1"><i class="fa fa-check me-1"></i>@L["AcceptedAnswer"]</span>
-
-                            }
-
-                            <span class="mk-comment-meta">@answer.AuthorName · @answer.CreationTime.ToString("g")</span>
-
-                        </div>
-
-                        <div class="mk-post-actions">
-
-                            @if (answer.CanAccept)
-
-                            {
-
-                                <button class="btn btn-sm btn-outline-success accept-answer-button"
-
-                                        data-answer-id="@answer.Id"
-
-                                        @(answer.IsAccepted ? "disabled" : null)>
-
-                                    @L["AcceptAnswer"]
-
-                                </button>
-
-                            }
-
-                            @if (answer.CanEdit)
-
-                            {
-
-                                <button class="btn btn-sm btn-outline-primary edit-answer-button"
-
-                                        data-answer-id="@answer.Id">
-
-                                    @L["Edit"]
-
-                                </button>
-
-                            }
-
-                            @if (answer.CanDelete)
-
-                            {
-
-                                <button class="btn btn-sm btn-outline-danger delete-answer-button"
-
-                                        data-answer-id="@answer.Id">
-
-                                    @L["Delete"]
-
-                                </button>
-
-                            }
-
-                        </div>
-
-                    </div>
-
-                    <div class="mk-question-body mb-2">@answer.Body</div>
-
-                    <div class="comments-section mk-comments">
-
-                        <div class="mk-comments-title">@L["Comments"]</div>
-
-                        @{
-
-                            var comments = Model.GetAnswerComments(answer.Id);
-
-                        }
-
-                        @if (comments.Count == 0)
-
-                        {
-
-                            <p class="mk-muted small">@L["NoCommentsYet"]</p>
-
-                        }
-
-                        else
-
-                        {
-
-                            foreach (var comment in comments)
-
-                            {
-
-                                <div class="comment-item mk-comment" data-comment-id="@comment.Id">
-
-                                    <div class="mk-comment-meta">@comment.AuthorName · @comment.CreationTime.ToString("g")</div>
-
-                                    <div>@comment.Body</div>
-
-                                    <div class="mt-1">
-
-                                        @if (comment.CanEdit)
-
+                            <div class="mk-qd-content">
+
+                                <div class="mk-qd-head mk-qd-answer-head">
+                                    <div class="mk-qd-answer-author">
+                                        <div class="mk-qd-avatar mk-qd-avatar-sm">@Initial(answer.AuthorName)</div>
+                                        <div class="mk-qd-head-meta">
+                                            <span class="mk-qd-author">@Display(answer.AuthorName)</span>
+                                            <span class="mk-qd-date">@answer.CreationTime.ToString("g")</span>
+                                        </div>
+                                        @if (answer.IsAccepted)
                                         {
-
-                                            <button type="button"
-
-                                                    class="btn btn-sm btn-link p-0 me-2 edit-comment-button"
-
-                                                    data-comment-id="@comment.Id">
-
-                                                @L["Edit"]
-
-                                            </button>
-
+                                            <span class="mk-qd-accepted-badge"><i class="fa fa-check me-1"></i>@L["AcceptedAnswer"]</span>
                                         }
-
-                                        @if (comment.CanDelete)
-
-                                        {
-
-                                            <button type="button"
-
-                                                    class="btn btn-sm btn-link text-danger p-0 delete-comment-button"
-
-                                                    data-comment-id="@comment.Id">
-
-                                                @L["Delete"]
-
-                                            </button>
-
-                                        }
-
                                     </div>
 
+                                    <div class="mk-qd-answer-actions">
+                                        @if (answer.CanAccept)
+                                        {
+                                            <button class="mk-qd-link mk-qd-link-success accept-answer-button"
+                                                    data-answer-id="@answer.Id"
+                                                    @(answer.IsAccepted ? "disabled" : null)>
+                                                @L["AcceptAnswer"]
+                                            </button>
+                                        }
+                                        @if (answer.CanEdit)
+                                        {
+                                            <button class="mk-qd-link edit-answer-button" data-answer-id="@answer.Id">@L["Edit"]</button>
+                                        }
+                                        @if (answer.CanDelete)
+                                        {
+                                            <button class="mk-qd-link mk-qd-link-danger delete-answer-button" data-answer-id="@answer.Id">@L["Delete"]</button>
+                                        }
+                                    </div>
                                 </div>
 
-                            }
+                                <div class="mk-qd-text mk-qd-answer-text">@answer.Body</div>
 
-                        }
+                                @* ---------- Answer comments ---------- *@
+                                <div class="comments-section mk-qd-comments mk-qd-answer-comments">
+                                    <div class="mk-qd-comments-title">@L["Comments"]</div>
 
-                        @if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Comments.Create))
+                                    @{
+                                        var comments = Model.GetAnswerComments(answer.Id);
+                                    }
 
-                        {
+                                    @if (comments.Count == 0)
+                                    {
+                                        <p class="mk-qd-empty-line">@L["NoCommentsYet"]</p>
+                                    }
+                                    else
+                                    {
+                                        foreach (var comment in comments)
+                                        {
+                                            <div class="comment-item mk-qd-comment" data-comment-id="@comment.Id">
+                                                <div class="mk-qd-comment-avatar">@Initial(comment.AuthorName)</div>
+                                                <div class="mk-qd-comment-content">
+                                                    <div class="mk-qd-comment-head">
+                                                        <span class="mk-qd-comment-author">@Display(comment.AuthorName)</span>
+                                                        <span class="mk-qd-comment-date">@comment.CreationTime.ToString("g")</span>
+                                                    </div>
+                                                    <div class="mk-qd-comment-body">@comment.Body</div>
+                                                    @if (comment.CanEdit || comment.CanDelete)
+                                                    {
+                                                        <div class="mk-qd-comment-actions">
+                                                            @if (comment.CanEdit)
+                                                            {
+                                                                <button type="button" class="mk-qd-link edit-comment-button" data-comment-id="@comment.Id">@L["Edit"]</button>
+                                                            }
+                                                            @if (comment.CanDelete)
+                                                            {
+                                                                <button type="button" class="mk-qd-link mk-qd-link-danger delete-comment-button" data-comment-id="@comment.Id">@L["Delete"]</button>
+                                                            }
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        }
+                                    }
 
-                            <div class="mk-comment-form mt-2">
-
-                                <textarea class="form-control form-control-sm mb-2 answer-comment-body"
-
-                                          rows="2"
-
-                                          maxlength="1000"
-
-                                          placeholder="@L["AddComment"].Value"></textarea>
-
-                                <button type="button"
-
-                                        class="btn btn-sm btn-primary add-answer-comment-button"
-
-                                        data-answer-id="@answer.Id">
-
-                                    <i class="fa fa-paper-plane me-1"></i>@L["AddComment"]
-
-                                </button>
+                                    @if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Comments.Create))
+                                    {
+                                        <div class="mk-qd-form">
+                                            <textarea class="form-control mk-qd-textarea answer-comment-body"
+                                                      rows="2"
+                                                      maxlength="1000"
+                                                      placeholder="@L["AddComment"].Value"></textarea>
+                                            <button type="button"
+                                                    class="btn btn-primary mk-qd-btn mk-qd-btn-primary add-answer-comment-button"
+                                                    data-answer-id="@answer.Id">
+                                                <i class="fa fa-paper-plane me-1"></i>@L["AddComment"]
+                                            </button>
+                                        </div>
+                                    }
+                                </div>
 
                             </div>
-
-                        }
-
+                        </div>
                     </div>
-
-                </div>
-
-            </div>
-
-        }
-
-    }
+                }
+            }
 
         </div>
 
@@ -534,9 +321,6 @@
                 <partial name="_AiAssistantMiniCard" />
             </div>
         }
-
     </div>
 
 </div>
-
-
