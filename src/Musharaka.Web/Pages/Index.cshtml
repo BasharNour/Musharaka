@@ -1,419 +1,281 @@
 ﻿@page
-
 @model Musharaka.Web.Pages.IndexModel
-
 @using Musharaka.Web.Menus
-
 @using Musharaka.Permissions
-
 @using Volo.Abp.AspNetCore.Mvc.UI.Layout
-
 @using Microsoft.AspNetCore.Mvc.Localization
-
 @using Microsoft.AspNetCore.Authorization
-
 @using Musharaka.Localization
-
 @using Volo.Abp.Users
-
 @inject IPageLayout PageLayout
-
 @inject IHtmlLocalizer<MusharakaResource> L
-
 @inject ICurrentUser CurrentUser
-
 @inject IAuthorizationService AuthorizationService
 
+@section styles {
+    <abp-style src="/Pages/Index.css" />
+}
+
 @{
-
     PageLayout.Content.Title = L["Menu:Home"].Value;
-
     PageLayout.Content.BreadCrumb.ShowCurrent = false;
-
     PageLayout.Content.ShowToolbar = false;
-
     PageLayout.Content.MenuItemName = MusharakaMenus.Home;
 
-
-
     var quickLinks = new List<(string Url, string Icon, string Title, string Desc)>
-
     {
-
         ("/Questions", "fa fa-question-circle", L["Questions"].Value, L["QuickQuestionsDesc"].Value),
-
         ("/Courses", "fa fa-graduation-cap", L["Courses"].Value, L["QuickCoursesDesc"].Value),
-
         ("/Tags", "fa fa-tag", L["Tags"].Value, L["QuickTagsDesc"].Value),
-
         ("/Communities", "fa fa-users", L["Communities"].Value, L["QuickCommunitiesDesc"].Value),
-
         ("/Challenges", "fa fa-trophy", L["Challenges"].Value, L["QuickChallengesDesc"].Value),
-
         ("/Reputation", "fa fa-star", L["Reputation"].Value, L["QuickReputationDesc"].Value),
-
         ("/Profile", "fa fa-user", L["MyProfile"].Value, L["QuickProfileDesc"].Value)
-
     };
-
-
 
     if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.AiAssistant.Default))
-
     {
-
         quickLinks.Insert(4, ("/AiAssistant", "fa fa-robot", L["AiAssistant"].Value, L["QuickAiAssistantDesc"].Value));
-
     }
-
-
 
     if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Certificates.Default))
-
     {
-
         quickLinks.Add(("/Certificates", "fa fa-certificate", L["Certificates"].Value, L["QuickCertificatesDesc"].Value));
-
     }
-
-
 
     if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Dashboard.Default))
-
     {
-
         quickLinks.Add(("/AdminDashboard", "fa fa-chart-line", L["AdminDashboard"].Value, L["QuickAdminDesc"].Value));
-
     }
-
-
 
     var howItWorks = new[]
-
     {
-
         (Num: "1", Title: L["HowItWorksAsk"].Value, Desc: L["HowItWorksAskDesc"].Value, Icon: "fa fa-pen-to-square"),
-
         (Num: "2", Title: L["HowItWorksAnswer"].Value, Desc: L["HowItWorksAnswerDesc"].Value, Icon: "fa fa-comments"),
-
         (Num: "3", Title: L["HowItWorksVote"].Value, Desc: L["HowItWorksVoteDesc"].Value, Icon: "fa fa-arrow-up"),
-
         (Num: "4", Title: L["HowItWorksReputation"].Value, Desc: L["HowItWorksReputationDesc"].Value, Icon: "fa fa-award")
-
     };
 
+    var isAdminDashboard = await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Dashboard.Default);
+    var communitiesTitle = isAdminDashboard ? L["CommunitySnapshot"] : L["MyCommunities"];
+    var showAiPanel = await AuthorizationService.IsGrantedAsync(MusharakaPermissions.AiAssistant.Default);
+    var hasCommunities = CurrentUser.IsAuthenticated && Model.Dashboard.MyCommunities.Any();
+    var showSidebar = showAiPanel || hasCommunities;
 }
 
+<div class="mk-home-dashboard">
 
-
-<div class="mk-student-page">
-
-<div class="mk-hero mb-4">
-
-    <div class="mk-hero-tagline">@L["HomeTagline"]</div>
+    <section class="mk-home-hero">
+        <div class="mk-home-hero-inner">
+            <div class="mk-home-hero-copy">
+                <span class="mk-home-hero-tag">@L["HomeTagline"]</span>
+                @if (CurrentUser.IsAuthenticated)
+                {
+                    <h1 class="mk-home-hero-title">@L["HomeWelcomeBack", CurrentUser.UserName ?? CurrentUser.Name ?? "Student"]</h1>
+                    <p class="mk-home-hero-subtitle">@L["HomeStudentSubtitle"]</p>
+                }
+                else
+                {
+                    <h1 class="mk-home-hero-title">@L["HomeWelcomeTitle"]</h1>
+                    <p class="mk-home-hero-subtitle">@L["HomeWelcomeSubtitle"]</p>
+                }
+            </div>
+            <div class="mk-home-hero-actions">
+                <a href="/Questions" class="btn btn-light mk-home-btn"><i class="fa fa-question-circle me-1"></i>@L["BrowseQuestions"]</a>
+                @if (CurrentUser.IsAuthenticated && await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Questions.Create))
+                {
+                    <a href="/Questions" class="btn btn-outline-light mk-home-btn"><i class="fa fa-plus me-1"></i>@L["AskQuestion"]</a>
+                }
+                else if (!CurrentUser.IsAuthenticated)
+                {
+                    <a href="/Account/Login?returnUrl=/Questions" class="btn btn-outline-light mk-home-btn"><i class="fa fa-plus me-1"></i>@L["AskQuestion"]</a>
+                }
+                <a href="/Courses" class="btn btn-outline-light mk-home-btn"><i class="fa fa-graduation-cap me-1"></i>@L["ViewCourses"]</a>
+                @if (!CurrentUser.IsAuthenticated)
+                {
+                    <a href="/Account/Login" class="btn btn-outline-light mk-home-btn"><i class="fa-solid fa-right-to-bracket me-1"></i>@L["Login"]</a>
+                }
+            </div>
+        </div>
+    </section>
 
     @if (CurrentUser.IsAuthenticated)
-
     {
-
-        <h1>@L["HomeWelcomeBack", CurrentUser.UserName ?? CurrentUser.Name ?? "Student"]</h1>
-
-        <p class="lead mb-4">@L["HomeStudentSubtitle"]</p>
-
-    }
-
-    else
-
-    {
-
-        <h1>@L["HomeWelcomeTitle"]</h1>
-
-        <p class="lead mb-4">@L["HomeWelcomeSubtitle"]</p>
-
-    }
-
-    <div class="mk-hero-cta">
-
-        <a href="/Questions" class="btn btn-light"><i class="fa fa-question-circle me-1"></i>@L["BrowseQuestions"]</a>
-
-        @if (CurrentUser.IsAuthenticated && await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Questions.Create))
-
-        {
-
-            <a href="/Questions" class="btn btn-outline-light"><i class="fa fa-plus me-1"></i>@L["AskQuestion"]</a>
-
-        }
-
-        else if (!CurrentUser.IsAuthenticated)
-
-        {
-
-            <a href="/Account/Login?returnUrl=/Questions" class="btn btn-outline-light"><i class="fa fa-plus me-1"></i>@L["AskQuestion"]</a>
-
-        }
-
-        <a href="/Courses" class="btn btn-outline-light"><i class="fa fa-graduation-cap me-1"></i>@L["ViewCourses"]</a>
-
-        @if (!CurrentUser.IsAuthenticated)
-
-        {
-
-            <a href="/Account/Login" class="btn btn-outline-light"><i class="fa-solid fa-right-to-bracket me-1"></i>@L["Login"]</a>
-
-        }
-
-    </div>
-
-</div>
-
-
-
-@if (CurrentUser.IsAuthenticated)
-
-{
-
-    <div class="row g-3 mb-4">
-
-        <div class="col-md-3 col-6">
-
-            <div class="mk-stat-card">
-
-                <div class="mk-stat-value">@Model.Dashboard.TotalQuestions</div>
-
-                <div class="mk-stat-label">@L["Questions"]</div>
-
-            </div>
-
-        </div>
-
-        <div class="col-md-3 col-6">
-
-            <div class="mk-stat-card">
-
-                <div class="mk-stat-value">@Model.Dashboard.TotalAnswers</div>
-
-                <div class="mk-stat-label">@L["Answers"]</div>
-
-            </div>
-
-        </div>
-
-        <div class="col-md-3 col-6">
-
-            <div class="mk-stat-card">
-
-                <div class="mk-stat-value">@(Model.Dashboard.MyReputationScore ?? 0)</div>
-
-                <div class="mk-stat-label">@L["ReputationScore"]</div>
-
-            </div>
-
-        </div>
-
-        <div class="col-md-3 col-6">
-
-            <div class="mk-stat-card">
-
-                <div class="mk-stat-value">@Model.Dashboard.TotalCourses</div>
-
-                <div class="mk-stat-label">@L["Courses"]</div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-
-    <div class="row g-4 mb-4">
-
-        <div class="col-lg-8">
-
-            <div class="mk-card p-4 h-100">
-
-                <h5 class="fw-bold mb-3"><i class="fa fa-clock me-2 text-primary"></i>@L["RecentQuestions"]</h5>
-
-                @if (Model.Dashboard.RecentQuestions.Count == 0)
-
-                {
-
-                    <div class="mk-empty"><div>@L["NoDataYet"]</div></div>
-
-                }
-
-                else
-
-                {
-
-                    @foreach (var question in Model.Dashboard.RecentQuestions)
-
-                    {
-
-                        <a href="/Questions/Detail?id=@question.Id" class="mk-feed-item d-block">
-
-                            <strong>@question.Title</strong>
-
-                            <div class="small mk-muted">@question.CourseName · @question.CreationTime.ToString("g")</div>
-
-                        </a>
-
-                    }
-
-                }
-
-            </div>
-
-        </div>
-
-        <div class="col-lg-4">
-
-            @if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.AiAssistant.Default))
-
-            {
-
-                <partial name="_AiAssistantMiniCard" />
-
-            }
-
-        </div>
-
-    </div>
-
-
-
-    @if (Model.Dashboard.MyCommunities.Any())
-    {
-        <div class="mk-card p-4 mb-4">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-bold mb-0"><i class="fa fa-users me-2 text-primary"></i>@L["MyCommunities"]</h5>
-                <a href="/Communities" class="small">@L["ViewCommunity"]</a>
-            </div>
-            <div class="row g-3">
-                @foreach (var community in Model.Dashboard.MyCommunities)
-                {
-                    <div class="col-md-4">
-                        <a href="/Communities/Detail?id=@community.Id" class="mk-community-card d-block text-decoration-none text-reset">
-                            <h6 class="fw-bold mb-1">@community.Name</h6>
-                            <div class="small mk-muted">@community.CourseName</div>
-                            <div class="small mt-2"><i class="fa fa-users me-1"></i>@community.MemberCount @L["Members"]</div>
-                        </a>
+        <section class="mk-home-section">
+            <div class="mk-home-kpi-grid">
+                <article class="mk-home-kpi">
+                    <div class="mk-home-kpi-icon"><i class="fa fa-question-circle"></i></div>
+                    <div class="mk-home-kpi-body">
+                        <div class="mk-home-kpi-value">@Model.Dashboard.TotalQuestions</div>
+                        <div class="mk-home-kpi-label">@L["Questions"]</div>
                     </div>
-                }
+                </article>
+                <article class="mk-home-kpi">
+                    <div class="mk-home-kpi-icon"><i class="fa fa-comments"></i></div>
+                    <div class="mk-home-kpi-body">
+                        <div class="mk-home-kpi-value">@Model.Dashboard.TotalAnswers</div>
+                        <div class="mk-home-kpi-label">@L["Answers"]</div>
+                    </div>
+                </article>
+                <article class="mk-home-kpi">
+                    <div class="mk-home-kpi-icon"><i class="fa fa-star"></i></div>
+                    <div class="mk-home-kpi-body">
+                        <div class="mk-home-kpi-value">@(Model.Dashboard.MyReputationScore ?? 0)</div>
+                        <div class="mk-home-kpi-label">@L["ReputationScore"]</div>
+                    </div>
+                </article>
+                <article class="mk-home-kpi">
+                    <div class="mk-home-kpi-icon"><i class="fa fa-graduation-cap"></i></div>
+                    <div class="mk-home-kpi-body">
+                        <div class="mk-home-kpi-value">@Model.Dashboard.TotalCourses</div>
+                        <div class="mk-home-kpi-label">@L["Courses"]</div>
+                    </div>
+                </article>
             </div>
-        </div>
-    }
+        </section>
 
-    <div class="row g-4 mb-4">
-
-        <div class="col-lg-6">
-
-            <div class="mk-card p-4 h-100">
-
-                <h5 class="fw-bold mb-3"><i class="fa fa-star me-2 text-warning"></i>@L["TopUsersByReputation"]</h5>
-
-                <ol class="mk-leaderboard">
-
-                    @foreach (var user in Model.Dashboard.TopUsers)
-
+        <section class="mk-home-section mk-home-main-grid @(showSidebar ? "" : "mk-home-main-grid--full")">
+            <article class="mk-home-panel mk-home-panel--primary">
+                <header class="mk-home-panel-header">
+                    <h2 class="mk-home-panel-title"><i class="fa fa-clock"></i>@L["RecentQuestions"]</h2>
+                </header>
+                <div class="mk-home-panel-body">
+                    @if (Model.Dashboard.RecentQuestions.Count == 0)
                     {
+                        <div class="mk-home-empty">@L["NoDataYet"]</div>
+                    }
+                    else
+                    {
+                        <ul class="mk-home-feed">
+                            @foreach (var question in Model.Dashboard.RecentQuestions)
+                            {
+                                <li>
+                                    <a href="/Questions/Detail?id=@question.Id" class="mk-home-feed-item">
+                                        <span class="mk-home-feed-title">@question.Title</span>
+                                        <span class="mk-home-feed-meta">@question.CourseName · @question.CreationTime.ToString("g")</span>
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </article>
 
-                        <li><span>@user.UserName</span><strong>@user.ReputationScore</strong></li>
-
+            @if (showSidebar)
+            {
+                <aside class="mk-home-sidebar">
+                    @if (showAiPanel)
+                    {
+                        <div class="mk-home-sidebar-block">
+                            <partial name="_AiAssistantMiniCard" />
+                        </div>
                     }
 
-                </ol>
-
-            </div>
-
-        </div>
-
-        <div class="col-lg-6">
-
-            <div class="mk-card p-4 h-100">
-
-                <h5 class="fw-bold mb-3"><i class="fa fa-tags me-2 text-primary"></i>@L["TrendingTags"]</h5>
-
-                <div class="d-flex flex-wrap gap-2">
-
-                    @foreach (var tag in Model.Dashboard.TrendingTags)
-
+                    @if (hasCommunities)
                     {
-
-                        <a href="/Questions?tagId=@tag.Id" class="mk-tag-badge">@tag.Name <span class="opacity-75">(@tag.QuestionCount)</span></a>
-
+                        <article class="mk-home-panel mk-home-panel--compact">
+                            <header class="mk-home-panel-header mk-home-panel-header--split">
+                                <h2 class="mk-home-panel-title"><i class="fa fa-users"></i>@communitiesTitle</h2>
+                                <a href="/Communities" class="mk-home-panel-link">@L["ViewCommunity"]</a>
+                            </header>
+                            <div class="mk-home-panel-body">
+                                <ul class="mk-home-community-list">
+                                    @foreach (var community in Model.Dashboard.MyCommunities)
+                                    {
+                                        <li>
+                                            <a href="/Communities/Detail?id=@community.Id" class="mk-home-community-item">
+                                                <span class="mk-home-community-name">@community.Name</span>
+                                                <span class="mk-home-community-meta">@community.CourseName</span>
+                                                <span class="mk-home-community-meta"><i class="fa fa-users"></i>@community.MemberCount @L["Members"]</span>
+                                            </a>
+                                        </li>
+                                    }
+                                </ul>
+                            </div>
+                        </article>
                     }
+                </aside>
+            }
+        </section>
 
+        <section class="mk-home-section mk-home-split-grid">
+            <article class="mk-home-panel">
+                <header class="mk-home-panel-header">
+                    <h2 class="mk-home-panel-title"><i class="fa fa-star"></i>@L["TopUsersByReputation"]</h2>
+                </header>
+                <div class="mk-home-panel-body">
+                    @if (Model.Dashboard.TopUsers.Count == 0)
+                    {
+                        <div class="mk-home-empty">@L["NoDataYet"]</div>
+                    }
+                    else
+                    {
+                        <ol class="mk-home-leaderboard">
+                            @foreach (var user in Model.Dashboard.TopUsers)
+                            {
+                                <li>
+                                    <span class="mk-home-leaderboard-name">@user.UserName</span>
+                                    <strong class="mk-home-leaderboard-score">@user.ReputationScore</strong>
+                                </li>
+                            }
+                        </ol>
+                    }
                 </div>
+            </article>
 
-            </div>
-
-        </div>
-
-    </div>
-
-}
-
-
-
-<section class="mk-how-it-works">
-
-    <h4 class="mk-section-title">@L["HowItWorks"]</h4>
-
-    <div class="row g-3">
-
-        @foreach (var step in howItWorks)
-
-        {
-
-            <div class="col-lg-3 col-md-6">
-
-                <div class="mk-step-card">
-
-                    <div class="mk-step-num">@step.Num</div>
-
-                    <h6><i class="@step.Icon me-1 text-primary"></i>@step.Title</h6>
-
-                    <p>@step.Desc</p>
-
+            <article class="mk-home-panel">
+                <header class="mk-home-panel-header">
+                    <h2 class="mk-home-panel-title"><i class="fa fa-tags"></i>@L["TrendingTags"]</h2>
+                </header>
+                <div class="mk-home-panel-body">
+                    @if (Model.Dashboard.TrendingTags.Count == 0)
+                    {
+                        <div class="mk-home-empty">@L["NoDataYet"]</div>
+                    }
+                    else
+                    {
+                        <div class="mk-home-tag-cloud">
+                            @foreach (var tag in Model.Dashboard.TrendingTags)
+                            {
+                                <a href="/Questions?tagId=@tag.Id" class="mk-home-tag">@tag.Name <span>(@tag.QuestionCount)</span></a>
+                            }
+                        </div>
+                    }
                 </div>
-
-            </div>
-
-        }
-
-    </div>
-
-</section>
-
-
-
-<h4 class="mk-section-title">@L["ExploreMusharaka"]</h4>
-
-<div class="row g-3">
-
-    @foreach (var link in quickLinks)
-
-    {
-
-        <div class="col-xl-4 col-lg-4 col-md-6">
-
-            <a href="@link.Url" class="mk-quick-card">
-
-                <div class="mk-quick-icon"><i class="@link.Icon"></i></div>
-
-                <h5>@link.Title</h5>
-
-                <p class="mk-muted mb-0">@link.Desc</p>
-
-            </a>
-
-        </div>
-
+            </article>
+        </section>
     }
 
-</div>
+    <section class="mk-home-section">
+        <header class="mk-home-section-header">
+            <h2 class="mk-home-section-title">@L["HowItWorks"]</h2>
+        </header>
+        <div class="mk-home-steps-grid">
+            @foreach (var step in howItWorks)
+            {
+                <article class="mk-home-step">
+                    <div class="mk-home-step-num">@step.Num</div>
+                    <h3 class="mk-home-step-title"><i class="@step.Icon"></i>@step.Title</h3>
+                    <p class="mk-home-step-desc">@step.Desc</p>
+                </article>
+            }
+        </div>
+    </section>
+
+    <section class="mk-home-section">
+        <header class="mk-home-section-header">
+            <h2 class="mk-home-section-title">@L["ExploreMusharaka"]</h2>
+        </header>
+        <div class="mk-home-explore-grid">
+            @foreach (var link in quickLinks)
+            {
+                <a href="@link.Url" class="mk-home-explore-card">
+                    <div class="mk-home-explore-icon"><i class="@link.Icon"></i></div>
+                    <h3 class="mk-home-explore-title">@link.Title</h3>
+                    <p class="mk-home-explore-desc">@link.Desc</p>
+                </a>
+            }
+        </div>
+    </section>
 
 </div>
-
-

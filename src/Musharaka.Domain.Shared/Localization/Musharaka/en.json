@@ -342,6 +342,7 @@
     "RankMaster": "Master",
     "ProgressToNextRank": "Progress to {0} reputation",
     "MyCommunities": "My Communities",
+    "CommunitySnapshot": "Community Snapshot",
     "NoCommunitiesFound": "No communities found.",
     "NoCommunitiesJoinedYet": "You have not joined any communities yet.",
     "FilterByVisibility": "Visibility",
