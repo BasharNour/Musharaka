@@ -19,6 +19,39 @@ $(function () {
         return $('<div></div>').text(value == null ? '' : value).html();
     }
 
+    function getCourseInitials(name, code) {
+        var stopWords = { a: 1, an: 1, the: 1, and: 1, of: 1, for: 1, to: 1, in: 1 };
+        var trimmedName = (name || '').trim();
+
+        if (trimmedName) {
+            var words = trimmedName.split(/\s+/).filter(function (w) {
+                return w && !stopWords[w.toLowerCase()];
+            });
+            if (!words.length) {
+                words = trimmedName.split(/\s+/);
+            }
+            if (words.length >= 2) {
+                return (words[0].charAt(0) + words[1].charAt(0)).toUpperCase();
+            }
+            if (words[0].length >= 2) {
+                return words[0].substring(0, 2).toUpperCase();
+            }
+            if (words[0].length === 1) {
+                return words[0].toUpperCase();
+            }
+        }
+
+        var trimmedCode = (code || '').trim();
+        if (trimmedCode.length >= 2) {
+            return trimmedCode.substring(0, 2).toUpperCase();
+        }
+        if (trimmedCode.length === 1) {
+            return trimmedCode.toUpperCase();
+        }
+
+        return 'C';
+    }
+
     function loadCourses() {
         $('#CoursesLoading').show();
         $('#CoursesEmpty').hide();
@@ -48,7 +81,7 @@ $(function () {
         $('#CoursesEmpty').hide();
 
         courses.forEach(function (course) {
-            var initial = (course.code || course.name || '?').trim().charAt(0).toUpperCase();
+            var initial = getCourseInitials(course.name, course.code);
 
             var $card = $('<div class="mk-course-card"></div>');
 
