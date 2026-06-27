@@ -212,31 +212,23 @@ public class MusharakaMenuContributor : IMenuContributor
 
 
 
-        if (await context.IsGrantedAsync(MusharakaPermissions.Reputation.Default) &&
+        context.Menu.AddItem(
 
-            !await context.IsGrantedAsync(MusharakaPermissions.Dashboard.Default))
+            new ApplicationMenuItem(
 
-        {
+                MusharakaMenus.Reputation,
 
-            context.Menu.AddItem(
+                l["Menu:Reputation"],
 
-                new ApplicationMenuItem(
+                url: "/Reputation",
 
-                    MusharakaMenus.Reputation,
+                icon: "fa fa-star",
 
-                    l["Menu:Reputation"],
+                order: 9
 
-                    url: "/Reputation",
+            ).RequirePermissions(MusharakaPermissions.Reputation.Default)
 
-                    icon: "fa fa-star",
-
-                    order: 9
-
-                )
-
-            );
-
-        }
+        );
 
 
 

@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using Musharaka.Home;
 
@@ -16,6 +17,13 @@ public class IndexModel : MusharakaPageModel
 
     public async Task OnGetAsync()
     {
-        Dashboard = await _homeDashboardAppService.GetAsync();
+        try
+        {
+            Dashboard = await _homeDashboardAppService.GetAsync();
+        }
+        catch (Exception)
+        {
+            Dashboard = new HomeDashboardDto();
+        }
     }
 }

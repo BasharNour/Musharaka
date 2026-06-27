@@ -1,4 +1,4 @@
-﻿@page
+@page
 @model Musharaka.Web.Pages.IndexModel
 @using Musharaka.Web.Menus
 @using Musharaka.Permissions
@@ -29,30 +29,12 @@
         ("/Tags", "fa fa-tag", L["Tags"].Value, L["QuickTagsDesc"].Value),
         ("/Communities", "fa fa-users", L["Communities"].Value, L["QuickCommunitiesDesc"].Value),
         ("/Challenges", "fa fa-trophy", L["Challenges"].Value, L["QuickChallengesDesc"].Value),
-        ("/Profile", "fa fa-user", L["MyProfile"].Value, L["QuickProfileDesc"].Value)
+        ("/AiAssistant", "fa fa-robot", L["AiAssistant"].Value, L["QuickAiAssistantDesc"].Value),
+        ("/Reputation", "fa fa-star", L["Reputation"].Value, L["QuickReputationDesc"].Value),
+        ("/Profile", "fa fa-user", L["MyProfile"].Value, L["QuickProfileDesc"].Value),
+        ("/Certificates", "fa fa-certificate", L["Certificates"].Value, L["QuickCertificatesDesc"].Value),
+        ("/AdminDashboard", "fa fa-chart-line", L["AdminDashboard"].Value, L["QuickAdminDesc"].Value)
     };
-
-    if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.AiAssistant.Default))
-    {
-        quickLinks.Insert(4, ("/AiAssistant", "fa fa-robot", L["AiAssistant"].Value, L["QuickAiAssistantDesc"].Value));
-    }
-
-    if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Reputation.Default) &&
-        !await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Dashboard.Default))
-    {
-        var profileIndex = quickLinks.FindIndex(x => x.Url == "/Profile");
-        quickLinks.Insert(profileIndex, ("/Reputation", "fa fa-star", L["Reputation"].Value, L["QuickReputationDesc"].Value));
-    }
-
-    if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Certificates.Default))
-    {
-        quickLinks.Add(("/Certificates", "fa fa-certificate", L["Certificates"].Value, L["QuickCertificatesDesc"].Value));
-    }
-
-    if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Dashboard.Default))
-    {
-        quickLinks.Add(("/AdminDashboard", "fa fa-chart-line", L["AdminDashboard"].Value, L["QuickAdminDesc"].Value));
-    }
 
     var howItWorks = new[]
     {
@@ -62,11 +44,7 @@
         (Num: "4", Title: L["HowItWorksReputation"].Value, Desc: L["HowItWorksReputationDesc"].Value, Icon: "fa fa-award")
     };
 
-    var isAdminDashboard = await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Dashboard.Default);
-    var communitiesTitle = isAdminDashboard ? L["CommunitySnapshot"] : L["MyCommunities"];
-    var showAiPanel = await AuthorizationService.IsGrantedAsync(MusharakaPermissions.AiAssistant.Default);
-    var hasCommunities = CurrentUser.IsAuthenticated && Model.Dashboard.MyCommunities.Any();
-    var showSidebar = showAiPanel || hasCommunities;
+    var canCreateQuestion = await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Questions.Create);
 }
 
 <div class="mk-home-dashboard">
@@ -88,11 +66,18 @@
             </div>
             <div class="mk-home-hero-actions">
                 <a href="/Questions" class="btn btn-light mk-home-btn"><i class="fa fa-question-circle me-1"></i>@L["BrowseQuestions"]</a>
-                @if (CurrentUser.IsAuthenticated && await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Questions.Create))
+                @if (CurrentUser.IsAuthenticated)
                 {
-                    <a href="/Questions" class="btn btn-outline-light mk-home-btn"><i class="fa fa-plus me-1"></i>@L["AskQuestion"]</a>
+                    if (canCreateQuestion)
+                    {
+                        <a href="/Questions" class="btn btn-outline-light mk-home-btn"><i class="fa fa-plus me-1"></i>@L["AskQuestion"]</a>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-outline-light mk-home-btn" disabled title="@L["Permission:Questions.Create"]"><i class="fa fa-plus me-1"></i>@L["AskQuestion"]</button>
+                    }
                 }
-                else if (!CurrentUser.IsAuthenticated)
+                else
                 {
                     <a href="/Account/Login?returnUrl=/Questions" class="btn btn-outline-light mk-home-btn"><i class="fa fa-plus me-1"></i>@L["AskQuestion"]</a>
                 }
@@ -140,7 +125,7 @@
             </div>
         </section>
 
-        <section class="mk-home-section mk-home-main-grid @(showSidebar ? "" : "mk-home-main-grid--full")">
+        <section class="mk-home-section mk-home-main-grid">
             <article class="mk-home-panel mk-home-panel--primary">
                 <header class="mk-home-panel-header">
                     <h2 class="mk-home-panel-title"><i class="fa fa-clock"></i>@L["RecentQuestions"]</h2>
@@ -167,41 +152,40 @@
                 </div>
             </article>
 
-            @if (showSidebar)
-            {
-                <aside class="mk-home-sidebar">
-                    @if (showAiPanel)
-                    {
-                        <div class="mk-home-sidebar-block">
-                            <partial name="_AiAssistantMiniCard" />
-                        </div>
-                    }
+            <aside class="mk-home-sidebar">
+                <div class="mk-home-sidebar-block">
+                    <partial name="_AiAssistantMiniCard" />
+                </div>
 
-                    @if (hasCommunities)
-                    {
-                        <article class="mk-home-panel mk-home-panel--compact">
-                            <header class="mk-home-panel-header mk-home-panel-header--split">
-                                <h2 class="mk-home-panel-title"><i class="fa fa-users"></i>@communitiesTitle</h2>
-                                <a href="/Communities" class="mk-home-panel-link">@L["ViewCommunity"]</a>
-                            </header>
-                            <div class="mk-home-panel-body">
-                                <ul class="mk-home-community-list">
-                                    @foreach (var community in Model.Dashboard.MyCommunities)
-                                    {
-                                        <li>
-                                            <a href="/Communities/Detail?id=@community.Id" class="mk-home-community-item">
-                                                <span class="mk-home-community-name">@community.Name</span>
-                                                <span class="mk-home-community-meta">@community.CourseName</span>
-                                                <span class="mk-home-community-meta"><i class="fa fa-users"></i>@community.MemberCount @L["Members"]</span>
-                                            </a>
-                                        </li>
-                                    }
-                                </ul>
-                            </div>
-                        </article>
-                    }
-                </aside>
-            }
+                <article class="mk-home-panel mk-home-panel--compact">
+                    <header class="mk-home-panel-header mk-home-panel-header--split">
+                        <h2 class="mk-home-panel-title"><i class="fa fa-users"></i>@L["MyCommunities"]</h2>
+                        <a href="/Communities" class="mk-home-panel-link">@L["ViewCommunity"]</a>
+                    </header>
+                    <div class="mk-home-panel-body">
+                        @if (Model.Dashboard.MyCommunities.Count == 0)
+                        {
+                            <div class="mk-home-empty">@L["NoCommunitiesJoinedYet"]</div>
+                            <a href="/Communities" class="btn btn-sm btn-outline-primary mt-2">@L["JoinCommunity"]</a>
+                        }
+                        else
+                        {
+                            <ul class="mk-home-community-list">
+                                @foreach (var community in Model.Dashboard.MyCommunities)
+                                {
+                                    <li>
+                                        <a href="/Communities/Detail?id=@community.Id" class="mk-home-community-item">
+                                            <span class="mk-home-community-name">@community.Name</span>
+                                            <span class="mk-home-community-meta">@community.CourseName</span>
+                                            <span class="mk-home-community-meta"><i class="fa fa-users"></i>@community.MemberCount @L["Members"]</span>
+                                        </a>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                </article>
+            </aside>
         </section>
 
         <section class="mk-home-section mk-home-split-grid">

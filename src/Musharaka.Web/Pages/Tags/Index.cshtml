@@ -1,87 +1,55 @@
 @page
-
 @using Musharaka.Localization
-
 @using Musharaka.Permissions
-
 @using Musharaka.Web.Pages.Tags
-
 @using Microsoft.AspNetCore.Authorization
-
 @using Microsoft.Extensions.Localization
-
 @model IndexModel
-
 @inject IStringLocalizer<MusharakaResource> L
-
 @inject IAuthorizationService AuthorizationService
-
-@section scripts
-
-{
-
-    <abp-script src="/Pages/Tags/Index.js" />
-
+@{
+    var canCreate = await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Tags.Create);
 }
 
+@section styles {
+    <abp-style src="/Pages/Tags/Index.css" />
+}
 
+@section scripts {
+    <abp-script src="/Pages/Tags/Index.js" />
+}
 
-<div class="mk-page mk-student-page">
+<div class="mk-tags-workspace">
 
-    <div class="mk-page-header">
-
-        <div class="mk-page-header-text">
-
-            <h2>@L["Tags"]</h2>
-
-            <p class="mk-page-subtitle">@L["TagsPageSubtitle"]</p>
-
+    <section class="mk-tg-hero">
+        <div class="mk-tg-hero-inner">
+            <div class="mk-tg-hero-copy">
+                <span class="mk-tg-hero-tag"><i class="fa fa-tags me-1"></i>@L["Tags"]</span>
+                <h1 class="mk-tg-hero-title">@L["Tags"]</h1>
+                <p class="mk-tg-hero-subtitle">@L["TagsPageSubtitle"]</p>
+            </div>
+            @if (canCreate)
+            {
+                <div class="mk-tg-hero-actions">
+                    <abp-button id="NewTagButton"
+                                text="@L["NewTag"].Value"
+                                icon="plus"
+                                button-type="Primary" />
+                </div>
+            }
         </div>
+    </section>
 
-        @if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Tags.Create))
-
-        {
-
-            <abp-button id="NewTagButton"
-
-                        text="@L["NewTag"].Value"
-
-                        icon="plus"
-
-                        button-type="Primary"/>
-
-        }
-
+    <div class="mk-tg-search-panel">
+        <label class="mk-tg-search-label" for="TagFilter"><i class="fa fa-search"></i>@L["Search"]</label>
+        <div class="mk-tg-search">
+            <i class="fa fa-search"></i>
+            <input type="text" id="TagFilter" class="form-control" placeholder="@L["Search"]" />
+        </div>
     </div>
 
-
-
-    <div class="mk-feed-card">
-
-        <div class="card-body">
-
-            <div class="mk-filter-bar mb-4">
-
-                <abp-row>
-
-                    <abp-column size-md="_4">
-
-                        <label for="TagFilter" class="form-label">@L["Search"]</label>
-
-                        <input type="text" id="TagFilter" class="form-control" placeholder="@L["Search"]" />
-
-                    </abp-column>
-
-                </abp-row>
-
-            </div>
-
-            <abp-table striped-rows="true" id="TagsTable"></abp-table>
-
-        </div>
-
+    <div class="mk-tg-table-panel">
+        <abp-table striped-rows="true" id="TagsTable"></abp-table>
     </div>
 
 </div>
-
-

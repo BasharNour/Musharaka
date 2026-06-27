@@ -15,6 +15,10 @@
         || p.CommunitiesJoinedCount > 0 || p.ChallengesJoinedCount > 0 || p.Badges.Count > 0;
 }
 
+@section styles {
+    <abp-style src="/Pages/Certificates/Index.css" />
+}
+
 @section scripts {
     <abp-script src="/Pages/Certificates/Index.js" />
 }
@@ -22,53 +26,49 @@
 @if (Model.IsAdminView)
 {
     var a = Model.Admin;
-    <div class="mk-page mk-student-page mk-achievements-page">
-        <div class="mk-page-header">
-            <div class="mk-page-header-text">
-                <h2>@L["RewardManagement"]</h2>
-                <p class="mk-page-subtitle">@L["RewardManagementSubtitle"]</p>
-            </div>
-        </div>
+    <div class="mk-certificates-workspace mk-achievements-page">
 
-        <div class="alert mk-empty-hint mb-4">
+        <section class="mk-cert-hero">
+            <div class="mk-cert-hero-inner">
+                <div class="mk-cert-hero-copy">
+                    <span class="mk-cert-hero-tag"><i class="fa fa-user-shield me-1"></i>@L["RewardManagement"]</span>
+                    <h1 class="mk-cert-hero-title">@L["RewardManagement"]</h1>
+                    <p class="mk-cert-hero-subtitle">@L["RewardManagementSubtitle"]</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="alert mk-empty-hint mk-cert-admin-notice">
             <i class="fa fa-user-shield me-2"></i>@a.AdminMessage
         </div>
 
-        <div class="row g-3 mb-4">
-            <div class="col-md-3 col-6">
-                <div class="mk-stat-card text-center">
-                    <div class="mk-stat-value">@a.ActiveAchievementsCount</div>
-                    <div class="mk-stat-label">@L["ActiveAchievements"]</div>
-                </div>
-            </div>
-            <div class="col-md-3 col-6">
-                <div class="mk-stat-card text-center">
-                    <div class="mk-stat-value">@a.ActiveCertificateTypesCount</div>
-                    <div class="mk-stat-label">@L["ActiveCertificateTypes"]</div>
-                </div>
-            </div>
-            <div class="col-md-3 col-6">
-                <div class="mk-stat-card text-center">
-                    <div class="mk-stat-value">@a.BadgesAwardedToStudents</div>
-                    <div class="mk-stat-label">@L["BadgesAwardedToStudents"]</div>
-                </div>
-            </div>
-            <div class="col-md-3 col-6">
-                <div class="mk-stat-card text-center">
-                    <div class="mk-stat-value">@a.EligibleStudentsCount</div>
-                    <div class="mk-stat-label">@L["EligibleStudents"]</div>
-                </div>
-            </div>
+        <div class="mk-cert-stats">
+            <article class="mk-stat-card text-center">
+                <div class="mk-stat-value">@a.ActiveAchievementsCount</div>
+                <div class="mk-stat-label">@L["ActiveAchievements"]</div>
+            </article>
+            <article class="mk-stat-card text-center">
+                <div class="mk-stat-value">@a.ActiveCertificateTypesCount</div>
+                <div class="mk-stat-label">@L["ActiveCertificateTypes"]</div>
+            </article>
+            <article class="mk-stat-card text-center">
+                <div class="mk-stat-value">@a.BadgesAwardedToStudents</div>
+                <div class="mk-stat-label">@L["BadgesAwardedToStudents"]</div>
+            </article>
+            <article class="mk-stat-card text-center">
+                <div class="mk-stat-value">@a.EligibleStudentsCount</div>
+                <div class="mk-stat-label">@L["EligibleStudents"]</div>
+            </article>
         </div>
 
         <div class="mk-section">
-            <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="mk-cert-section-header">
                 <h4 class="mk-section-title mb-0"><i class="fa fa-bullseye me-2"></i>@L["AchievementRules"]</h4>
                 <button type="button" class="btn btn-primary btn-sm" id="NewAchievementButton">
                     <i class="fa fa-plus me-1"></i>@L["NewAchievement"]
                 </button>
             </div>
-            <div class="table-responsive mk-card p-0">
+            <div class="mk-cert-table-panel table-responsive">
                 <table class="table table-hover align-middle mb-0">
                     <thead>
                         <tr>
@@ -107,7 +107,7 @@
                                         <span class="mk-chip mk-chip-locked">@L["Disable"]</span>
                                     }
                                 </td>
-                                <td class="text-end">
+                                <td class="text-end mk-cert-actions-cell">
                                     <button type="button" class="btn btn-sm btn-outline-secondary edit-achievement-button" data-id="@rule.Id">@L["Edit"]</button>
                                     <button type="button" class="btn btn-sm btn-outline-warning toggle-achievement-button" data-id="@rule.Id" data-active="@rule.IsActive.ToString().ToLower()" data-title="@rule.Title">
                                         @(rule.IsActive ? L["Disable"].Value : L["Enable"].Value)
@@ -126,16 +126,14 @@
 
         <div class="mk-section">
             <h4 class="mk-section-title"><i class="fa fa-medal me-2"></i>@L["BadgeTypes"]</h4>
-            <div class="row g-3">
+            <div class="mk-cert-badge-grid">
                 @foreach (var b in a.Badges)
                 {
-                    <div class="col-md-4 col-lg-3">
-                        <div class="mk-badge-card" style="--mk-badge-color:@b.Color">
-                            <div class="mk-badge-icon"><i class="fa @b.Icon"></i></div>
-                            <div class="mk-badge-body">
-                                <div class="mk-badge-name">@b.Name</div>
-                                <div class="mk-badge-desc">@b.Description</div>
-                            </div>
+                    <div class="mk-badge-card" style="--mk-badge-color:@b.Color">
+                        <div class="mk-badge-icon"><i class="fa @b.Icon"></i></div>
+                        <div class="mk-badge-body">
+                            <div class="mk-badge-name">@b.Name</div>
+                            <div class="mk-badge-desc">@b.Description</div>
                         </div>
                     </div>
                 }
@@ -143,13 +141,13 @@
         </div>
 
         <div class="mk-section">
-            <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="mk-cert-section-header">
                 <h4 class="mk-section-title mb-0"><i class="fa fa-certificate me-2"></i>@L["CertificateRules"]</h4>
                 <button type="button" class="btn btn-primary btn-sm" id="NewCertificateRuleButton">
                     <i class="fa fa-plus me-1"></i>@L["NewCertificateRule"]
                 </button>
             </div>
-            <div class="table-responsive mk-card p-0">
+            <div class="mk-cert-table-panel table-responsive">
                 <table class="table table-hover align-middle mb-0">
                     <thead>
                         <tr>
@@ -195,7 +193,7 @@
                                         <span class="mk-chip mk-chip-locked">@L["Disable"]</span>
                                     }
                                 </td>
-                                <td class="text-end">
+                                <td class="text-end mk-cert-actions-cell">
                                     <button type="button" class="btn btn-sm btn-outline-secondary edit-certificate-button" data-id="@rule.Id">@L["Edit"]</button>
                                     <button type="button" class="btn btn-sm btn-outline-warning toggle-certificate-button" data-id="@rule.Id" data-active="@rule.IsActive.ToString().ToLower()" data-title="@rule.Title">
                                         @(rule.IsActive ? L["Disable"].Value : L["Enable"].Value)
@@ -214,7 +212,7 @@
 
         <div class="mk-section">
             <h4 class="mk-section-title"><i class="fa fa-users me-2"></i>@L["StudentProgress"]</h4>
-            <div class="table-responsive mk-card p-0">
+            <div class="mk-cert-table-panel table-responsive">
                 <table class="table table-hover align-middle mb-0">
                     <thead>
                         <tr>
@@ -250,58 +248,55 @@
 }
 else
 {
-<div class="mk-page mk-student-page mk-achievements-page">
-    <div class="mk-page-header">
-        <div class="mk-page-header-text">
-            <h2>@L["Achievements"]</h2>
-            <p class="mk-page-subtitle">@L["AchievementsPageSubtitle"]</p>
-        </div>
-        <div class="mk-level-badge">@p.Level</div>
-    </div>
+    <div class="mk-certificates-workspace mk-achievements-page">
 
-    @if (!hasActivity)
-    {
-        <div class="alert mk-empty-hint mb-4">
-            <i class="fa fa-seedling me-2"></i>@L["AchievementsEmptyHint"]
-        </div>
-    }
+        <section class="mk-cert-hero">
+            <div class="mk-cert-hero-inner">
+                <div class="mk-cert-hero-copy">
+                    <span class="mk-cert-hero-tag"><i class="fa fa-trophy me-1"></i>@L["Achievements"]</span>
+                    <h1 class="mk-cert-hero-title">@L["Achievements"]</h1>
+                    <p class="mk-cert-hero-subtitle">@L["AchievementsPageSubtitle"]</p>
+                </div>
+                <div class="mk-cert-hero-actions">
+                    <span class="mk-level-badge">@p.Level</span>
+                </div>
+            </div>
+        </section>
 
-    <div class="row g-3 mb-4">
-        <div class="col-md-3 col-6">
-            <div class="mk-stat-card text-center">
+        @if (!hasActivity)
+        {
+            <div class="alert mk-empty-hint mk-cert-student-hint">
+                <i class="fa fa-seedling me-2"></i>@L["AchievementsEmptyHint"]
+            </div>
+        }
+
+        <div class="mk-cert-stats">
+            <article class="mk-stat-card text-center">
                 <div class="mk-stat-value">@p.ReputationScore</div>
                 <div class="mk-stat-label">@L["ReputationScore"]</div>
-            </div>
-        </div>
-        <div class="col-md-3 col-6">
-            <div class="mk-stat-card text-center">
+            </article>
+            <article class="mk-stat-card text-center">
                 <div class="mk-stat-value">@p.QuestionsCount</div>
                 <div class="mk-stat-label">@L["QuestionsCount"]</div>
-            </div>
-        </div>
-        <div class="col-md-3 col-6">
-            <div class="mk-stat-card text-center">
+            </article>
+            <article class="mk-stat-card text-center">
                 <div class="mk-stat-value">@p.AnswersCount</div>
                 <div class="mk-stat-label">@L["AnswersCount"]</div>
-            </div>
-        </div>
-        <div class="col-md-3 col-6">
-            <div class="mk-stat-card text-center">
+            </article>
+            <article class="mk-stat-card text-center">
                 <div class="mk-stat-value">@p.BadgesEarnedCount</div>
                 <div class="mk-stat-label">@L["BadgesEarned"]</div>
-            </div>
+            </article>
         </div>
-    </div>
 
-    <div class="mk-section">
-        <h4 class="mk-section-title"><i class="fa fa-bullseye me-2"></i>@L["AchievementProgress"]</h4>
-        <div class="row g-3">
-            @foreach (var achievement in p.Achievements)
-            {
-                var pct = achievement.TargetValue > 0
-                    ? Math.Min(100, (int)Math.Round(achievement.CurrentValue * 100.0 / achievement.TargetValue))
-                    : 0;
-                <div class="col-md-6 col-lg-4">
+        <div class="mk-section">
+            <h4 class="mk-section-title"><i class="fa fa-bullseye me-2"></i>@L["AchievementProgress"]</h4>
+            <div class="mk-cert-achievement-grid">
+                @foreach (var achievement in p.Achievements)
+                {
+                    var pct = achievement.TargetValue > 0
+                        ? Math.Min(100, (int)Math.Round(achievement.CurrentValue * 100.0 / achievement.TargetValue))
+                        : 0;
                     <div class="mk-achievement-card @(achievement.IsCompleted ? "mk-achievement-completed" : "")">
                         <div class="d-flex align-items-start gap-2 mb-2">
                             <div class="mk-achievement-icon"><i class="fa @achievement.Icon"></i></div>
@@ -329,23 +324,21 @@ else
                             <div class="small mt-2"><i class="fa fa-medal me-1"></i>@L["RewardBadge"]: @achievement.RewardBadgeName</div>
                         }
                     </div>
-                </div>
-            }
+                }
+            </div>
         </div>
-    </div>
 
-    <div class="mk-section">
-        <h4 class="mk-section-title"><i class="fa fa-medal me-2"></i>@L["EarnedBadges"]</h4>
-        @if (p.Badges.Count == 0)
-        {
-            <p class="mk-muted">@L["NoBadgesYet"]</p>
-        }
-        else
-        {
-            <div class="row g-3">
-                @foreach (var b in p.Badges)
-                {
-                    <div class="col-md-4 col-lg-3">
+        <div class="mk-section">
+            <h4 class="mk-section-title"><i class="fa fa-medal me-2"></i>@L["EarnedBadges"]</h4>
+            @if (p.Badges.Count == 0)
+            {
+                <p class="mk-muted mk-cert-empty-text">@L["NoBadgesYet"]</p>
+            }
+            else
+            {
+                <div class="mk-cert-badge-grid">
+                    @foreach (var b in p.Badges)
+                    {
                         <div class="mk-badge-card mk-badge-earned" style="--mk-badge-color:@b.Color">
                             <div class="mk-badge-icon"><i class="fa @b.Icon"></i></div>
                             <div class="mk-badge-body">
@@ -357,18 +350,16 @@ else
                                 }
                             </div>
                         </div>
-                    </div>
-                }
-            </div>
-        }
-    </div>
+                    }
+                </div>
+            }
+        </div>
 
-    <div class="mk-section">
-        <h4 class="mk-section-title"><i class="fa fa-certificate me-2"></i>@L["Certificates"]</h4>
-        <div class="row g-3">
-            @foreach (var cert in p.Certificates)
-            {
-                <div class="col-md-6">
+        <div class="mk-section">
+            <h4 class="mk-section-title"><i class="fa fa-certificate me-2"></i>@L["Certificates"]</h4>
+            <div class="mk-cert-cards-grid">
+                @foreach (var cert in p.Certificates)
+                {
                     <div class="mk-cert-card @(cert.IsUnlocked ? "mk-cert-unlocked" : "mk-cert-locked")">
                         <div class="d-flex align-items-start gap-3">
                             <div class="mk-cert-icon"><i class="fa @cert.Icon"></i></div>
@@ -397,11 +388,10 @@ else
                             </div>
                         </div>
                     </div>
-                </div>
-            }
+                }
+            </div>
         </div>
     </div>
-</div>
 }
 
 <div id="CertificatePreviewOverlay" class="mk-cert-preview-overlay" style="display:none;">

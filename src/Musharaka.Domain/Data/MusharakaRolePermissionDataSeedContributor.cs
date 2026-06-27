@@ -53,6 +53,7 @@ public class MusharakaRolePermissionDataSeedContributor : IDataSeedContributor, 
             StudentRoleName,
             GetStudentPermissions());
 
+        await EnsureStudentPermissionsGrantedAsync();
         await RevokeStudentAdminPermissionsAsync();
 
         await _permissionDataSeeder.SeedAsync(
@@ -60,9 +61,14 @@ public class MusharakaRolePermissionDataSeedContributor : IDataSeedContributor, 
             StudentRoleDataSeeder.AdminRoleName,
             await GetAllMusharakaPermissionsAsync());
 
+        await EnsureAdminPermissionsGrantedAsync();
         await AssignStudentRoleToNonAdminUsersAsync();
     }
 
+    /// <summary>
+    /// Baseline Musharaka permissions for the Student role (application features only).
+    /// Does not include Administration, Identity, or tenant management permissions.
+    /// </summary>
     public static IReadOnlyList<string> GetStudentPermissions()
     {
         return new[]
@@ -94,6 +100,22 @@ public class MusharakaRolePermissionDataSeedContributor : IDataSeedContributor, 
             GroupName + ".Challenges.Join",
             GroupName + ".AiAssistant"
         };
+    }
+
+    private async Task EnsureStudentPermissionsGrantedAsync()
+    {
+        foreach (var permission in GetStudentPermissions())
+        {
+            await _permissionManager.SetForRoleAsync(StudentRoleName, permission, true);
+        }
+    }
+
+    private async Task EnsureAdminPermissionsGrantedAsync()
+    {
+        foreach (var permission in await GetAllMusharakaPermissionsAsync())
+        {
+            await _permissionManager.SetForRoleAsync(StudentRoleDataSeeder.AdminRoleName, permission, true);
+        }
     }
 
     private async Task RevokeStudentAdminPermissionsAsync()

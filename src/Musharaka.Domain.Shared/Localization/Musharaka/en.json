@@ -72,6 +72,7 @@
     "Tags": "Tags",
     "NewTag": "New tag",
     "TagSlug": "Slug",
+    "TagSlugAlreadyExists": "A tag with this slug already exists. Please choose another slug.",
     "TagDeletionConfirmationMessage": "Are you sure to delete the tag '{0}'?",
     "Permission:Tags": "Tag Management",
     "Permission:Tags.Create": "Creating new tags",

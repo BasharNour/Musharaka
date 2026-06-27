@@ -325,6 +325,11 @@
     grid-template-columns: 1fr;
 }
 
+.mk-home-dashboard .mk-home-hero-actions .btn:disabled {
+    opacity: 0.72;
+    cursor: not-allowed;
+}
+
 .mk-home-dashboard .mk-home-sidebar {
     display: flex;
     flex-direction: column;

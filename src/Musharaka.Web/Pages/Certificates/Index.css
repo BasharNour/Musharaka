@@ -1,0 +1,535 @@
+/* Musharaka Certificates / Achievements — scoped to .mk-certificates-workspace */
+
+.mk-certificates-workspace {
+    --mk-cert-gap: 1.75rem;
+    --mk-cert-radius: 18px;
+    --mk-cert-radius-sm: 14px;
+    --mk-cert-blue: #2563eb;
+    --mk-cert-cyan: #06b6d4;
+    --mk-cert-violet: #7c3aed;
+    --mk-cert-text: #0f2744;
+    --mk-cert-muted: #64748b;
+    --mk-cert-bg: #ffffff;
+    --mk-cert-page-from: #eef4ff;
+    --mk-cert-page-to: #f5f3ff;
+    --mk-cert-border: rgba(37, 99, 235, 0.12);
+    --mk-cert-shadow: 0 8px 28px rgba(15, 39, 68, 0.07), 0 2px 8px rgba(15, 39, 68, 0.04);
+    --mk-cert-shadow-hover: 0 18px 44px rgba(29, 78, 216, 0.14), 0 6px 16px rgba(15, 39, 68, 0.06);
+    --mk-cert-hero-shadow: 0 28px 64px rgba(11, 21, 48, 0.32), 0 8px 24px rgba(29, 78, 216, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: var(--mk-cert-gap);
+    padding: 1.25rem 1.25rem 1.75rem;
+    max-width: 1200px;
+    width: 100%;
+    margin: -0.5rem auto 0;
+    border-radius: var(--mk-cert-radius);
+    background: linear-gradient(165deg, var(--mk-cert-page-from) 0%, var(--mk-cert-page-to) 55%, #f8fafc 100%);
+}
+
+/* ---------- Hero ---------- */
+
+.mk-certificates-workspace .mk-cert-hero {
+    position: relative;
+    isolation: isolate;
+    border-radius: calc(var(--mk-cert-radius) + 2px);
+    color: #fff;
+    box-shadow: var(--mk-cert-hero-shadow);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: linear-gradient(125deg, #0b1530 0%, #0f2744 28%, #1d4ed8 58%, #4338ca 78%, #6d28d9 100%);
+}
+
+.mk-certificates-workspace .mk-cert-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 55% 80% at 92% 18%, rgba(34, 211, 238, 0.35) 0%, transparent 55%),
+        radial-gradient(ellipse 45% 60% at 8% 85%, rgba(167, 139, 250, 0.28) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.mk-certificates-workspace .mk-cert-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, transparent 90%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.mk-certificates-workspace .mk-cert-hero-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    padding: 2.25rem 2.35rem;
+}
+
+.mk-certificates-workspace .mk-cert-hero-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.68rem;
+    font-weight: 700;
+    margin-bottom: 0.85rem;
+    color: #e0f2fe;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(34, 211, 238, 0.35);
+}
+
+.mk-certificates-workspace .mk-cert-hero-title {
+    font-size: clamp(1.5rem, 2.8vw, 2.15rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    margin: 0 0 0.65rem;
+}
+
+.mk-certificates-workspace .mk-cert-hero-subtitle {
+    margin: 0;
+    max-width: 38rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.88);
+}
+
+.mk-certificates-workspace .mk-level-badge {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: #fff;
+    padding: 0.55rem 1.15rem;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.875rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+/* ---------- Notices ---------- */
+
+.mk-certificates-workspace .mk-empty-hint {
+    background: linear-gradient(180deg, rgba(238, 244, 255, 0.95) 0%, rgba(245, 243, 255, 0.75) 100%);
+    border: 1px solid rgba(37, 99, 235, 0.2);
+    color: var(--mk-cert-text);
+    border-radius: var(--mk-cert-radius-sm);
+    box-shadow: var(--mk-cert-shadow);
+    margin-bottom: 0;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.mk-certificates-workspace .mk-cert-admin-notice i,
+.mk-certificates-workspace .mk-cert-student-hint i {
+    color: var(--mk-cert-blue);
+}
+
+/* ---------- Stats ---------- */
+
+.mk-certificates-workspace .mk-cert-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+}
+
+.mk-certificates-workspace .mk-stat-card {
+    border-radius: var(--mk-cert-radius-sm);
+    border: 1px solid var(--mk-cert-border);
+    background: var(--mk-cert-bg);
+    padding: 1.15rem 1.25rem;
+    box-shadow: var(--mk-cert-shadow);
+    height: 100%;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mk-certificates-workspace .mk-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--mk-cert-shadow-hover);
+}
+
+.mk-certificates-workspace .mk-stat-value {
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--mk-cert-blue);
+}
+
+.mk-certificates-workspace .mk-stat-label {
+    margin-top: 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--mk-cert-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* ---------- Sections ---------- */
+
+.mk-certificates-workspace .mk-section {
+    margin-top: 0;
+}
+
+.mk-certificates-workspace .mk-section-title {
+    font-weight: 800;
+    font-size: 1.05rem;
+    margin-bottom: 1rem;
+    color: var(--mk-cert-text);
+}
+
+.mk-certificates-workspace .mk-section-title i {
+    color: var(--mk-cert-blue);
+}
+
+.mk-certificates-workspace .mk-cert-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+}
+
+.mk-certificates-workspace .mk-cert-section-header .mk-section-title {
+    margin-bottom: 0;
+}
+
+.mk-certificates-workspace .mk-cert-section-header .btn-primary {
+    border-radius: 8px;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+}
+
+/* ---------- Tables ---------- */
+
+.mk-certificates-workspace .mk-cert-table-panel {
+    background: var(--mk-cert-bg);
+    border: 1px solid var(--mk-cert-border);
+    border-radius: var(--mk-cert-radius-sm);
+    box-shadow: var(--mk-cert-shadow);
+    overflow: hidden;
+}
+
+.mk-certificates-workspace .mk-cert-table-panel .table {
+    margin-bottom: 0;
+}
+
+.mk-certificates-workspace .mk-cert-table-panel thead th {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--mk-cert-muted);
+    font-weight: 700;
+    border-bottom: 1px solid var(--mk-cert-border);
+    background: linear-gradient(180deg, rgba(238, 244, 255, 0.9) 0%, rgba(245, 243, 255, 0.5) 100%);
+    padding: 0.85rem 1rem;
+    white-space: nowrap;
+}
+
+.mk-certificates-workspace .mk-cert-table-panel tbody td {
+    padding: 0.85rem 1rem;
+    font-size: 0.9rem;
+    color: var(--mk-cert-text);
+    vertical-align: middle;
+    border-bottom: 1px solid rgba(37, 99, 235, 0.08);
+}
+
+.mk-certificates-workspace .mk-cert-table-panel tbody tr {
+    transition: background 0.15s ease;
+}
+
+.mk-certificates-workspace .mk-cert-table-panel tbody tr:hover {
+    background: rgba(37, 99, 235, 0.04);
+}
+
+.mk-certificates-workspace .mk-cert-actions-cell {
+    white-space: nowrap;
+}
+
+.mk-certificates-workspace .mk-cert-actions-cell .btn {
+    border-radius: 8px;
+    font-weight: 600;
+    margin-left: 0.25rem;
+}
+
+/* ---------- Chips ---------- */
+
+.mk-certificates-workspace .mk-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    border: 1px solid transparent;
+}
+
+.mk-certificates-workspace .mk-chip-success {
+    background: rgba(16, 185, 129, 0.12);
+    color: #047857;
+    border-color: rgba(16, 185, 129, 0.22);
+}
+
+.mk-certificates-workspace .mk-chip-locked {
+    background: rgba(100, 116, 139, 0.1);
+    color: var(--mk-cert-muted);
+    border-color: rgba(100, 116, 139, 0.18);
+}
+
+/* ---------- Badge grid ---------- */
+
+.mk-certificates-workspace .mk-cert-badge-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1rem;
+}
+
+.mk-certificates-workspace .mk-badge-card {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    background: var(--mk-cert-bg);
+    border: 1px solid var(--mk-cert-border);
+    border-radius: var(--mk-cert-radius-sm);
+    padding: 1rem 1.1rem;
+    height: 100%;
+    box-shadow: var(--mk-cert-shadow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mk-certificates-workspace .mk-badge-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--mk-cert-shadow-hover);
+}
+
+.mk-certificates-workspace .mk-badge-card.mk-badge-earned {
+    border-color: color-mix(in srgb, var(--mk-badge-color, #6366f1) 35%, transparent);
+    background: linear-gradient(180deg, #fff 0%, color-mix(in srgb, var(--mk-badge-color, #6366f1) 6%, white) 100%);
+}
+
+.mk-certificates-workspace .mk-badge-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--mk-badge-color, #6366f1) 15%, white);
+    color: var(--mk-badge-color, #6366f1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 1rem;
+}
+
+.mk-certificates-workspace .mk-badge-name {
+    font-weight: 800;
+    color: var(--mk-cert-text);
+    font-size: 0.95rem;
+}
+
+.mk-certificates-workspace .mk-badge-desc {
+    font-size: 0.8125rem;
+    color: var(--mk-cert-muted);
+    line-height: 1.5;
+}
+
+.mk-certificates-workspace .mk-badge-date {
+    color: var(--mk-cert-muted);
+    margin-top: 0.35rem;
+}
+
+/* ---------- Achievement progress ---------- */
+
+.mk-certificates-workspace .mk-cert-achievement-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+}
+
+.mk-certificates-workspace .mk-achievement-card {
+    background: var(--mk-cert-bg);
+    border: 1px solid var(--mk-cert-border);
+    border-radius: var(--mk-cert-radius-sm);
+    padding: 1.25rem;
+    height: 100%;
+    box-shadow: var(--mk-cert-shadow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mk-certificates-workspace .mk-achievement-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--mk-cert-shadow-hover);
+}
+
+.mk-certificates-workspace .mk-achievement-card.mk-achievement-completed {
+    border-color: rgba(16, 185, 129, 0.35);
+    background: linear-gradient(180deg, #fff 0%, rgba(236, 253, 245, 0.65) 100%);
+}
+
+.mk-certificates-workspace .mk-achievement-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 12px;
+    background: rgba(37, 99, 235, 0.1);
+    color: var(--mk-cert-blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.mk-certificates-workspace .mk-achievement-title {
+    font-weight: 800;
+    color: var(--mk-cert-text);
+    font-size: 0.95rem;
+}
+
+.mk-certificates-workspace .mk-achievement-desc {
+    font-size: 0.875rem;
+    color: var(--mk-cert-muted);
+    line-height: 1.5;
+}
+
+.mk-certificates-workspace .mk-progress {
+    height: 0.5rem;
+    background: rgba(37, 99, 235, 0.1);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.mk-certificates-workspace .mk-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--mk-cert-blue), var(--mk-cert-cyan) 55%, var(--mk-cert-violet));
+    border-radius: 999px;
+    transition: width 0.3s ease;
+}
+
+.mk-certificates-workspace .mk-muted {
+    color: var(--mk-cert-muted);
+}
+
+.mk-certificates-workspace .mk-cert-empty-text {
+    padding: 1rem 1.25rem;
+    border-radius: var(--mk-cert-radius-sm);
+    border: 2px dashed rgba(37, 99, 235, 0.18);
+    background: rgba(238, 244, 255, 0.5);
+    text-align: center;
+    margin: 0;
+}
+
+/* ---------- Certificate cards (student) ---------- */
+
+.mk-certificates-workspace .mk-cert-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1rem;
+}
+
+.mk-certificates-workspace .mk-cert-card {
+    background: var(--mk-cert-bg);
+    border: 1px solid var(--mk-cert-border);
+    border-radius: var(--mk-cert-radius-sm);
+    padding: 1.25rem;
+    height: 100%;
+    box-shadow: var(--mk-cert-shadow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mk-certificates-workspace .mk-cert-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--mk-cert-shadow-hover);
+}
+
+.mk-certificates-workspace .mk-cert-card.mk-cert-unlocked {
+    border-color: rgba(16, 185, 129, 0.35);
+    background: linear-gradient(180deg, #fff 0%, rgba(236, 253, 245, 0.45) 100%);
+}
+
+.mk-certificates-workspace .mk-cert-card.mk-cert-locked {
+    opacity: 0.92;
+}
+
+.mk-certificates-workspace .mk-cert-icon {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 12px;
+    background: rgba(245, 158, 11, 0.15);
+    color: #d97706;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.mk-certificates-workspace .mk-cert-unlocked .mk-cert-icon {
+    background: rgba(16, 185, 129, 0.15);
+    color: #059669;
+}
+
+.mk-certificates-workspace .mk-cert-title {
+    font-weight: 800;
+    color: var(--mk-cert-text);
+    font-size: 1rem;
+}
+
+.mk-certificates-workspace .mk-cert-level {
+    font-size: 0.875rem;
+    color: var(--mk-cert-violet);
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.mk-certificates-workspace .mk-cert-desc {
+    font-size: 0.875rem;
+    color: var(--mk-cert-muted);
+    line-height: 1.55;
+}
+
+.mk-certificates-workspace .mk-cert-preview-btn {
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 991.98px) {
+    .mk-certificates-workspace .mk-cert-hero-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 2rem 1.5rem;
+    }
+
+    .mk-certificates-workspace .mk-cert-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 575.98px) {
+    .mk-certificates-workspace {
+        padding: 1rem 0.85rem 1.35rem;
+    }
+
+    .mk-certificates-workspace .mk-cert-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .mk-certificates-workspace .mk-cert-cards-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .mk-certificates-workspace .mk-cert-actions-cell .btn {
+        display: block;
+        width: 100%;
+        margin: 0.25rem 0 0;
+    }
+}

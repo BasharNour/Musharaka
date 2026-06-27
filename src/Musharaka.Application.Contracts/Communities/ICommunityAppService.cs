@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Threading.Tasks;
+using Musharaka.Home;
 using Musharaka.Questions;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.Application.Services;
@@ -190,6 +191,8 @@ public interface ICommunityAppService : IApplicationService
     Task<PagedResultDto<CommunityDto>> GetListAsync(CommunityListFilterDto input);
 
     Task<List<CommunityDto>> GetMyCommunitiesAsync(int maxResultCount = 5);
+
+    Task<List<HomeCommunitySummaryDto>> GetMyCommunitiesForDashboardAsync(int maxResultCount = 5);
 
     Task<CommunityDto> GetAsync(Guid id);
 

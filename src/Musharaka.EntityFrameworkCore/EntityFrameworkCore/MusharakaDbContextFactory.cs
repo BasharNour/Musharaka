@@ -16,19 +16,53 @@ public class MusharakaDbContextFactory : IDesignTimeDbContextFactory<MusharakaDb
         
         MusharakaEfCoreEntityExtensionMappings.Configure();
 
+        var connectionString = configuration.GetConnectionString("Default");
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            throw new InvalidOperationException(
+                "ConnectionStrings:Default is missing. Check src/Musharaka.DbMigrator/appsettings.json.");
+        }
+
         var builder = new DbContextOptionsBuilder<MusharakaDbContext>()
-            .UseSqlServer(configuration.GetConnectionString("Default"));
+            .UseSqlServer(connectionString);
         
         return new MusharakaDbContext(builder.Options);
     }
 
     private static IConfigurationRoot BuildConfiguration()
     {
+        var settingsPath = FindDbMigratorSettingsDirectory();
+
         var builder = new ConfigurationBuilder()
-            .SetBasePath(Path.Combine(Directory.GetCurrentDirectory(), "../Musharaka.DbMigrator/"))
+            .SetBasePath(settingsPath)
             .AddJsonFile("appsettings.json", optional: false)
+            .AddJsonFile("appsettings.secrets.json", optional: true)
             .AddEnvironmentVariables();
 
         return builder.Build();
+    }
+
+    private static string FindDbMigratorSettingsDirectory()
+    {
+        var directory = new DirectoryInfo(Directory.GetCurrentDirectory());
+
+        while (directory != null)
+        {
+            var srcCandidate = Path.Combine(directory.FullName, "src", "Musharaka.DbMigrator");
+            if (File.Exists(Path.Combine(srcCandidate, "appsettings.json")))
+            {
+                return srcCandidate;
+            }
+
+            var siblingCandidate = Path.Combine(directory.FullName, "Musharaka.DbMigrator");
+            if (File.Exists(Path.Combine(siblingCandidate, "appsettings.json")))
+            {
+                return siblingCandidate;
+            }
+
+            directory = directory.Parent;
+        }
+
+        throw new InvalidOperationException("Could not locate Musharaka.DbMigrator/appsettings.json.");
     }
 }

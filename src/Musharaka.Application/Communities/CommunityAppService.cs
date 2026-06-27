@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Musharaka.Courses;
+using Musharaka.Home;
 using Musharaka.Permissions;
 using Musharaka.Questions;
 using Volo.Abp;
@@ -120,6 +121,60 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
             .ToList();
 
         return await MapToDtosAsync(communities);
+    }
+
+    [AllowAnonymous]
+    public async Task<List<HomeCommunitySummaryDto>> GetMyCommunitiesForDashboardAsync(int maxResultCount = 5)
+    {
+        if (!CurrentUser.IsAuthenticated || !CurrentUser.Id.HasValue)
+        {
+            return new List<HomeCommunitySummaryDto>();
+        }
+
+        var userId = CurrentUser.GetId();
+        var memberships = await _memberRepository.GetListAsync(m => m.UserId == userId);
+        var communityIds = memberships.Select(m => m.CommunityId).Distinct().ToList();
+
+        if (!communityIds.Any())
+        {
+            return new List<HomeCommunitySummaryDto>();
+        }
+
+        var communities = await _communityRepository.GetListAsync(c => communityIds.Contains(c.Id));
+        communities = communities
+            .OrderByDescending(c => c.CreationTime)
+            .Take(maxResultCount)
+            .ToList();
+
+        if (!communities.Any())
+        {
+            return new List<HomeCommunitySummaryDto>();
+        }
+
+        var selectedIds = communities.Select(c => c.Id).ToList();
+        var memberCounts = (await _memberRepository.GetListAsync(m => selectedIds.Contains(m.CommunityId)))
+            .GroupBy(m => m.CommunityId)
+            .ToDictionary(g => g.Key, g => g.Count());
+
+        var courseIds = communities
+            .Where(c => c.CourseId.HasValue)
+            .Select(c => c.CourseId!.Value)
+            .Distinct()
+            .ToList();
+        var courses = courseIds.Any()
+            ? await _courseRepository.GetListAsync(c => courseIds.Contains(c.Id))
+            : new List<Course>();
+        var courseMap = courses.ToDictionary(c => c.Id, c => c.Name);
+
+        return communities.Select(c => new HomeCommunitySummaryDto
+        {
+            Id = c.Id,
+            Name = c.Name,
+            CourseName = c.CourseId.HasValue
+                ? courseMap.GetValueOrDefault(c.CourseId.Value, string.Empty)
+                : string.Empty,
+            MemberCount = memberCounts.GetValueOrDefault(c.Id, 0)
+        }).ToList();
     }
 
     public async Task<CommunityDto> GetAsync(Guid id)
