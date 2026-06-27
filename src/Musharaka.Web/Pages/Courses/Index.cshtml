@@ -1,81 +1,65 @@
 @page
-
 @using Musharaka.Localization
-
 @using Musharaka.Permissions
-
 @using Musharaka.Web.Pages.Courses
-
 @using Microsoft.AspNetCore.Authorization
-
 @using Microsoft.Extensions.Localization
-
 @model IndexModel
-
 @inject IStringLocalizer<MusharakaResource> L
-
 @inject IAuthorizationService AuthorizationService
-
-@section scripts
-
-{
-
-    <abp-script src="/Pages/Courses/Index.js" />
-
+@{
+    var canCreate = await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Courses.Create);
 }
 
+@section styles {
+    <abp-style src="/Pages/Courses/Index.css" />
+}
 
+@section scripts {
+    <abp-script src="/Pages/Courses/Index.js" />
+}
 
-<div class="mk-page mk-student-page">
+<div class="mk-courses-workspace">
 
-    <div class="mk-page-header">
-
-        <div class="mk-page-header-text">
-
-            <h2>@L["Courses"]</h2>
-
-            <p class="mk-page-subtitle">@L["CoursesPageSubtitle"]</p>
-
+    <section class="mk-crs-hero">
+        <div class="mk-crs-hero-inner">
+            <div class="mk-crs-hero-copy">
+                <span class="mk-crs-hero-tag"><i class="fa fa-graduation-cap me-1"></i>@L["Courses"]</span>
+                <h1 class="mk-crs-hero-title">@L["Courses"]</h1>
+                <p class="mk-crs-hero-subtitle">@L["CoursesPageSubtitle"]</p>
+            </div>
+            @if (canCreate)
+            {
+                <div class="mk-crs-hero-actions">
+                    <abp-button id="NewCourseButton"
+                                text="@L["NewCourse"].Value"
+                                icon="plus"
+                                button-type="Primary" />
+                </div>
+            }
         </div>
+    </section>
 
-        @if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Courses.Create))
-
-        {
-
-            <abp-button id="NewCourseButton"
-
-                        text="@L["NewCourse"].Value"
-
-                        icon="plus"
-
-                        button-type="Primary"/>
-
-        }
-
-    </div>
-
-
-
-    <div class="mk-course-toolbar mb-4">
-        <div class="mk-course-search">
+    <div class="mk-crs-search-panel">
+        <label class="mk-crs-search-label" for="CourseFilter"><i class="fa fa-search"></i>@L["Search"]</label>
+        <div class="mk-crs-search">
             <i class="fa fa-search"></i>
             <input type="text" id="CourseFilter" class="form-control" placeholder="@L["Search"]" />
         </div>
     </div>
 
-    <div id="CoursesGrid" class="mk-course-grid"></div>
+    <div id="CoursesGrid" class="mk-crs-grid"></div>
 
-    <div id="CoursesEmpty" class="mk-empty mk-card p-5 text-center" style="display:none;">
-        <div class="mk-empty-icon mb-2"><i class="fa fa-graduation-cap"></i></div>
-        <div>@L["NoCoursesFound"]</div>
+    <div id="CoursesEmpty" class="mk-crs-empty" style="display:none;">
+        <div class="mk-crs-empty-icon"><i class="fa fa-graduation-cap"></i></div>
+        <div class="mk-crs-empty-title">@L["NoCoursesFound"]</div>
     </div>
 
-    <div id="CoursesLoading" class="mk-muted text-center py-5">
+    <div id="CoursesLoading" class="mk-crs-loading">
         <i class="fa fa-spinner fa-spin me-2"></i>@L["Loading"]
     </div>
 
 </div>
-
 
 <div class="modal fade" id="CourseResourcesModal" tabindex="-1" aria-labelledby="CourseResourcesModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
@@ -134,4 +118,3 @@
         </div>
     </div>
 </div>
-

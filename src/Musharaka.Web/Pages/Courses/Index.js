@@ -83,26 +83,25 @@ $(function () {
         courses.forEach(function (course) {
             var initial = getCourseInitials(course.name, course.code);
 
-            var $card = $('<div class="mk-course-card"></div>');
+            var $card = $('<article class="mk-crs-card"></article>');
 
-            var $banner = $('<div class="mk-course-card-banner"></div>');
-            $banner.append($('<span class="mk-course-card-initial"></span>').text(initial));
-            $banner.append($('<span class="mk-course-card-code"></span>').text(course.code || ''));
-            $card.append($banner);
+            var $top = $('<div class="mk-crs-card-top"></div>');
+            $top.append($('<span class="mk-crs-avatar"></span>').text(initial));
+            $top.append($('<span class="mk-crs-code-badge"></span>').text(course.code || ''));
+            $card.append($top);
 
-            var $body = $('<div class="mk-course-card-body"></div>');
-            $body.append($('<h3 class="mk-course-card-title"></h3>').text(course.name || ''));
+            $card.append($('<h3 class="mk-crs-title"></h3>').text(course.name || ''));
 
             if (course.description) {
-                $body.append($('<p class="mk-course-card-desc"></p>').text(course.description));
+                $card.append($('<p class="mk-crs-desc"></p>').text(course.description));
             }
 
-            var $meta = $('<div class="mk-course-card-meta"></div>');
-            var $resourceMeta = $('<span class="mk-course-card-stat" data-course-resource-count="' + course.id + '"><i class="fa fa-link"></i><span class="mk-course-card-stat-value">…</span> ' + escapeHtml(l('Resources')) + '</span>');
+            var $meta = $('<div class="mk-crs-meta"></div>');
+            var $resourceMeta = $('<span class="mk-crs-meta-pill" data-course-resource-count="' + course.id + '"><i class="fa fa-link"></i><span class="mk-crs-stat-value">…</span> ' + escapeHtml(l('Resources')) + '</span>');
             $meta.append($resourceMeta);
-            $body.append($meta);
+            $card.append($meta);
 
-            var $actions = $('<div class="mk-course-card-actions"></div>');
+            var $actions = $('<div class="mk-crs-actions"></div>');
 
             if (canViewResources) {
                 $('<button type="button" class="btn btn-sm btn-primary"></button>')
@@ -131,14 +130,13 @@ $(function () {
                     .appendTo($actions);
             }
 
-            $body.append($actions);
-            $card.append($body);
+            $card.append($actions);
             $grid.append($card);
 
             if (canViewResources) {
                 loadResourceCount(course.id);
             } else {
-                $resourceMeta.find('.mk-course-card-stat-value').text('0');
+                $resourceMeta.find('.mk-crs-stat-value').text('0');
             }
         });
     }
@@ -147,11 +145,11 @@ $(function () {
         resourceService.getListByCourseId(courseId).then(function (resources) {
             var count = (resources && resources.length) || 0;
             $('[data-course-resource-count="' + courseId + '"]')
-                .find('.mk-course-card-stat-value')
+                .find('.mk-crs-stat-value')
                 .text(count);
         }).catch(function () {
             $('[data-course-resource-count="' + courseId + '"]')
-                .find('.mk-course-card-stat-value')
+                .find('.mk-crs-stat-value')
                 .text('0');
         });
     }
