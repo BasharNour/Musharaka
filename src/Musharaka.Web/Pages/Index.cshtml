@@ -29,13 +29,19 @@
         ("/Tags", "fa fa-tag", L["Tags"].Value, L["QuickTagsDesc"].Value),
         ("/Communities", "fa fa-users", L["Communities"].Value, L["QuickCommunitiesDesc"].Value),
         ("/Challenges", "fa fa-trophy", L["Challenges"].Value, L["QuickChallengesDesc"].Value),
-        ("/Reputation", "fa fa-star", L["Reputation"].Value, L["QuickReputationDesc"].Value),
         ("/Profile", "fa fa-user", L["MyProfile"].Value, L["QuickProfileDesc"].Value)
     };
 
     if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.AiAssistant.Default))
     {
         quickLinks.Insert(4, ("/AiAssistant", "fa fa-robot", L["AiAssistant"].Value, L["QuickAiAssistantDesc"].Value));
+    }
+
+    if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Reputation.Default) &&
+        !await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Dashboard.Default))
+    {
+        var profileIndex = quickLinks.FindIndex(x => x.Url == "/Profile");
+        quickLinks.Insert(profileIndex, ("/Reputation", "fa fa-star", L["Reputation"].Value, L["QuickReputationDesc"].Value));
     }
 
     if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Certificates.Default))
