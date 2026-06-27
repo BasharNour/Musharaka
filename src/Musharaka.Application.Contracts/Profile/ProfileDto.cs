@@ -10,6 +10,20 @@ public class ProfileDto
 
     public string UserName { get; set; } = string.Empty;
 
+    public string? Email { get; set; }
+
+    public string? Name { get; set; }
+
+    public string? Surname { get; set; }
+
+    public string? PhoneNumber { get; set; }
+
+    public string? ConcurrencyStamp { get; set; }
+
+    public bool IsExternal { get; set; }
+
+    public bool HasPassword { get; set; }
+
     public int ReputationScore { get; set; }
 
     public List<BadgeType> Badges { get; set; } = new();

@@ -1,0 +1,263 @@
+/* Musharaka login page — standalone layout (no ABP account side panel) */
+
+body.mk-login-page {
+    margin: 0;
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at top, rgba(79, 70, 229, 0.08), transparent 42%),
+        linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+    color: #0f172a;
+}
+
+.mk-login-page-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.25rem;
+    box-sizing: border-box;
+}
+
+.mk-login-page-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.mk-login-page-logo {
+    width: 48px;
+    height: 48px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.mk-login-page-app-name {
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #1e293b;
+}
+
+.mk-login-page-content {
+    width: 100%;
+    max-width: 420px;
+}
+
+.mk-login-page-content .alert {
+    border-radius: 10px;
+    margin-bottom: 1rem;
+}
+
+.mk-login-shell {
+    width: 100%;
+}
+
+.mk-login-card {
+    width: 100%;
+    max-width: 420px;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 16px;
+    box-shadow:
+        0 1px 2px rgba(15, 23, 42, 0.04),
+        0 16px 48px rgba(15, 23, 42, 0.1);
+    overflow: hidden;
+    background: #fff;
+}
+
+.mk-login-card-body {
+    padding: 2rem 1.75rem 1.75rem;
+}
+
+.mk-login-header {
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.mk-login-title {
+    margin: 0 0 0.35rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+}
+
+.mk-login-lead {
+    margin: 0;
+    font-size: 0.925rem;
+    color: #64748b;
+    line-height: 1.55;
+}
+
+.mk-login-register {
+    margin: 0 0 1.25rem;
+    padding: 0.875rem 1rem;
+    text-align: center;
+    font-size: 0.875rem;
+    color: #475569;
+    background: #f8fafc;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+}
+
+.mk-login-link {
+    color: #4f46e5;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.mk-login-link:hover {
+    color: #4338ca;
+    text-decoration: underline;
+}
+
+.mk-login-form {
+    display: flex;
+    flex-direction: column;
+}
+
+.mk-login-field {
+    margin-bottom: 1.15rem;
+}
+
+.mk-login-label {
+    margin-bottom: 0.45rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #334155;
+}
+
+.mk-login-input {
+    min-height: 44px;
+    padding: 0.625rem 0.875rem;
+    font-size: 0.95rem;
+    border-radius: 10px;
+    border-color: #cbd5e1;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mk-login-input:focus {
+    border-color: #818cf8;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+}
+
+.mk-login-input::placeholder {
+    color: #94a3b8;
+}
+
+.mk-login-password-group .mk-login-input {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.mk-login-password-toggle {
+    border-top-right-radius: 10px !important;
+    border-bottom-right-radius: 10px !important;
+    border-color: #cbd5e1;
+    color: #64748b;
+}
+
+.mk-login-options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0.15rem 0 1.5rem;
+    flex-wrap: wrap;
+}
+
+.mk-login-options .form-check {
+    margin-bottom: 0;
+}
+
+.mk-login-options .form-check-label {
+    font-size: 0.875rem;
+    color: #475569;
+}
+
+.mk-login-forgot {
+    font-size: 0.875rem;
+    white-space: nowrap;
+}
+
+.mk-login-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.mk-login-submit {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 10px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    background-color: #4f46e5;
+    border-color: #4f46e5;
+}
+
+.mk-login-submit:hover,
+.mk-login-submit:focus {
+    background-color: #4338ca;
+    border-color: #4338ca;
+}
+
+.mk-login-cancel {
+    width: 100%;
+    border-radius: 10px;
+}
+
+.mk-login-external {
+    margin-top: 1.5rem;
+    padding-top: 1.35rem;
+    border-top: 1px solid #e2e8f0;
+}
+
+.mk-login-divider {
+    margin: 0 0 1rem;
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #94a3b8;
+}
+
+.mk-login-divider span {
+    display: inline-block;
+    padding: 0 0.5rem;
+    background: #fff;
+}
+
+.mk-login-external-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+}
+
+.mk-login-external-btn {
+    border-radius: 10px;
+    font-size: 0.875rem;
+}
+
+.mk-login-alert {
+    border-radius: 10px;
+    margin-bottom: 1rem;
+}
+
+@media (max-width: 480px) {
+    .mk-login-page-shell {
+        padding: 1.25rem 1rem;
+        justify-content: flex-start;
+        padding-top: 2rem;
+    }
+
+    .mk-login-card-body {
+        padding: 1.5rem 1.25rem 1.35rem;
+    }
+}

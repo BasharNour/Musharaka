@@ -63,7 +63,7 @@ public class ProfileAppService : ApplicationService, IProfileAppService
         var acceptedAnswersCount = await _answerRepository.CountAsync(a => a.CreatorId == userId && a.IsAccepted);
         var commentsCount = await _commentRepository.CountAsync(c => c.CreatorId == userId);
 
-        return new ProfileDto
+        var dto = new ProfileDto
         {
             UserId = userId,
             UserName = user?.UserName ?? string.Empty,
@@ -74,5 +74,18 @@ public class ProfileAppService : ApplicationService, IProfileAppService
             AcceptedAnswersCount = (int)acceptedAnswersCount,
             CommentsCount = (int)commentsCount
         };
+
+        if (user != null && CurrentUser.IsAuthenticated && CurrentUser.GetId() == userId)
+        {
+            dto.Email = user.Email;
+            dto.Name = user.Name;
+            dto.Surname = user.Surname;
+            dto.PhoneNumber = user.PhoneNumber;
+            dto.ConcurrencyStamp = user.ConcurrencyStamp;
+            dto.IsExternal = user.IsExternal;
+            dto.HasPassword = user.PasswordHash != null;
+        }
+
+        return dto;
     }
 }

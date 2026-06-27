@@ -2,7 +2,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Musharaka.Localization;
 using Musharaka.MultiTenancy;
+using Musharaka.Security;
 using System;
+using Microsoft.AspNetCore.Identity;
 using Volo.Abp.Localization;
 using Volo.Abp.Modularity;
 using Volo.Abp.MultiTenancy;
@@ -45,7 +47,7 @@ public class MusharakaDomainModule : AbpModule
             options.IsEnabled = MultiTenancyConsts.IsEnabled;
         });
 
-
+        Configure<IdentityOptions>(MusharakaIdentityPasswordConfigurator.Configure);
 #if DEBUG
         context.Services.Replace(ServiceDescriptor.Singleton<IEmailSender, NullEmailSender>());
 #endif

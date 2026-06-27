@@ -133,7 +133,7 @@ public class MusharakaMenuContributor : IMenuContributor
         context.Menu.AddItem(
             new ApplicationMenuItem(
                 MusharakaMenus.Profile,
-                l["Menu:MyProfile"],
+                l["Menu:MyAccount"],
                 url: "/Profile",
                 icon: "fa fa-user",
                 order: 10

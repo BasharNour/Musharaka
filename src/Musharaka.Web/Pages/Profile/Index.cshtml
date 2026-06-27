@@ -1,33 +1,322 @@
 @page
-
+@model Musharaka.Web.Pages.Profile.IndexModel
 @using Microsoft.Extensions.Localization
-
 @using Musharaka.Localization
-
-@using Musharaka.Web.Pages.Profile
-
-@model IndexModel
-
+@using Musharaka.Reputation
+@using Musharaka.Web.Menus
+@using Volo.Abp.AspNetCore.Mvc.UI.Layout
+@using Volo.Abp.Identity
 @inject IStringLocalizer<MusharakaResource> L
+@inject IPageLayout PageLayout
+@{
+    PageLayout.Content.Title = L["Menu:MyAccount"].Value;
+    PageLayout.Content.MenuItemName = MusharakaMenus.Profile;
 
+    var profile = Model.Profile;
+    var initial = string.IsNullOrWhiteSpace(profile.UserName) ? "?" : profile.UserName.Substring(0, 1).ToUpperInvariant();
+    var displayName = string.IsNullOrWhiteSpace(profile.Name) ? profile.UserName : $"{profile.Name} {profile.Surname}".Trim();
+    var score = profile.ReputationScore;
+    var (rankTitle, nextRankAt, progressPercent, nextRankName) = score switch
+    {
+        >= 100 => (L["RankMaster"].Value, (int?)null, 100, (string?)null),
+        >= 75 => (L["RankExpert"].Value, 100, (int)((score - 75) * 100 / 25), L["RankMaster"].Value),
+        >= 50 => (L["RankScholar"].Value, 75, (int)((score - 50) * 100 / 25), L["RankExpert"].Value),
+        >= 25 => (L["RankLearner"].Value, 50, (int)((score - 25) * 100 / 25), L["RankScholar"].Value),
+        _ => (L["RankNewcomer"].Value, 25, (int)(score * 100 / 25), L["RankLearner"].Value)
+    };
+    progressPercent = Math.Clamp(progressPercent, 0, 100);
+    var activeTab = string.IsNullOrWhiteSpace(Model.Tab) ? "overview" : Model.Tab.ToLowerInvariant();
+    if (activeTab is not ("overview" or "badges" or "account" or "security"))
+    {
+        activeTab = "overview";
+    }
+    var overviewStats = new[]
+    {
+        (Icon: "fa fa-question-circle", Label: L["QuestionsCount"].Value, Value: profile.QuestionsCount),
+        (Icon: "fa fa-comments", Label: L["AnswersCount"].Value, Value: profile.AnswersCount),
+        (Icon: "fa fa-comment-dots", Label: L["CommentsCount"].Value, Value: profile.CommentsCount),
+        (Icon: "fa fa-check-circle", Label: L["AcceptedAnswersCount"].Value, Value: profile.AcceptedAnswersCount)
+    };
+}
 
+@section styles {
+    <abp-style src="/Pages/Profile/Index.css" />
+    <abp-style src="/css/musharaka-password.css" />
+}
 
-<div class="mk-page mk-student-page">
+@section scripts {
+    <abp-script src="/js/musharaka-password.js" />
+    <abp-script src="/Pages/Profile/Index.js" />
+}
 
-    <div class="mk-page-header">
+<div class="mk-account-workspace" data-active-tab="@activeTab">
 
-        <div class="mk-page-header-text">
-
-            <h2>@L["MyProfile"]</h2>
-
-            <p class="mk-page-subtitle">@L["ProfilePageSubtitle"]</p>
-
+    <section class="mk-account-hero">
+        <div class="mk-account-hero-inner">
+            <div class="mk-account-hero-user">
+                <div class="mk-account-avatar" aria-hidden="true">@initial</div>
+                <div class="mk-account-hero-meta">
+                    <span class="mk-account-hero-tag"><i class="fa fa-user me-1"></i>@L["Menu:MyAccount"]</span>
+                    <h1 class="mk-account-hero-name">@displayName</h1>
+                    <p class="mk-account-hero-handle">@@@profile.UserName</p>
+                    @if (!string.IsNullOrWhiteSpace(profile.Email))
+                    {
+                        <p class="mk-account-hero-email"><i class="fa fa-envelope me-1"></i>@profile.Email</p>
+                    }
+                </div>
+            </div>
+            <div class="mk-account-hero-rep">
+                <div class="mk-account-rep-score">@score</div>
+                <div class="mk-account-rep-label">@L["ReputationScore"]</div>
+                <span class="mk-account-rank-pill"><i class="fa fa-medal me-1"></i>@rankTitle</span>
+                @if (nextRankAt.HasValue && nextRankName != null)
+                {
+                    <div class="mk-account-progress">
+                        <div class="mk-account-progress-meta">
+                            <span>@L["ReputationProgressScore", score, nextRankAt.Value]</span>
+                            <span>@L["ReputationProgressPercent", progressPercent, nextRankName]</span>
+                        </div>
+                        <div class="mk-account-progress-track" role="progressbar" aria-valuenow="@progressPercent" aria-valuemin="0" aria-valuemax="100">
+                            <div class="mk-account-progress-fill" style="width: @progressPercent%"></div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="mk-account-max-rank"><i class="fa fa-crown me-1"></i>@L["ReputationMaxRank"]</div>
+                }
+            </div>
         </div>
+    </section>
 
+    <nav class="mk-account-tabs" role="tablist" aria-label="@L["MyAccountTabs"]">
+        <button type="button" class="mk-account-tab@(activeTab == "overview" ? " is-active" : "")" data-tab="overview" role="tab" aria-selected="@(activeTab == "overview")">
+            <i class="fa fa-gauge-high"></i>@L["AccountTabOverview"]
+        </button>
+        <button type="button" class="mk-account-tab@(activeTab == "badges" ? " is-active" : "")" data-tab="badges" role="tab" aria-selected="@(activeTab == "badges")">
+            <i class="fa fa-award"></i>@L["AccountTabBadges"]
+        </button>
+        <button type="button" class="mk-account-tab@(activeTab == "account" ? " is-active" : "")" data-tab="account" role="tab" aria-selected="@(activeTab == "account")">
+            <i class="fa fa-user-pen"></i>@L["AccountTabSettings"]
+        </button>
+        <button type="button" class="mk-account-tab@(activeTab == "security" ? " is-active" : "")" data-tab="security" role="tab" aria-selected="@(activeTab == "security")">
+            <i class="fa fa-shield-halved"></i>@L["AccountTabSecurity"]
+        </button>
+    </nav>
+
+    <div class="mk-account-panels">
+
+        <section class="mk-account-panel@(activeTab == "overview" ? " is-active" : "")" data-panel="overview" role="tabpanel">
+            <div class="mk-account-panel-grid">
+                <article class="mk-account-card mk-account-card--compact">
+                    <header class="mk-account-card-header">
+                        <h2><i class="fa fa-star"></i>@L["AccountReputationSummary"]</h2>
+                        <a href="/Reputation" class="mk-account-link">@L["ViewFullReputation"] <i class="fa fa-arrow-right ms-1"></i></a>
+                    </header>
+                    <p class="mk-account-card-lead">@L["AccountReputationSummaryDesc"]</p>
+                    <div class="mk-account-mini-rep">
+                        <span class="mk-account-mini-score">@score</span>
+                        <span class="mk-account-mini-rank">@rankTitle</span>
+                    </div>
+                </article>
+
+                <div class="mk-account-stats">
+                    @foreach (var stat in overviewStats)
+                    {
+                        <article class="mk-account-stat">
+                            <span class="mk-account-stat-icon"><i class="@stat.Icon"></i></span>
+                            <span class="mk-account-stat-value">@stat.Value</span>
+                            <span class="mk-account-stat-label">@stat.Label</span>
+                        </article>
+                    }
+                </div>
+
+                <article class="mk-account-card">
+                    <header class="mk-account-card-header">
+                        <h2><i class="fa fa-award"></i>@L["BadgesPreview"]</h2>
+                    </header>
+                    @if (profile.Badges.Count == 0)
+                    {
+                        <div class="mk-account-empty">
+                            <i class="fa fa-award"></i>
+                            <p>@L["NoBadgesYet"]</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="mk-account-badge-list">
+                            @foreach (var badge in profile.Badges.Take(4))
+                            {
+                                <span class="mk-account-badge"><i class="fa fa-award"></i>@L[$"Enum:BadgeType.{(int)badge}"]</span>
+                            }
+                        </div>
+                        @if (profile.Badges.Count > 4)
+                        {
+                            <button type="button" class="btn btn-link mk-account-link-btn p-0" data-switch-tab="badges">@L["ViewAllBadges"]</button>
+                        }
+                    }
+                </article>
+            </div>
+        </section>
+
+        <section class="mk-account-panel@(activeTab == "badges" ? " is-active" : "")" data-panel="badges" role="tabpanel">
+            <article class="mk-account-card">
+                <header class="mk-account-card-header">
+                    <h2><i class="fa fa-award"></i>@L["EarnedBadges"]</h2>
+                    <span class="mk-account-count-pill">@profile.Badges.Count</span>
+                </header>
+                @if (profile.Badges.Count == 0)
+                {
+                    <div class="mk-account-empty mk-account-empty--large">
+                        <i class="fa fa-award"></i>
+                        <p>@L["NoBadgesYet"]</p>
+                        <p class="text-muted small mb-0">@L["ReputationEmptyBadgesHint"]</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="mk-account-badge-grid">
+                        @foreach (var badge in profile.Badges)
+                        {
+                            <div class="mk-account-badge-tile">
+                                <span class="mk-account-badge-tile-icon"><i class="fa fa-award"></i></span>
+                                <span class="mk-account-badge-tile-label">@L[$"Enum:BadgeType.{(int)badge}"]</span>
+                            </div>
+                        }
+                    </div>
+                }
+            </article>
+        </section>
+
+        <section class="mk-account-panel@(activeTab == "account" ? " is-active" : "")" data-panel="account" role="tabpanel">
+            <article class="mk-account-card">
+                <header class="mk-account-card-header">
+                    <h2><i class="fa fa-user-pen"></i>@L["AccountTabSettings"]</h2>
+                </header>
+                <form method="post" asp-page-handler="UpdateAccount" class="mk-account-form">
+                    <input type="hidden" asp-for="AccountInput.ConcurrencyStamp" />
+                    <input type="hidden" asp-for="Tab" value="account" />
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" asp-for="AccountInput.UserName">@L["UserName"]</label>
+                            @if (Model.CanUpdateUserName)
+                            {
+                                <input class="form-control" asp-for="AccountInput.UserName" maxlength="@IdentityUserConsts.MaxUserNameLength" />
+                            }
+                            else
+                            {
+                                <input class="form-control" asp-for="AccountInput.UserName" readonly maxlength="@IdentityUserConsts.MaxUserNameLength" />
+                            }
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" asp-for="AccountInput.Name">@L["FirstName"]</label>
+                            <input class="form-control" asp-for="AccountInput.Name" maxlength="@IdentityUserConsts.MaxNameLength" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" asp-for="AccountInput.Surname">@L["LastName"]</label>
+                            <input class="form-control" asp-for="AccountInput.Surname" maxlength="@IdentityUserConsts.MaxSurnameLength" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" asp-for="AccountInput.PhoneNumber">@L["PhoneNumber"]</label>
+                            <input class="form-control" asp-for="AccountInput.PhoneNumber" maxlength="@IdentityUserConsts.MaxPhoneNumberLength" />
+                        </div>
+                    </div>
+
+                    <div class="mk-account-form-actions">
+                        <button type="submit" class="btn btn-primary"><i class="fa fa-save me-1"></i>@L["SaveChanges"]</button>
+                    </div>
+                </form>
+            </article>
+        </section>
+
+        <section class="mk-account-panel@(activeTab == "security" ? " is-active" : "")" data-panel="security" role="tabpanel">
+            <article class="mk-account-card">
+                <header class="mk-account-card-header">
+                    <h2><i class="fa fa-shield-halved"></i>@L["AccountTabSecurity"]</h2>
+                </header>
+                @if (profile.IsExternal)
+                {
+                    <div class="alert alert-info mb-0">@L["ExternalAccountPasswordHint"]</div>
+                }
+                else
+                {
+                    <form method="post" asp-page-handler="ChangePassword" class="mk-account-form" data-mk-password-form>
+                        <input type="hidden" asp-for="Tab" value="security" />
+
+                        <div class="row g-3">
+                            @if (profile.HasPassword)
+                            {
+                                <div class="col-12">
+                                    <label class="form-label" asp-for="PasswordInput.CurrentPassword">@L["CurrentPassword"]</label>
+                                    <input type="password" class="form-control" asp-for="PasswordInput.CurrentPassword" autocomplete="current-password" maxlength="@IdentityUserConsts.MaxPasswordLength" />
+                                </div>
+                            }
+                            <div class="col-md-6">
+                                <label class="form-label" asp-for="PasswordInput.NewPassword">@L["NewPassword"]</label>
+                                <div class="input-group mk-password-input-group">
+                                    <input type="password"
+                                           class="form-control"
+                                           asp-for="PasswordInput.NewPassword"
+                                           autocomplete="new-password"
+                                           maxlength="@IdentityUserConsts.MaxPasswordLength"
+                                           data-mk-password-input />
+                                    <button type="button"
+                                            class="btn btn-outline-secondary mk-password-toggle"
+                                            data-mk-password-toggle
+                                            aria-label="@L["TogglePasswordVisibility"].Value"
+                                            aria-pressed="false"
+                                            data-label-show="@L["TogglePasswordVisibility"].Value"
+                                            data-label-hide="@L["TogglePasswordHide"].Value">
+                                        <i class="fa fa-eye-slash" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                                <div class="mk-password-error" data-mk-password-error role="alert" aria-live="polite"></div>
+                                <div class="mk-password-strength" data-mk-password-strength>
+                                    <span class="mk-password-strength-label"
+                                          data-mk-password-strength-label
+                                          data-password-strength-none="@L["PasswordStrengthNone"].Value"
+                                          data-password-strength-weak="@L["PasswordStrengthWeak"].Value"
+                                          data-password-strength-medium="@L["PasswordStrengthMedium"].Value"
+                                          data-password-strength-strong="@L["PasswordStrengthStrong"].Value"></span>
+                                    <div class="mk-password-strength-track">
+                                        <div class="mk-password-strength-fill" data-mk-password-strength-fill></div>
+                                    </div>
+                                </div>
+                                <partial name="Shared/_PasswordRequirements" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" asp-for="ConfirmPassword">@L["ConfirmPassword"]</label>
+                                <div class="input-group mk-password-input-group">
+                                    <input type="password"
+                                           class="form-control"
+                                           asp-for="ConfirmPassword"
+                                           autocomplete="new-password"
+                                           maxlength="@IdentityUserConsts.MaxPasswordLength"
+                                           data-mk-password-confirm />
+                                    <button type="button"
+                                            class="btn btn-outline-secondary mk-password-toggle"
+                                            data-mk-password-toggle
+                                            aria-label="@L["TogglePasswordVisibility"].Value"
+                                            aria-pressed="false"
+                                            data-label-show="@L["TogglePasswordVisibility"].Value"
+                                            data-label-hide="@L["TogglePasswordHide"].Value">
+                                        <i class="fa fa-eye-slash" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                                <div class="mk-password-confirm-message"
+                                     data-mk-password-confirm-message
+                                     data-mismatch-text="@L["PasswordConfirmationMismatch"].Value"
+                                     data-match-text="@L["PasswordConfirmationMatch"].Value"></div>
+                            </div>
+                        </div>
+
+                        <div class="mk-account-form-actions">
+                            <button type="submit" class="btn btn-primary" disabled><i class="fa fa-key me-1"></i>@L["ChangePassword"]</button>
+                        </div>
+                    </form>
+                }
+            </article>
+        </section>
     </div>
-
-    <partial name="_ProfileDetails" model="Model.Profile" />
-
 </div>
-
-

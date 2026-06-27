@@ -1,7 +1,9 @@
-﻿using System.IO;
+﻿using System;
+using System.IO;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,12 +12,14 @@ using Musharaka.EntityFrameworkCore;
 using Musharaka.Localization;
 using Musharaka.MultiTenancy;
 using Musharaka.Permissions;
+using Musharaka.Web.Authorization;
 using Musharaka.Web.Menus;
 using Musharaka.Web.HealthChecks;
 using Microsoft.OpenApi;
 using Volo.Abp;
 using Volo.Abp.Studio;
 using Volo.Abp.AspNetCore.Mvc;
+using Volo.Abp.AspNetCore.ExceptionHandling;
 using Volo.Abp.AspNetCore.Mvc.Localization;
 using Volo.Abp.AspNetCore.Mvc.UI;
 using Volo.Abp.AspNetCore.Mvc.UI.Bootstrap;
@@ -152,17 +156,71 @@ public class MusharakaWebModule : AbpModule
         ConfigureNavigationServices();
         ConfigureAutoApiControllers();
         ConfigureSwaggerServices(context.Services);
+        ConfigureExceptionHandling(context);
+        ConfigureRazorPageAuthorization(context);
 
         Configure<PermissionManagementOptions>(options =>
         {
             options.IsDynamicPermissionStoreEnabled = true;
         });
-        
+    }
+
+    private void ConfigureRazorPageAuthorization(ServiceConfigurationContext context)
+    {
         Configure<RazorPagesOptions>(options =>
         {
             options.Conventions.AuthorizePage("/Books/Index", MusharakaPermissions.Books.Default);
             options.Conventions.AuthorizePage("/Books/CreateModal", MusharakaPermissions.Books.Create);
             options.Conventions.AuthorizePage("/Books/EditModal", MusharakaPermissions.Books.Edit);
+
+            options.Conventions.AuthorizePage("/Questions/Index", MusharakaPermissions.Questions.Default);
+            options.Conventions.AuthorizePage("/Questions/Detail", MusharakaPermissions.Questions.Default);
+            options.Conventions.AuthorizePage("/Questions/CreateModal", MusharakaPermissions.Questions.Create);
+            options.Conventions.AuthorizePage("/Questions/EditModal", MusharakaPermissions.Questions.Edit);
+            options.Conventions.AuthorizePage("/Questions/CreateAnswerModal", MusharakaPermissions.Answers.Create);
+            options.Conventions.AuthorizePage("/Questions/EditAnswerModal", MusharakaPermissions.Answers.Edit);
+            options.Conventions.AuthorizePage("/Questions/EditCommentModal", MusharakaPermissions.Comments.Edit);
+
+            options.Conventions.AuthorizePage("/Courses/Index", MusharakaPermissions.Courses.Default);
+            options.Conventions.AuthorizePage("/Courses/CreateModal", MusharakaPermissions.Courses.Create);
+            options.Conventions.AuthorizePage("/Courses/EditModal", MusharakaPermissions.Courses.Edit);
+
+            options.Conventions.AuthorizePage("/Tags/Index", MusharakaPermissions.Tags.Default);
+            options.Conventions.AuthorizePage("/Tags/CreateModal", MusharakaPermissions.Tags.Create);
+            options.Conventions.AuthorizePage("/Tags/EditModal", MusharakaPermissions.Tags.Edit);
+
+            options.Conventions.AuthorizePage("/Communities/Index", MusharakaPermissions.Communities.Default);
+            options.Conventions.AuthorizePage("/Communities/Detail", MusharakaPermissions.Communities.Default);
+
+            options.Conventions.AuthorizePage("/Challenges/Index", MusharakaPermissions.Challenges.Default);
+            options.Conventions.AuthorizePage("/Challenges/CreateModal", MusharakaPermissions.Challenges.Create);
+            options.Conventions.AuthorizePage("/Challenges/EditModal", MusharakaPermissions.Challenges.Edit);
+
+            options.Conventions.AuthorizePage("/Reputation/Index", MusharakaPermissions.Reputation.Default);
+
+            options.Conventions.AuthorizePage("/AiAssistant/Index", MusharakaPermissions.AiAssistant.Default);
+            options.Conventions.AuthorizePage("/Certificates/Index", MusharakaPermissions.Certificates.Default);
+            options.Conventions.AuthorizePage("/Profile/Index", MusharakaPermissions.Profile.Default);
+            options.Conventions.AuthorizePage("/Profile/User", MusharakaPermissions.Profile.Default);
+            options.Conventions.AuthorizePage("/AdminDashboard/Index", MusharakaPermissions.Dashboard.Default);
+        });
+    }
+
+    private void ConfigureExceptionHandling(ServiceConfigurationContext context)
+    {
+        context.Services.AddExceptionHandler<MusharakaAuthorizationExceptionHandler>();
+        context.Services.AddProblemDetails();
+
+        Configure<AbpExceptionHandlingOptions>(options =>
+        {
+            options.SendExceptionsDetailsToClients = false;
+            options.SendStackTraceToClients = false;
+        });
+
+        context.Services.ConfigureApplicationCookie(options =>
+        {
+            options.LoginPath = "/Account/Login";
+            options.AccessDeniedPath = "/Error/AccessDenied";
         });
     }
 
@@ -195,6 +253,7 @@ public class MusharakaWebModule : AbpModule
                     bundle.AddFiles("/css/musharaka-custom.css");
                     bundle.AddFiles("/css/musharaka-student.css");
                     bundle.AddFiles("/css/musharaka-achievements.css");
+                    bundle.AddFiles("/css/musharaka-password.css");
                 }
             );
 
@@ -203,10 +262,7 @@ public class MusharakaWebModule : AbpModule
                 bundle =>
                 {
                     bundle.AddFiles("/global-scripts.js");
-                    if (hostingEnvironment.IsDevelopment())
-                    {
-                        bundle.AddFiles("/dev-login-helper.js");
-                    }
+                    bundle.AddFiles("/js/musharaka-password.js");
                 }
             );
         });
@@ -286,6 +342,7 @@ public class MusharakaWebModule : AbpModule
         var env = context.GetEnvironment();
 
         app.UseForwardedHeaders();
+        app.UseExceptionHandler();
 
         if (env.IsDevelopment())
         {
