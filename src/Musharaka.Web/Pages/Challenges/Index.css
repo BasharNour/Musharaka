@@ -1,0 +1,476 @@
+/* Musharaka Challenges — scoped to .mk-challenges-workspace */
+
+.mk-challenges-workspace {
+    --mk-ch-gap: 1.75rem;
+    --mk-ch-radius: 18px;
+    --mk-ch-radius-sm: 14px;
+    --mk-ch-navy: #0b1530;
+    --mk-ch-blue: #2563eb;
+    --mk-ch-cyan: #06b6d4;
+    --mk-ch-violet: #7c3aed;
+    --mk-ch-text: #0f2744;
+    --mk-ch-muted: #64748b;
+    --mk-ch-bg: #ffffff;
+    --mk-ch-page-from: #eef4ff;
+    --mk-ch-page-to: #f5f3ff;
+    --mk-ch-border: rgba(37, 99, 235, 0.12);
+    --mk-ch-shadow: 0 8px 28px rgba(15, 39, 68, 0.07), 0 2px 8px rgba(15, 39, 68, 0.04);
+    --mk-ch-shadow-hover: 0 18px 44px rgba(29, 78, 216, 0.14), 0 6px 16px rgba(15, 39, 68, 0.06);
+    --mk-ch-hero-shadow: 0 28px 64px rgba(11, 21, 48, 0.32), 0 8px 24px rgba(29, 78, 216, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: var(--mk-ch-gap);
+    padding: 1.25rem 1.25rem 1.75rem;
+    margin: -0.5rem -0.75rem 0;
+    border-radius: var(--mk-ch-radius);
+    background: linear-gradient(165deg, var(--mk-ch-page-from) 0%, var(--mk-ch-page-to) 55%, #f8fafc 100%);
+}
+
+/* ---------- Hero ---------- */
+
+.mk-challenges-workspace .mk-ch-hero {
+    position: relative;
+    isolation: isolate;
+    border-radius: calc(var(--mk-ch-radius) + 2px);
+    color: #fff;
+    box-shadow: var(--mk-ch-hero-shadow);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: linear-gradient(125deg, #0b1530 0%, #0f2744 28%, #1d4ed8 58%, #4338ca 78%, #6d28d9 100%);
+}
+
+.mk-challenges-workspace .mk-ch-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 55% 80% at 92% 18%, rgba(34, 211, 238, 0.35) 0%, transparent 55%),
+        radial-gradient(ellipse 45% 60% at 8% 85%, rgba(167, 139, 250, 0.28) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.mk-challenges-workspace .mk-ch-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, transparent 90%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.mk-challenges-workspace .mk-ch-hero-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    padding: 2.25rem 2.35rem;
+}
+
+.mk-challenges-workspace .mk-ch-hero-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.68rem;
+    font-weight: 700;
+    margin-bottom: 0.85rem;
+    color: #e0f2fe;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(34, 211, 238, 0.35);
+}
+
+.mk-challenges-workspace .mk-ch-hero-title {
+    font-size: clamp(1.5rem, 2.8vw, 2.15rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    margin: 0 0 0.65rem;
+}
+
+.mk-challenges-workspace .mk-ch-hero-subtitle {
+    margin: 0;
+    max-width: 36rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.88);
+}
+
+.mk-challenges-workspace .mk-ch-hero-actions .btn {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+/* ---------- Stats ---------- */
+
+.mk-challenges-workspace .mk-ch-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+}
+
+.mk-challenges-workspace .mk-ch-stat-card {
+    background: var(--mk-ch-bg);
+    border: 1px solid var(--mk-ch-border);
+    border-radius: var(--mk-ch-radius-sm);
+    box-shadow: var(--mk-ch-shadow);
+    padding: 1.15rem 1.25rem;
+    text-align: center;
+}
+
+.mk-challenges-workspace .mk-ch-stat-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    font-size: 0.95rem;
+    color: var(--mk-ch-blue);
+    background: rgba(37, 99, 235, 0.1);
+    border: 1px solid rgba(37, 99, 235, 0.15);
+    margin-bottom: 0.5rem;
+}
+
+.mk-challenges-workspace .mk-ch-stat-value {
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--mk-ch-text);
+}
+
+.mk-challenges-workspace .mk-ch-stat-label {
+    margin-top: 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--mk-ch-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+/* ---------- Grid & cards ---------- */
+
+.mk-challenges-workspace .mk-ch-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--mk-ch-gap);
+    align-items: stretch;
+}
+
+.mk-challenges-workspace .mk-ch-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    background: var(--mk-ch-bg);
+    border: 1px solid var(--mk-ch-border);
+    border-radius: var(--mk-ch-radius-sm);
+    box-shadow: var(--mk-ch-shadow);
+    padding: 1.35rem 1.45rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mk-challenges-workspace .mk-ch-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--mk-ch-shadow-hover);
+}
+
+.mk-challenges-workspace .mk-ch-card--active {
+    border-color: rgba(37, 99, 235, 0.22);
+}
+
+.mk-challenges-workspace .mk-ch-card--joined {
+    border-color: rgba(6, 182, 212, 0.35);
+    background: linear-gradient(180deg, #fff 0%, rgba(238, 244, 255, 0.65) 100%);
+}
+
+.mk-challenges-workspace .mk-ch-card--completed {
+    border-color: rgba(16, 185, 129, 0.28);
+    background: linear-gradient(180deg, #fff 0%, rgba(236, 253, 245, 0.55) 100%);
+}
+
+.mk-challenges-workspace .mk-ch-card--ended {
+    border-color: rgba(100, 116, 139, 0.18);
+    background: linear-gradient(180deg, #fafafa 0%, #f1f5f9 100%);
+    opacity: 0.92;
+}
+
+.mk-challenges-workspace .mk-ch-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.mk-challenges-workspace .mk-ch-card-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--mk-ch-text);
+    line-height: 1.35;
+}
+
+.mk-challenges-workspace .mk-ch-card-desc {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--mk-ch-muted);
+}
+
+.mk-challenges-workspace .mk-ch-badge {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.mk-challenges-workspace .mk-ch-badge--active {
+    color: #047857;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.22);
+}
+
+.mk-challenges-workspace .mk-ch-badge--ended {
+    color: #64748b;
+    background: rgba(100, 116, 139, 0.12);
+    border: 1px solid rgba(100, 116, 139, 0.2);
+}
+
+.mk-challenges-workspace .mk-ch-badge--progress {
+    color: #1d4ed8;
+    background: rgba(37, 99, 235, 0.1);
+    border: 1px solid rgba(37, 99, 235, 0.2);
+}
+
+.mk-challenges-workspace .mk-ch-badge--completed {
+    color: #047857;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.mk-challenges-workspace .mk-ch-badge--inline {
+    align-self: center;
+}
+
+.mk-challenges-workspace .mk-ch-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.mk-challenges-workspace .mk-ch-meta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.32rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--mk-ch-text);
+    background: rgba(37, 99, 235, 0.06);
+    border: 1px solid rgba(37, 99, 235, 0.1);
+}
+
+.mk-challenges-workspace .mk-ch-meta-pill i {
+    color: var(--mk-ch-blue);
+    font-size: 0.72rem;
+}
+
+.mk-challenges-workspace .mk-ch-card--ended .mk-ch-meta-pill {
+    background: rgba(100, 116, 139, 0.08);
+    border-color: rgba(100, 116, 139, 0.12);
+    color: #475569;
+}
+
+/* ---------- Leaderboard ---------- */
+
+.mk-challenges-workspace .mk-ch-leaderboard {
+    padding: 0.75rem 0.85rem;
+    border-radius: 12px;
+    background: rgba(37, 99, 235, 0.04);
+    border: 1px solid rgba(37, 99, 235, 0.08);
+}
+
+.mk-challenges-workspace .mk-ch-card--ended .mk-ch-leaderboard {
+    background: rgba(100, 116, 139, 0.06);
+    border-color: rgba(100, 116, 139, 0.1);
+}
+
+.mk-challenges-workspace .mk-ch-leaderboard-title {
+    margin: 0 0 0.55rem;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--mk-ch-text);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.mk-challenges-workspace .mk-ch-leaderboard-title i {
+    color: var(--mk-ch-violet);
+}
+
+.mk-challenges-workspace .mk-ch-leaderboard-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.mk-challenges-workspace .mk-ch-leaderboard-row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.35rem 0.45rem;
+    border-radius: 8px;
+    font-size: 0.82rem;
+}
+
+.mk-challenges-workspace .mk-ch-leaderboard-row:nth-child(odd) {
+    background: rgba(255, 255, 255, 0.65);
+}
+
+.mk-challenges-workspace .mk-ch-rank {
+    font-size: 0.72rem;
+    font-weight: 800;
+    min-width: 1.75rem;
+    text-align: center;
+    color: var(--mk-ch-muted);
+}
+
+.mk-challenges-workspace .mk-ch-rank--gold {
+    color: #b45309;
+}
+
+.mk-challenges-workspace .mk-ch-rank--silver {
+    color: #64748b;
+}
+
+.mk-challenges-workspace .mk-ch-rank--bronze {
+    color: #92400e;
+}
+
+.mk-challenges-workspace .mk-ch-leaderboard-name {
+    font-weight: 600;
+    color: var(--mk-ch-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mk-challenges-workspace .mk-ch-leaderboard-score {
+    font-weight: 800;
+    color: var(--mk-ch-blue);
+}
+
+/* ---------- Progress ---------- */
+
+.mk-challenges-workspace .mk-ch-progress-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--mk-ch-muted);
+    margin-bottom: 0.4rem;
+}
+
+.mk-challenges-workspace .mk-ch-progress-track {
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(37, 99, 235, 0.12);
+    border: 1px solid rgba(37, 99, 235, 0.14);
+    overflow: hidden;
+}
+
+.mk-challenges-workspace .mk-ch-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--mk-ch-blue), var(--mk-ch-cyan) 55%, var(--mk-ch-violet));
+}
+
+/* ---------- Actions ---------- */
+
+.mk-challenges-workspace .mk-ch-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 0.35rem;
+}
+
+/* ---------- Empty state ---------- */
+
+.mk-challenges-workspace .mk-ch-empty {
+    text-align: center;
+    padding: 3rem 1.5rem;
+    border-radius: var(--mk-ch-radius-sm);
+    border: 2px dashed rgba(37, 99, 235, 0.18);
+    background: linear-gradient(180deg, rgba(238, 244, 255, 0.65) 0%, rgba(245, 243, 255, 0.35) 100%);
+}
+
+.mk-challenges-workspace .mk-ch-empty-icon {
+    width: 3.25rem;
+    height: 3.25rem;
+    margin: 0 auto 0.85rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    color: var(--mk-ch-violet);
+    background: rgba(124, 58, 237, 0.1);
+    border: 1px solid rgba(124, 58, 237, 0.2);
+}
+
+.mk-challenges-workspace .mk-ch-empty-title {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--mk-ch-text);
+}
+
+.mk-challenges-workspace .mk-ch-empty-hint {
+    margin: 0.5rem 0 0;
+    font-size: 0.88rem;
+    color: var(--mk-ch-muted);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 991.98px) {
+    .mk-challenges-workspace .mk-ch-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .mk-challenges-workspace .mk-ch-hero-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 2rem 1.5rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .mk-challenges-workspace {
+        padding: 1rem 0.85rem 1.35rem;
+    }
+
+    .mk-challenges-workspace .mk-ch-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .mk-challenges-workspace .mk-ch-card {
+        padding: 1.15rem 1.1rem;
+    }
+}

@@ -16,6 +16,21 @@
     var canEdit = await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Challenges.Edit);
     var canDelete = await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Challenges.Delete);
     var canManageChallenges = canCreate || canEdit || canDelete;
+    var canJoin = await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Challenges.Join);
+
+    var activeCount = Model.Challenges.Count(c => c.IsActive && !c.IsEnded);
+    var totalParticipants = Model.Challenges.Sum(c => c.ParticipantsCount);
+    var joinedCount = Model.Challenges.Count(c => c.IsJoined);
+
+    var orderedChallenges = Model.Challenges
+        .OrderByDescending(c => c.IsActive && !c.IsEnded)
+        .ThenByDescending(c => c.IsJoined)
+        .ThenByDescending(c => c.EndDate)
+        .ToList();
+}
+
+@section styles {
+    <abp-style src="/Pages/Challenges/Index.css" />
 }
 
 @section scripts {
@@ -28,82 +43,150 @@
     }
 }
 
-<div class="mk-page mk-student-page">
-    <div class="mk-page-header">
-        <div class="mk-page-header-text">
-            <h2>@L["Challenges"]</h2>
-            <p class="mk-page-subtitle">@L["ChallengesPageSubtitle"]</p>
+<div class="mk-challenges-workspace">
+
+    <section class="mk-ch-hero">
+        <div class="mk-ch-hero-inner">
+            <div class="mk-ch-hero-copy">
+                <span class="mk-ch-hero-tag"><i class="fa fa-trophy me-1"></i>@L["Challenges"]</span>
+                <h1 class="mk-ch-hero-title">@L["ChallengesHeroTitle"]</h1>
+                <p class="mk-ch-hero-subtitle">@L["ChallengesHeroSubtitle"]</p>
+            </div>
+            @if (canCreate)
+            {
+                <div class="mk-ch-hero-actions">
+                    <abp-button id="NewChallengeButton"
+                                text="@L["NewChallenge"].Value"
+                                icon="plus"
+                                button-type="Primary" />
+                </div>
+            }
         </div>
-        @if (canCreate)
-        {
-            <abp-button id="NewChallengeButton"
-                        text="@L["NewChallenge"].Value"
-                        icon="plus"
-                        button-type="Primary" />
-        }
+    </section>
+
+    <div class="mk-ch-stats">
+        <article class="mk-ch-stat-card">
+            <span class="mk-ch-stat-icon"><i class="fa fa-bolt"></i></span>
+            <div class="mk-ch-stat-value">@activeCount</div>
+            <div class="mk-ch-stat-label">@L["ChallengesStatActive"]</div>
+        </article>
+        <article class="mk-ch-stat-card">
+            <span class="mk-ch-stat-icon"><i class="fa fa-users"></i></span>
+            <div class="mk-ch-stat-value">@totalParticipants</div>
+            <div class="mk-ch-stat-label">@L["ChallengesStatParticipants"]</div>
+        </article>
+        <article class="mk-ch-stat-card">
+            <span class="mk-ch-stat-icon"><i class="fa fa-flag-checkered"></i></span>
+            <div class="mk-ch-stat-value">@joinedCount</div>
+            <div class="mk-ch-stat-label">@L["ChallengesStatJoined"]</div>
+        </article>
     </div>
 
-    <div class="row g-3">
-        @foreach (var challenge in Model.Challenges)
-        {
-            <div class="col-lg-6">
-                <div class="mk-challenge-card @(challenge.IsJoined ? "mk-challenge-card-joined" : "")">
-                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                        <h5 class="mb-0">@challenge.Title</h5>
+    @if (!orderedChallenges.Any())
+    {
+        <div class="mk-ch-empty">
+            <div class="mk-ch-empty-icon"><i class="fa fa-trophy"></i></div>
+            <div class="mk-ch-empty-title">@L["ChallengesEmptyState"]</div>
+            @if (canCreate)
+            {
+                <p class="mk-ch-empty-hint">@L["NewChallenge"]</p>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="mk-ch-grid">
+            @foreach (var challenge in orderedChallenges)
+            {
+                var cardClass = "mk-ch-card";
+                if (challenge.IsCompleted)
+                {
+                    cardClass += " mk-ch-card--completed";
+                }
+                else if (challenge.IsJoined)
+                {
+                    cardClass += " mk-ch-card--joined";
+                }
+                else if (challenge.IsEnded)
+                {
+                    cardClass += " mk-ch-card--ended";
+                }
+                else if (challenge.IsActive)
+                {
+                    cardClass += " mk-ch-card--active";
+                }
+
+                var progressPercent = challenge.TargetScore == 0
+                    ? 0
+                    : Math.Min(100, challenge.CurrentScore * 100 / challenge.TargetScore);
+
+                <article class="@cardClass">
+                    <div class="mk-ch-card-header">
+                        <h2 class="mk-ch-card-title">@challenge.Title</h2>
                         @if (challenge.IsCompleted)
                         {
-                            <span class="mk-badge mk-badge-success"><i class="fa fa-check-circle"></i>@L["ChallengeCompleted"]</span>
+                            <span class="mk-ch-badge mk-ch-badge--completed"><i class="fa fa-check-circle"></i>@L["ChallengeCompleted"]</span>
                         }
                         else if (challenge.IsJoined)
                         {
-                            <span class="mk-badge mk-badge-progress"><i class="fa fa-chart-line"></i>@L["ChallengeInProgress"] — @challenge.CurrentScore / @challenge.TargetScore</span>
+                            <span class="mk-ch-badge mk-ch-badge--progress"><i class="fa fa-chart-line"></i>@L["ChallengeInProgress"]</span>
                         }
                         else if (challenge.IsEnded)
                         {
-                            <span class="mk-status mk-status-2">@L["ChallengeEnded"]</span>
+                            <span class="mk-ch-badge mk-ch-badge--ended">@L["ChallengeEnded"]</span>
                         }
                         else if (challenge.IsActive)
                         {
-                            <span class="mk-status mk-status-1">@L["Active"]</span>
+                            <span class="mk-ch-badge mk-ch-badge--active">@L["Active"]</span>
                         }
                     </div>
-                    <p class="mk-muted">@challenge.Description</p>
-                    <div class="d-flex flex-wrap gap-2 mb-3">
-                        <span class="mk-meta-pill"><i class="fa fa-bullseye"></i>@L["TargetScore"]: @challenge.TargetScore</span>
-                        <span class="mk-meta-pill"><i class="fa fa-users"></i>@challenge.ParticipantsCount @L["Participants"]</span>
-                    </div>
-                    <div class="small mk-muted mb-3">
-                        @challenge.StartDate.ToString("d") - @challenge.EndDate.ToString("d")
-                    </div>
 
-                    @if (Model.Leaderboards.TryGetValue(challenge.Id, out var leaderboard))
+                    @if (!string.IsNullOrWhiteSpace(challenge.Description))
                     {
-                        <h6 class="fw-bold">@L["Leaderboard"]</h6>
-                        <ol class="mk-leaderboard mb-3">
-                            @foreach (var entry in leaderboard.Take(5))
-                            {
-                                <li>
-                                    <span>@entry.UserName</span>
-                                    <strong>@entry.Score</strong>
-                                </li>
-                            }
-                        </ol>
+                        <p class="mk-ch-card-desc">@challenge.Description</p>
                     }
 
-                    @if (challenge.IsJoined)
+                    <div class="mk-ch-meta">
+                        <span class="mk-ch-meta-pill"><i class="fa fa-bullseye"></i>@L["TargetScore"]: @challenge.TargetScore</span>
+                        <span class="mk-ch-meta-pill"><i class="fa fa-users"></i>@challenge.ParticipantsCount @L["Participants"]</span>
+                        <span class="mk-ch-meta-pill"><i class="fa fa-calendar"></i>@challenge.StartDate.ToString("d") – @challenge.EndDate.ToString("d")</span>
+                    </div>
+
+                    @if (Model.Leaderboards.TryGetValue(challenge.Id, out var leaderboard) && leaderboard.Count > 0)
                     {
-                        <div class="mk-progress-wrap mb-3">
-                            <div class="mk-progress-label">@L["ChallengeInProgress"] — @challenge.CurrentScore / @challenge.TargetScore</div>
-                            <div class="progress mk-progress">
-                                <div class="progress-bar"
-                                     role="progressbar"
-                                     style="width:@Math.Min(100, challenge.TargetScore == 0 ? 0 : (challenge.CurrentScore * 100 / challenge.TargetScore))%">
-                                </div>
+                        <div class="mk-ch-leaderboard">
+                            <h3 class="mk-ch-leaderboard-title"><i class="fa fa-ranking-star"></i>@L["Leaderboard"]</h3>
+                            <ul class="mk-ch-leaderboard-list">
+                                @foreach (var entry in leaderboard.Take(5))
+                                {
+                                    var rankClass = entry.Rank switch
+                                    {
+                                        1 => "mk-ch-rank--gold",
+                                        2 => "mk-ch-rank--silver",
+                                        3 => "mk-ch-rank--bronze",
+                                        _ => ""
+                                    };
+                                    <li class="mk-ch-leaderboard-row">
+                                        <span class="mk-ch-rank @rankClass">#@entry.Rank</span>
+                                        <span class="mk-ch-leaderboard-name">@entry.UserName</span>
+                                        <strong class="mk-ch-leaderboard-score">@entry.Score</strong>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    }
+
+                    @if (challenge.IsJoined && !challenge.IsCompleted)
+                    {
+                        <div class="mk-ch-progress">
+                            <div class="mk-ch-progress-label">@L["ChallengeInProgress"] — @challenge.CurrentScore / @challenge.TargetScore</div>
+                            <div class="mk-ch-progress-track" role="progressbar" aria-valuenow="@progressPercent" aria-valuemin="0" aria-valuemax="100">
+                                <div class="mk-ch-progress-fill" style="width: @progressPercent%"></div>
                             </div>
                         </div>
                     }
 
-                    <div class="d-flex flex-wrap gap-2">
+                    <div class="mk-ch-actions">
                         @if (canEdit)
                         {
                             <button type="button"
@@ -122,14 +205,14 @@
                             </button>
                         }
 
-                        @if (!canManageChallenges && challenge.CanJoin && await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Challenges.Join))
+                        @if (!canManageChallenges && challenge.CanJoin && canJoin)
                         {
                             <form method="post" asp-page-handler="Join">
                                 <input type="hidden" name="id" value="@challenge.Id" />
                                 <button type="submit" class="btn btn-sm btn-primary">@L["JoinChallenge"]</button>
                             </form>
                         }
-                        else if (!canManageChallenges && challenge.CanLeave && await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Challenges.Join))
+                        else if (!canManageChallenges && challenge.CanLeave && canJoin)
                         {
                             <form method="post"
                                   asp-page-handler="Leave"
@@ -140,11 +223,11 @@
                         }
                         else if (!canManageChallenges && challenge.IsCompleted)
                         {
-                            <span class="mk-badge mk-badge-success"><i class="fa fa-trophy"></i>@L["ChallengeCompleted"]</span>
+                            <span class="mk-ch-badge mk-ch-badge--completed mk-ch-badge--inline"><i class="fa fa-trophy"></i>@L["ChallengeCompleted"]</span>
                         }
                     </div>
-                </div>
-            </div>
-        }
-    </div>
+                </article>
+            }
+        </div>
+    }
 </div>
