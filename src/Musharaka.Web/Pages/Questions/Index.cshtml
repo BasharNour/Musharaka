@@ -1,135 +1,84 @@
 @page
-
 @using Musharaka.Localization
-
 @using Musharaka.Permissions
-
 @using Musharaka.Web.Pages.Questions
-
 @using Microsoft.AspNetCore.Authorization
-
 @using Microsoft.Extensions.Localization
-
 @model IndexModel
-
 @inject IStringLocalizer<MusharakaResource> L
-
 @inject IAuthorizationService AuthorizationService
-
-@section scripts
-
-{
-
-    <abp-script src="/Pages/Questions/Index.js" />
-
+@{
+    var canCreate = await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Questions.Create);
 }
 
+@section styles {
+    <abp-style src="/Pages/Questions/Index.css" />
+}
 
+@section scripts {
+    <abp-script src="/Pages/Questions/Index.js" />
+}
 
-<div class="mk-page mk-student-page">
+<div class="mk-questions-workspace">
 
-    <div class="mk-page-header">
-
-        <div class="mk-page-header-text">
-
-            <h2>@L["Questions"]</h2>
-
-            <p class="mk-page-subtitle">@L["QuestionsPageSubtitle"]</p>
-
+    <section class="mk-q-hero">
+        <div class="mk-q-hero-inner">
+            <div class="mk-q-hero-copy">
+                <span class="mk-q-hero-tag"><i class="fa fa-comments me-1"></i>@L["Questions"]</span>
+                <h1 class="mk-q-hero-title">@L["Questions"]</h1>
+                <p class="mk-q-hero-subtitle">@L["QuestionsPageSubtitle"]</p>
+            </div>
+            @if (canCreate)
+            {
+                <div class="mk-q-hero-actions">
+                    <abp-button id="NewQuestionButton"
+                                text="@L["NewQuestion"].Value"
+                                icon="plus"
+                                button-type="Primary" />
+                </div>
+            }
         </div>
+    </section>
 
-        @if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Questions.Create))
-
-        {
-
-            <abp-button id="NewQuestionButton"
-
-                        text="@L["NewQuestion"].Value"
-
-                        icon="plus"
-
-                        button-type="Primary"/>
-
-        }
-
+    <div class="mk-q-filters mk-filter-bar">
+        <div class="mk-q-filters-grid">
+            <div class="mk-q-filter-field">
+                <label for="Filter" class="form-label mk-q-filter-label"><i class="fa fa-search"></i>@L["Search"]</label>
+                <input type="text" id="Filter" class="form-control" placeholder="@L["Search"]" />
+            </div>
+            <div class="mk-q-filter-field">
+                <label for="CourseId" class="form-label mk-q-filter-label"><i class="fa fa-graduation-cap"></i>@L["FilterByCourse"]</label>
+                <select id="CourseId" asp-items="@Model.Courses" class="form-select"></select>
+            </div>
+            <div class="mk-q-filter-field">
+                <label for="TagId" class="form-label mk-q-filter-label"><i class="fa fa-tags"></i>@L["FilterByTag"]</label>
+                <select id="TagId" asp-items="@Model.Tags" class="form-select"></select>
+            </div>
+            <div class="mk-q-filter-field">
+                <label for="Status" class="form-label mk-q-filter-label"><i class="fa fa-flag"></i>@L["FilterByStatus"]</label>
+                <select id="Status" asp-items="@Model.Statuses" class="form-select"></select>
+            </div>
+            <div class="mk-q-filter-field mk-q-filter-field--action">
+                <abp-button id="ClearFiltersButton"
+                            text="@L["ClearFilters"].Value"
+                            button-type="Secondary"
+                            class="w-100" />
+            </div>
+        </div>
     </div>
 
-
-
-    <div class="mk-feed-card mb-0">
-
-        <div class="card-body">
-
-            <div class="mk-filter-bar mb-4">
-
-                <abp-row>
-
-                    <abp-column size-md="_3">
-
-                        <label for="Filter" class="form-label">@L["Search"]</label>
-
-                        <input type="text" id="Filter" class="form-control" placeholder="@L["Search"]" />
-
-                    </abp-column>
-
-                    <abp-column size-md="_3">
-
-                        <label for="CourseId" class="form-label">@L["FilterByCourse"]</label>
-
-                        <select id="CourseId" asp-items="@Model.Courses" class="form-select"></select>
-
-                    </abp-column>
-
-                    <abp-column size-md="_2">
-
-                        <label for="TagId" class="form-label">@L["FilterByTag"]</label>
-
-                        <select id="TagId" asp-items="@Model.Tags" class="form-select"></select>
-
-                    </abp-column>
-
-                    <abp-column size-md="_2">
-
-                        <label for="Status" class="form-label">@L["FilterByStatus"]</label>
-
-                        <select id="Status" asp-items="@Model.Statuses" class="form-select"></select>
-
-                    </abp-column>
-
-                    <abp-column size-md="_2" class="d-flex align-items-end">
-
-                        <abp-button id="ClearFiltersButton"
-
-                                    text="@L["ClearFilters"].Value"
-
-                                    button-type="Secondary"
-
-                                    class="w-100" />
-
-                    </abp-column>
-
-                </abp-row>
-
-            </div>
-
-            <div id="QuestionsLoading" class="text-muted text-center py-4 d-none">
-                <i class="fa fa-spinner fa-spin me-1"></i>
-                <span class="questions-loading-text"></span>
-            </div>
-
-            <div id="QuestionsEmpty" class="mk-empty d-none">
-                <div class="mk-empty-icon"><i class="fa fa-comments"></i></div>
-                <div>@L["NoDataYet"]</div>
-            </div>
-
-            <div id="QuestionsFeed" class="mk-question-list"></div>
-
-            <nav id="QuestionsPagination" class="mk-question-pagination d-none" aria-label="Questions pagination"></nav>
-
-        </div>
-
+    <div id="QuestionsLoading" class="mk-q-loading text-muted text-center py-4 d-none">
+        <i class="fa fa-spinner fa-spin me-1"></i>
+        <span class="questions-loading-text"></span>
     </div>
+
+    <div id="QuestionsEmpty" class="mk-empty mk-q-empty d-none">
+        <div class="mk-empty-icon mk-q-empty-icon"><i class="fa fa-comments"></i></div>
+        <div class="mk-q-empty-title">@L["NoDataYet"]</div>
+    </div>
+
+    <div id="QuestionsFeed" class="mk-question-list"></div>
+
+    <nav id="QuestionsPagination" class="mk-question-pagination d-none" aria-label="Questions pagination"></nav>
 
 </div>
-
-
