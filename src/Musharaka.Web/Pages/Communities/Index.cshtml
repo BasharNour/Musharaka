@@ -13,154 +13,228 @@
 @{
     PageLayout.Content.Title = L["Menu:Communities"].Value;
     PageLayout.Content.MenuItemName = MusharakaMenus.Communities;
+
+    var canCreate = await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Communities.Create);
+    var canJoin = await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Communities.Join);
+
+    var shownCount = Model.Communities.Count;
+    var publicCount = Model.Communities.Count(c => c.IsPublic);
+    var privateCount = Model.Communities.Count(c => !c.IsPublic);
+    var joinedCount = Model.Communities.Count(c => c.IsMember);
+}
+
+@section styles {
+    <abp-style src="/Pages/Communities/Index.css" />
 }
 
 @section scripts {
     <abp-script src="/Pages/Communities/Index.js" />
 }
 
-<div class="mk-page mk-student-page">
-    <div class="mk-page-header">
-        <div class="mk-page-header-text">
-            <h2>@L["Communities"]</h2>
-            <p class="mk-page-subtitle">@L["CommunitiesPageSubtitle"]</p>
+<div class="mk-communities-workspace">
+
+    <section class="mk-com-hero">
+        <div class="mk-com-hero-inner">
+            <div class="mk-com-hero-copy">
+                <span class="mk-com-hero-tag"><i class="fa fa-users me-1"></i>@L["Communities"]</span>
+                <h1 class="mk-com-hero-title">@L["CommunitiesHeroTitle"]</h1>
+                <p class="mk-com-hero-subtitle">@L["CommunitiesHeroSubtitle"]</p>
+            </div>
+            @if (canCreate)
+            {
+                <div class="mk-com-hero-actions">
+                    <abp-button id="NewCommunityButton"
+                                text="@L["NewCommunity"].Value"
+                                icon="plus"
+                                button-type="Primary" />
+                </div>
+            }
         </div>
-        @if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Communities.Create))
-        {
-            <abp-button id="NewCommunityButton" text="@L["NewCommunity"].Value" icon="plus" button-type="Primary" />
-        }
+    </section>
+
+    <div class="mk-com-stats">
+        <article class="mk-com-stat-card">
+            <span class="mk-com-stat-icon"><i class="fa fa-layer-group"></i></span>
+            <div class="mk-com-stat-value">@shownCount</div>
+            <div class="mk-com-stat-label">@L["CommunitiesStatShown"]</div>
+        </article>
+        <article class="mk-com-stat-card">
+            <span class="mk-com-stat-icon mk-com-stat-icon--public"><i class="fa fa-globe"></i></span>
+            <div class="mk-com-stat-value">@publicCount</div>
+            <div class="mk-com-stat-label">@L["CommunitiesStatPublic"]</div>
+        </article>
+        <article class="mk-com-stat-card">
+            <span class="mk-com-stat-icon mk-com-stat-icon--private"><i class="fa fa-lock"></i></span>
+            <div class="mk-com-stat-value">@privateCount</div>
+            <div class="mk-com-stat-label">@L["CommunitiesStatPrivate"]</div>
+        </article>
+        <article class="mk-com-stat-card">
+            <span class="mk-com-stat-icon mk-com-stat-icon--joined"><i class="fa fa-check-circle"></i></span>
+            <div class="mk-com-stat-value">@joinedCount</div>
+            <div class="mk-com-stat-label">@L["CommunitiesStatJoined"]</div>
+        </article>
     </div>
 
-    <form method="get" class="mk-community-filters mk-card p-3 mb-4">
-        <div class="row g-2 align-items-end">
-            <div class="col-md-4">
-                <label class="form-label" for="Filter">@L["Search"]</label>
+    <form method="get" class="mk-com-filters">
+        <div class="mk-com-filters-grid">
+            <div class="mk-com-filter-field mk-com-filter-field--search">
+                <label class="mk-com-filter-label" for="Filter"><i class="fa fa-search"></i>@L["Search"]</label>
                 <input type="text" id="Filter" name="Filter" value="@Model.Filter" class="form-control" placeholder="@L["Search"]" />
             </div>
-            <div class="col-md-3">
-                <label class="form-label" for="CourseId">@L["Course"]</label>
+            <div class="mk-com-filter-field">
+                <label class="mk-com-filter-label" for="CourseId"><i class="fa fa-graduation-cap"></i>@L["Course"]</label>
                 <select id="CourseId" name="CourseId" asp-items="Model.Courses" class="form-select"></select>
             </div>
-            <div class="col-md-2">
-                <label class="form-label" for="Visibility">@L["FilterByVisibility"]</label>
+            <div class="mk-com-filter-field">
+                <label class="mk-com-filter-label" for="Visibility"><i class="fa fa-eye"></i>@L["FilterByVisibility"]</label>
                 <select id="Visibility" name="Visibility" class="form-select">
                     <option value="" selected="@(string.IsNullOrEmpty(Model.Visibility))">@L["AllCourses"]</option>
                     <option value="public" selected="@(Model.Visibility == "public")">@L["Public"]</option>
                     <option value="private" selected="@(Model.Visibility == "private")">@L["Private"]</option>
                 </select>
             </div>
-            <div class="col-md-2">
-                <div class="form-check mt-4">
+            <div class="mk-com-filter-field mk-com-filter-field--check">
+                <div class="form-check">
                     <input class="form-check-input" type="checkbox" id="JoinedOnly" name="JoinedOnly" value="true" checked="@Model.JoinedOnly" />
                     <label class="form-check-label" for="JoinedOnly">@L["JoinedOnly"]</label>
                 </div>
             </div>
-            <div class="col-md-1">
-                <button type="submit" class="btn btn-primary w-100"><i class="fa fa-search"></i></button>
+            <div class="mk-com-filter-field mk-com-filter-field--submit">
+                <button type="submit" class="btn btn-primary mk-com-filter-submit">
+                    <i class="fa fa-search me-1"></i>@L["Search"]
+                </button>
             </div>
         </div>
     </form>
 
     @if (!Model.Communities.Any())
     {
-        <div class="mk-empty mk-card p-5 text-center">
-            <div class="mk-empty-icon mb-2"><i class="fa fa-users"></i></div>
-            <div>@L["NoCommunitiesFound"]</div>
+        <div class="mk-com-empty">
+            <div class="mk-com-empty-icon"><i class="fa fa-users"></i></div>
+            <div class="mk-com-empty-title">@L["NoCommunitiesFound"]</div>
         </div>
     }
     else
     {
-        <div class="row g-3">
+        <div class="mk-com-grid">
             @foreach (var community in Model.Communities)
             {
-                <div class="col-lg-4 col-md-6">
-                    <div class="mk-community-card @(community.IsMember && !community.CanManage ? "mk-community-card-joined" : "")">
-                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                            <h5 class="mb-0"><a href="/Communities/Detail?id=@community.Id">@community.Name</a></h5>
-                            <span class="mk-meta-pill @(community.IsPublic ? "" : "mk-meta-pill-private")">
-                                @(community.IsPublic ? L["Public"].Value : L["Private"].Value)
-                            </span>
-                        </div>
-                        <p class="mk-muted">@community.Description</p>
-                        <div class="d-flex flex-wrap gap-2 mb-3">
-                            @if (!string.IsNullOrWhiteSpace(community.CourseName))
+                var cardClass = "mk-com-card";
+                if (community.IsMember && !community.CanManage)
+                {
+                    cardClass += " mk-com-card--joined";
+                }
+                else if (community.IsPublic)
+                {
+                    cardClass += " mk-com-card--public";
+                }
+                else
+                {
+                    cardClass += " mk-com-card--private";
+                }
+
+                <article class="@cardClass">
+                    <div class="mk-com-card-header">
+                        <h2 class="mk-com-card-title">
+                            <a href="/Communities/Detail?id=@community.Id">@community.Name</a>
+                        </h2>
+                        <span class="mk-com-badge @(community.IsPublic ? "mk-com-badge--public" : "mk-com-badge--private")">
+                            @if (community.IsPublic)
                             {
-                                <span class="mk-course-pill"><i class="fa fa-graduation-cap"></i>@community.CourseName</span>
+                                <i class="fa fa-globe"></i>
                             }
-                            <span class="mk-meta-pill"><i class="fa fa-users"></i>@community.MemberCount @L["Members"]</span>
-                            @if (community.IsMember && !community.CanManage)
+                            else
                             {
-                                <span class="mk-badge"><i class="fa fa-check"></i>@L["Joined"]</span>
+                                <i class="fa fa-lock"></i>
                             }
-                            @if (community.HasPendingJoinRequest)
-                            {
-                                <span class="mk-badge"><i class="fa fa-clock"></i>@L["RequestPending"]</span>
-                            }
-                        </div>
-                        <div class="d-flex flex-wrap gap-2">
-                            <a class="btn btn-sm btn-outline-primary" href="/Communities/Detail?id=@community.Id">
-                                @((community.IsMember || community.CanManage) ? L["OpenCommunity"].Value : L["ViewCommunity"].Value)
-                            </a>
-                            @if (community.CanEdit)
-                            {
-                                <button type="button"
-                                        class="btn btn-sm btn-outline-secondary edit-community-button"
-                                        data-community-id="@community.Id"
-                                        data-community-name="@community.Name"
-                                        data-community-description="@community.Description"
-                                        data-community-course-id="@community.CourseId"
-                                        data-community-rules="@community.Rules"
-                                        data-community-is-public="@(community.IsPublic ? "true" : "false")">
-                                    @L["Edit"]
-                                </button>
-                            }
-                            @if (community.CanDelete)
-                            {
-                                <button type="button"
-                                        class="btn btn-sm btn-outline-danger delete-community-button"
-                                        data-community-id="@community.Id"
-                                        data-community-name="@community.Name">
-                                    @L["Delete"]
-                                </button>
-                            }
-                            @if (!community.CanManage && community.IsMember)
-                            {
-                                @if (community.CanLeave && await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Communities.Join))
-                                {
-                                    <button type="button"
-                                            class="btn btn-sm btn-outline-secondary leave-community-button"
-                                            data-community-id="@community.Id">
-                                        @L["LeaveCommunity"]
-                                    </button>
-                                }
-                                else if (community.IsOwner)
-                                {
-                                    <button type="button"
-                                            class="btn btn-sm btn-outline-secondary"
-                                            disabled
-                                            title="@L["CommunityOwnerCannotLeave"]">
-                                        @L["LeaveCommunity"]
-                                    </button>
-                                }
-                            }
-                            else if (community.CanJoin && await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Communities.Join))
-                            {
-                                <button type="button"
-                                        class="btn btn-sm btn-primary join-community-button"
-                                        data-community-id="@community.Id"
-                                        data-is-public="@community.IsPublic.ToString().ToLower()">
-                                    @(community.IsPublic ? L["JoinCommunity"].Value : L["RequestToJoin"].Value)
-                                </button>
-                            }
-                            else if (community.HasPendingJoinRequest)
-                            {
-                                <button type="button" class="btn btn-sm btn-outline-secondary" disabled>
-                                    @L["RequestPending"]
-                                </button>
-                            }
-                        </div>
+                            @(community.IsPublic ? L["Public"].Value : L["Private"].Value)
+                        </span>
                     </div>
-                </div>
+
+                    @if (!string.IsNullOrWhiteSpace(community.Description))
+                    {
+                        <p class="mk-com-card-desc">@community.Description</p>
+                    }
+
+                    <div class="mk-com-meta">
+                        @if (!string.IsNullOrWhiteSpace(community.CourseName))
+                        {
+                            <span class="mk-com-meta-pill mk-com-meta-pill--course"><i class="fa fa-graduation-cap"></i>@community.CourseName</span>
+                        }
+                        <span class="mk-com-meta-pill"><i class="fa fa-users"></i>@community.MemberCount @L["Members"]</span>
+                        @if (community.IsMember && !community.CanManage)
+                        {
+                            <span class="mk-com-meta-pill mk-com-meta-pill--joined"><i class="fa fa-check"></i>@L["Joined"]</span>
+                        }
+                        @if (community.HasPendingJoinRequest)
+                        {
+                            <span class="mk-com-meta-pill mk-com-meta-pill--pending"><i class="fa fa-clock"></i>@L["RequestPending"]</span>
+                        }
+                    </div>
+
+                    <div class="mk-com-actions">
+                        <a class="btn btn-sm btn-outline-primary" href="/Communities/Detail?id=@community.Id">
+                            @((community.IsMember || community.CanManage) ? L["OpenCommunity"].Value : L["ViewCommunity"].Value)
+                        </a>
+                        @if (community.CanEdit)
+                        {
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-secondary edit-community-button"
+                                    data-community-id="@community.Id"
+                                    data-community-name="@community.Name"
+                                    data-community-description="@community.Description"
+                                    data-community-course-id="@community.CourseId"
+                                    data-community-rules="@community.Rules"
+                                    data-community-is-public="@(community.IsPublic ? "true" : "false")">
+                                @L["Edit"]
+                            </button>
+                        }
+                        @if (community.CanDelete)
+                        {
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-danger delete-community-button"
+                                    data-community-id="@community.Id"
+                                    data-community-name="@community.Name">
+                                @L["Delete"]
+                            </button>
+                        }
+                        @if (!community.CanManage && community.IsMember)
+                        {
+                            @if (community.CanLeave && canJoin)
+                            {
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-secondary leave-community-button"
+                                        data-community-id="@community.Id">
+                                    @L["LeaveCommunity"]
+                                </button>
+                            }
+                            else if (community.IsOwner)
+                            {
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-secondary"
+                                        disabled
+                                        title="@L["CommunityOwnerCannotLeave"]">
+                                    @L["LeaveCommunity"]
+                                </button>
+                            }
+                        }
+                        else if (community.CanJoin && canJoin)
+                        {
+                            <button type="button"
+                                    class="btn btn-sm btn-primary join-community-button"
+                                    data-community-id="@community.Id"
+                                    data-is-public="@community.IsPublic.ToString().ToLower()">
+                                @(community.IsPublic ? L["JoinCommunity"].Value : L["RequestToJoin"].Value)
+                            </button>
+                        }
+                        else if (community.HasPendingJoinRequest)
+                        {
+                            <button type="button" class="btn btn-sm btn-outline-secondary" disabled>
+                                @L["RequestPending"]
+                            </button>
+                        }
+                    </div>
+                </article>
             }
         </div>
     }
