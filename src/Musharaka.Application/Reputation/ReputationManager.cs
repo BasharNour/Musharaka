@@ -69,7 +69,12 @@ public class ReputationManager : ITransientDependency
             return;
         }
 
-        await EnsureReputationAsync(userId);
+        if (await HasBadgeAsync(userId, BadgeType.FirstQuestion))
+        {
+            return;
+        }
+
+        await AddScoreAsync(userId, 2);
         await AwardBadgeAsync(userId, BadgeType.FirstQuestion);
     }
 
@@ -80,7 +85,12 @@ public class ReputationManager : ITransientDependency
             return;
         }
 
-        await EnsureReputationAsync(userId);
+        if (await HasBadgeAsync(userId, BadgeType.FirstAnswer))
+        {
+            return;
+        }
+
+        await AddScoreAsync(userId, 5);
         await AwardBadgeAsync(userId, BadgeType.FirstAnswer);
     }
 
@@ -183,6 +193,13 @@ public class ReputationManager : ITransientDependency
         await _reputationRepository.UpdateAsync(reputation);
     }
 
+    private async Task<bool> HasBadgeAsync(Guid userId, BadgeType badgeType)
+    {
+        return await _badgeRepository.AnyAsync(x =>
+            x.UserId == userId &&
+            x.BadgeType == badgeType);
+    }
+
     private async Task AwardBadgeAsync(Guid userId, BadgeType badgeType)
     {
         if (await IsAdminUserAsync(userId))
@@ -190,11 +207,7 @@ public class ReputationManager : ITransientDependency
             return;
         }
 
-        var exists = await _badgeRepository.AnyAsync(x =>
-            x.UserId == userId &&
-            x.BadgeType == badgeType);
-
-        if (exists)
+        if (await HasBadgeAsync(userId, badgeType))
         {
             return;
         }

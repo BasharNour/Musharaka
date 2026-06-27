@@ -99,15 +99,16 @@ public class AiAssistantAppService : ApplicationService, IAiAssistantAppService
 
         if (MatchesAny(normalized, "badge", "badges"))
         {
-            return "Badges recognize milestones on Musharaka — like asking your first question, posting your first answer, or getting an answer accepted.\n\n" +
+            return "Badges recognize milestones on Musharaka — like your first question, first answer, joining a community, or completing a challenge.\n\n" +
+                   "Badges and reputation points are related but separate: some badges mark activity and do not add points. " +
                    "Visit the Reputation page to see badges you have earned and what you can work toward next.";
         }
 
         if (MatchesAny(normalized, "reputation", "rep score", "points", "score", "ranking", "rank"))
         {
             return "Reputation reflects helpful participation on Musharaka.\n\n" +
-                   "You earn points by asking clear questions, giving useful answers, and receiving upvotes. " +
-                   "Accepted answers boost your score further. Open the Reputation page to track your progress and badges.";
+                   "You earn points when you ask your first question (+2 once), write your first answer (+5 once), receive upvotes on your content, or have an answer accepted (+15). " +
+                   "Badges are milestones and may not always add reputation points. Open the Reputation page to track your score and badges.";
         }
 
         if (MatchesAny(normalized, "channel", "channels", "announcement", "announcements") ||

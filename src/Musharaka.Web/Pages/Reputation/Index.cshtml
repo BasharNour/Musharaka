@@ -1,125 +1,149 @@
-@page
-
-@using Microsoft.Extensions.Localization
-
-@using Musharaka.Localization
-
-@using Musharaka.Web.Pages.Reputation
-
-@model IndexModel
-
-@inject IStringLocalizer<MusharakaResource> L
-
-@{
-    var score = Model.Reputation.Score;
-    var (rankTitle, nextRankAt, progressPercent) = score switch
-    {
-        >= 100 => (L["RankMaster"].Value, (int?)null, 100),
-        >= 75 => (L["RankExpert"].Value, 100, (int)((score - 75) * 100 / 25)),
-        >= 50 => (L["RankScholar"].Value, 75, (int)((score - 50) * 100 / 25)),
-        >= 25 => (L["RankLearner"].Value, 50, (int)((score - 25) * 100 / 25)),
-        _ => (L["RankNewcomer"].Value, 25, (int)(score * 100 / 25))
-    };
-}
-
-
-
-<div class="mk-page mk-student-page">
-
-    <div class="mk-page-header">
-
-        <div class="mk-page-header-text">
-
-            <h2>@L["Reputation"]</h2>
-
-            <p class="mk-page-subtitle">@L["ReputationPageSubtitle"]</p>
-
-        </div>
-
-    </div>
-
-
-
-    <div class="row g-3">
-
-        <div class="col-md-4">
-
-            <div class="mk-card p-4 text-center h-100">
-
-                <div class="mk-muted text-uppercase small mb-2">@L["ReputationScore"]</div>
-
-                <div class="mk-rep-score">@Model.Reputation.Score</div>
-
-                <div class="mk-rank-title mt-2">@rankTitle</div>
-
-                @if (nextRankAt.HasValue)
-
-                {
-
-                    <div class="mk-progress-wrap mt-3">
-
-                        <div class="mk-progress-label">@L["ProgressToNextRank", nextRankAt.Value]</div>
-
-                        <div class="progress mk-progress">
-
-                            <div class="progress-bar" style="width: @progressPercent%"></div>
-
-                        </div>
-
-                    </div>
-
-                }
-
-                <p class="mk-rep-explainer mt-3 mb-0">@L["ReputationExplainer"]</p>
-
-            </div>
-
-        </div>
-
-        <div class="col-md-8">
-
-            <div class="mk-card p-4 h-100">
-
-                <h5 class="fw-bold mb-3"><i class="fa fa-award me-2 text-warning"></i>@L["EarnedBadges"]</h5>
-
-                @if (Model.Reputation.Badges.Count == 0)
-
-                {
-
-                    <div class="mk-empty">
-
-                        <div class="mk-empty-icon"><i class="fa fa-award"></i></div>
-
-                        <div>@L["NoBadgesYet"]</div>
-
-                    </div>
-
-                }
-
-                else
-
-                {
-
-                    <div>
-
-                        @foreach (var badge in Model.Reputation.Badges)
-
-                        {
-
-                            <span class="mk-badge"><i class="fa fa-award"></i>@L[$"Enum:BadgeType.{(int)badge}"]</span>
-
-                        }
-
-                    </div>
-
-                }
-
-            </div>
-
-        </div>
-
-    </div>
-
-</div>
-
-
+@page
+@model Musharaka.Web.Pages.Reputation.IndexModel
+@using Microsoft.Extensions.Localization
+@using Musharaka.Certificates
+@using Musharaka.Localization
+@using Musharaka.Web.Menus
+@using Musharaka.Web.Pages.Reputation
+@using Volo.Abp.AspNetCore.Mvc.UI.Layout
+@inject IStringLocalizer<MusharakaResource> L
+@inject IPageLayout PageLayout
+@{
+    PageLayout.Content.Title = L["Menu:Reputation"].Value;
+    PageLayout.Content.MenuItemName = MusharakaMenus.Reputation;
+
+    var score = Model.Reputation.Score;
+    var (rankTitle, nextRankAt, progressPercent, nextRankName) = score switch
+    {
+        >= 100 => (L["RankMaster"].Value, (int?)null, 100, (string?)null),
+        >= 75 => (L["RankExpert"].Value, 100, (int)((score - 75) * 100 / 25), L["RankMaster"].Value),
+        >= 50 => (L["RankScholar"].Value, 75, (int)((score - 50) * 100 / 25), L["RankExpert"].Value),
+        >= 25 => (L["RankLearner"].Value, 50, (int)((score - 25) * 100 / 25), L["RankScholar"].Value),
+        _ => (L["RankNewcomer"].Value, 25, (int)(score * 100 / 25), L["RankLearner"].Value)
+    };
+
+    progressPercent = Math.Clamp(progressPercent, 0, 100);
+    var badgeCount = Model.Reputation.Badges.Count;
+
+    var reputationPointRules = new (string Icon, string Label, string Points, bool IsPenalty)[]
+    {
+        ("fa-circle-question", L["ReputationPointsFirstQuestion"].Value, "+2", false),
+        ("fa-reply", L["ReputationPointsFirstAnswer"].Value, "+5", false),
+        ("fa-circle-check", L["ReputationPointsAcceptedAnswer"].Value, "+15", false),
+        ("fa-arrow-up", L["ReputationPointsQuestionUpvote"].Value, "+5", false),
+        ("fa-thumbs-up", L["ReputationPointsAnswerUpvote"].Value, "+10", false),
+        ("fa-arrow-down", L["ReputationPointsDownvote"].Value, "-2", true)
+    };
+}
+
+@section styles {
+    <abp-style src="/Pages/Reputation/Index.css" />
+}
+
+<div class="mk-rep-workspace">
+
+    <section class="mk-rep-hero">
+        <div class="mk-rep-hero-inner">
+            <div class="mk-rep-hero-copy">
+                <span class="mk-rep-hero-tag"><i class="fa fa-star me-1"></i>@L["Reputation"]</span>
+                <h1 class="mk-rep-hero-title">@L["ReputationPageSubtitle"]</h1>
+                <p class="mk-rep-hero-subtitle">@L["ReputationExplainer"]</p>
+            </div>
+            <div class="mk-rep-hero-score">
+                <div class="mk-rep-hero-score-label">@L["ReputationScore"]</div>
+                <div class="mk-rep-hero-score-value">@score</div>
+                <span class="mk-rep-rank-pill"><i class="fa fa-medal me-1"></i>@rankTitle</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="mk-rep-grid">
+
+        <section class="mk-rep-panel mk-rep-score-panel">
+            <div class="mk-rep-panel-header">
+                <h2 class="mk-rep-panel-title"><i class="fa fa-chart-line"></i>@L["ReputationScore"]</h2>
+            </div>
+
+            <div class="mk-rep-score-display">
+                <div class="mk-rep-score-number">@score</div>
+                <div class="mk-rep-score-rank">@rankTitle</div>
+            </div>
+
+            @if (nextRankAt.HasValue && nextRankName != null)
+            {
+                <div class="mk-rep-progress-block">
+                    <div class="mk-rep-progress-meta">
+                        <span class="mk-rep-progress-score">@L["ReputationProgressScore", score, nextRankAt.Value]</span>
+                        <span class="mk-rep-progress-percent">@L["ReputationProgressPercent", progressPercent, nextRankName]</span>
+                    </div>
+                    <div class="mk-rep-progress-track@(progressPercent == 0 ? " mk-rep-progress-track--empty" : "")"
+                         role="progressbar"
+                         aria-valuenow="@progressPercent"
+                         aria-valuemin="0"
+                         aria-valuemax="100"
+                         aria-label="@L["ReputationProgressPercent", progressPercent, nextRankName]">
+                        <div class="mk-rep-progress-fill" style="width: @progressPercent%"></div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="mk-rep-max-rank">
+                    <i class="fa fa-crown"></i>
+                    <span>@L["ReputationMaxRank"]</span>
+                </div>
+            }
+
+            <div class="mk-rep-points-guide">
+                <h3 class="mk-rep-points-title"><i class="fa fa-lightbulb"></i>@L["ReputationPointsGuideTitle"]</h3>
+                <ul class="mk-rep-points-list">
+                    @foreach (var rule in reputationPointRules)
+                    {
+                        <li class="mk-rep-points-item">
+                            <span class="mk-rep-points-label">
+                                <i class="fa @rule.Icon"></i>@rule.Label
+                            </span>
+                            <span class="mk-rep-points-value@(rule.IsPenalty ? " mk-rep-points-value--penalty" : "")">@rule.Points</span>
+                        </li>
+                    }
+                </ul>
+                <p class="mk-rep-points-note"><i class="fa fa-info-circle"></i>@L["ReputationPointsBadgeNote"]</p>
+            </div>
+
+            <p class="mk-rep-explainer">@L["ReputationExplainer"]</p>
+        </section>
+
+        <section class="mk-rep-panel mk-rep-badges-panel">
+            <div class="mk-rep-panel-header">
+                <h2 class="mk-rep-panel-title"><i class="fa fa-award"></i>@L["EarnedBadges"]</h2>
+                @if (badgeCount > 0)
+                {
+                    <span class="mk-rep-badge-count">@badgeCount @L["BadgesEarned"]</span>
+                }
+            </div>
+
+            @if (badgeCount == 0)
+            {
+                <div class="mk-rep-empty">
+                    <div class="mk-rep-empty-icon"><i class="fa fa-award"></i></div>
+                    <div class="mk-rep-empty-title">@L["NoBadgesYet"]</div>
+                    <p class="mk-rep-empty-hint">@L["ReputationEmptyBadgesHint"]</p>
+                </div>
+            }
+            else
+            {
+                <div class="mk-rep-badge-grid">
+                    @foreach (var badge in Model.Reputation.Badges)
+                    {
+                        var badgeInfo = BadgeCatalog.Get(badge);
+                        <article class="mk-rep-badge-card" style="--mk-rep-badge-color: @badgeInfo.Color">
+                            <span class="mk-rep-badge-icon"><i class="fa @badgeInfo.Icon"></i></span>
+                            <span class="mk-rep-badge-name">@L[$"Enum:BadgeType.{(int)badge}"]</span>
+                        </article>
+                    }
+                </div>
+            }
+        </section>
+
+    </div>
+</div>
