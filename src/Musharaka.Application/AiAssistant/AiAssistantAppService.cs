@@ -41,58 +41,165 @@ public class AiAssistantAppService : ApplicationService, IAiAssistantAppService
 
     private static string BuildReply(string prompt)
     {
-        var normalized = prompt.ToLowerInvariant();
+        var normalized = NormalizePrompt(prompt);
 
-        if (normalized.Contains("reputation") || normalized.Contains("badge"))
+        if (string.IsNullOrWhiteSpace(normalized))
         {
-            return "[Rule-based assistant] Reputation grows when you ask helpful questions, provide useful answers, and receive upvotes. " +
-                   "Badges recognize milestones like your first question, first answer, and accepted answers. " +
-                   "Visit the Reputation page to track your progress.";
+            return BuildFallbackReply();
         }
 
-        if (normalized.Contains("question") || normalized.Contains("ask"))
+        if (MatchesAny(normalized, "hi", "hello", "hey", "good morning", "good afternoon", "good evening"))
         {
-            return "[Rule-based assistant] A good question includes a clear title, enough context in the body, the relevant course, and tags. " +
-                   "Search existing questions first, then use the New Question button on the Questions page.";
+            return "Hello! I'm Musharaka's built-in guide. Ask me about questions, tags, courses, reputation, communities, challenges, certificates, or anything else on the platform.";
         }
 
-        if (normalized.Contains("answer") || normalized.Contains("helpful"))
+        if (MatchesAny(normalized, "thanks", "thank you", "thx", "appreciate"))
         {
-            return "[Rule-based assistant] Helpful answers explain the concept step by step, include examples when possible, and stay focused on the question. " +
-                   "Upvotes and accepted answers boost your reputation.";
+            return "You're welcome! If you have another question about Musharaka, just ask — or try one of the suggested prompts.";
         }
 
-        if (normalized.Contains("channel") || normalized.Contains("post"))
+        if (MatchesAny(normalized, "okay", "ok", "got it", "understood", "cool", "great"))
         {
-            return "[Rule-based assistant] Each study community has channels like #general, #announcements, and #resources. " +
-                   "Join a community, pick a channel from the left sidebar, and read or post updates. Announcement channels are read-only for members.";
+            return "Glad that helped! Feel free to ask another question whenever you need guidance on Musharaka.";
         }
 
-        if (normalized.Contains("community") || normalized.Contains("join") || normalized.Contains("private"))
+        if (MatchesAny(normalized, "bye", "goodbye", "see you"))
         {
-            return "[Rule-based assistant] Study communities let students collaborate around a course or topic. " +
-                   "Browse Communities, open one that fits your interests, and click Join. Private communities require a join code from the community owner.";
+            return "Goodbye! Come back anytime you need help navigating Musharaka.";
         }
 
-        if (normalized.Contains("challenge"))
+        if (MatchesAny(normalized, "tag", "tags", "topic", "topics", "label", "labels"))
         {
-            return "[Rule-based assistant] Challenges are time-bound activities where you compete on reputation-related scores. " +
-                   "Open Challenges to see active events, join the leaderboard, and track whether you reached the target score.";
+            return "Tags help classmates find your question by topic (for example: algorithms, databases, or midterm).\n\n" +
+                   "When you create or edit a question, use the Tags field to select one or more tags. Hold Ctrl (or Cmd on Mac) to select multiple tags.\n\n" +
+                   "Browse the Tags page to explore topics, or filter questions on the Questions page by tag. " +
+                   "Admins can create new tags from the Tags page.";
         }
 
-        if (normalized.Contains("certificate"))
+        if (MatchesAny(normalized, "course", "courses", "class", "classes", "subject", "subjects"))
         {
-            return "[Rule-based assistant] Certificates are awarded when you reach at least 50 reputation points and contribute at least 3 answers. " +
-                   "Joining a study community adds Community Builder recognition to your certificate. Visit the Certificates page to check eligibility.";
+            return "Courses organize questions and resources by subject.\n\n" +
+                   "Open Courses to browse the catalog, view course resources, and find academic discussions linked to each course. " +
+                   "When you ask a question, select the course it belongs to so others can find it in the right context.";
         }
 
-        if (normalized.Contains("vote") || normalized.Contains("upvote"))
+        if (MatchesAny(normalized, "comment", "comments", "discussion", "discussions", "thread", "threads", "reply", "replies"))
         {
-            return "[Rule-based assistant] Use upvotes to highlight helpful questions and answers. You cannot vote on your own content. " +
-                   "Voting helps the best content rise to the top for everyone.";
+            return "Comments let you discuss questions and answers in more detail.\n\n" +
+                   "On a question's detail page, you can add comments under the question or under individual answers. " +
+                   "Keep comments focused and respectful — they help clarify ideas without needing a full new answer.";
         }
 
-        return "[Rule-based assistant] I provide guided help about Musharaka features — not live AI. " +
-               "Try one of the suggested prompts or ask about questions, answers, reputation, communities, channels, challenges, or certificates.";
+        if (MatchesAny(normalized, "vote", "votes", "upvote", "upvotes", "downvote", "downvotes", "voting"))
+        {
+            return "Voting highlights helpful content for everyone.\n\n" +
+                   "Use upvotes on questions and answers you find useful. You cannot vote on your own content. " +
+                   "Votes help the best explanations rise to the top and contribute to reputation over time.";
+        }
+
+        if (MatchesAny(normalized, "badge", "badges"))
+        {
+            return "Badges recognize milestones on Musharaka — like asking your first question, posting your first answer, or getting an answer accepted.\n\n" +
+                   "Visit the Reputation page to see badges you have earned and what you can work toward next.";
+        }
+
+        if (MatchesAny(normalized, "reputation", "rep score", "points", "score", "ranking", "rank"))
+        {
+            return "Reputation reflects helpful participation on Musharaka.\n\n" +
+                   "You earn points by asking clear questions, giving useful answers, and receiving upvotes. " +
+                   "Accepted answers boost your score further. Open the Reputation page to track your progress and badges.";
+        }
+
+        if (MatchesAny(normalized, "channel", "channels", "announcement", "announcements") ||
+            (MatchesAny(normalized, "post", "posts") && MatchesAny(normalized, "community", "communities", "channel")))
+        {
+            return "Community channels organize conversations inside a study community.\n\n" +
+                   "After joining a community, pick a channel from the sidebar — such as general, announcements, questions, or resources. " +
+                   "Read posts and share updates in the appropriate channel. Announcement channels are often read-only for regular members.";
+        }
+
+        if (MatchesAny(normalized, "community", "communities", "join community", "study group", "study groups") ||
+            (MatchesAny(normalized, "join", "private", "public") && MatchesAny(normalized, "community", "communities")))
+        {
+            return "Study communities are groups where students collaborate around a course or topic.\n\n" +
+                   "Go to Communities, open one that interests you, and click Join. Public communities let you join directly. " +
+                   "Private communities use join requests — submit a request and wait for the owner or admin to approve it.\n\n" +
+                   "Inside a community you can use channels, read posts, and see related course content when a course is linked.";
+        }
+
+        if (MatchesAny(normalized, "question", "questions", "ask", "asking", "new question", "post question"))
+        {
+            return "A good question helps others help you quickly.\n\n" +
+                   "Include a clear title, enough context in the body, the relevant course, and useful tags. " +
+                   "Search existing questions first to avoid duplicates, then use New Question on the Questions page.";
+        }
+
+        if (MatchesAny(normalized, "answer", "answers", "helpful answer", "accepted", "accept answer"))
+        {
+            return "Helpful answers explain concepts step by step, use examples when possible, and stay focused on the question.\n\n" +
+                   "The question author can mark one answer as accepted when it solves the problem. " +
+                   "Upvotes and accepted answers both improve your reputation.";
+        }
+
+        if (MatchesAny(normalized, "challenge", "challenges", "leaderboard", "compete", "competition"))
+        {
+            return "Challenges are time-bound activities where you compete on reputation-related scores.\n\n" +
+                   "Open Challenges to see active events, join the leaderboard, and track your progress toward the target score.";
+        }
+
+        if (MatchesAny(normalized, "certificate", "certificates", "eligibility", "print certificate"))
+        {
+            return "Certificates recognize sustained contribution on Musharaka.\n\n" +
+                   "You typically need enough reputation points and a minimum number of answers to qualify. " +
+                   "Joining a study community can add Community Builder recognition. Visit the Certificates page to check your eligibility and print your certificate.";
+        }
+
+        if (MatchesAny(normalized, "profile", "my profile", "account", "username", "user page"))
+        {
+            return "Your profile shows your activity and public information on Musharaka.\n\n" +
+                   "Open Profile from the menu to review your details and see how you appear to other students on the platform.";
+        }
+
+        if (MatchesAny(normalized, "admin", "dashboard", "admin dashboard", "statistics", "stats", "manage platform"))
+        {
+            return "The admin dashboard gives platform managers an overview of activity — questions, answers, courses, communities, and more.\n\n" +
+                   "If you have admin access, open Admin Dashboard from the menu. Regular students use the main pages like Questions, Courses, and Communities for day-to-day work.";
+        }
+
+        if (MatchesAny(normalized, "search", "filter", "filtering", "find", "browse", "sort", "lookup"))
+        {
+            return "Musharaka makes it easy to find content:\n\n" +
+                   "On Questions, filter by course or tag. On Courses, use search to browse the catalog. " +
+                   "On Communities, filter by visibility or course. On Tags, explore topics and jump to related questions.";
+        }
+
+        return BuildFallbackReply();
+    }
+
+    private static string BuildFallbackReply()
+    {
+        return "I'm Musharaka's built-in guide — not external AI — but I can help with platform features.\n\n" +
+               "Try asking about: questions, tags, courses, answers, comments, votes, reputation, badges, " +
+               "communities, channels, challenges, certificates, profile, search, or the admin dashboard.\n\n" +
+               "Examples: \"How do I add tags?\", \"How do I join a private community?\", or \"How does reputation work?\" " +
+               "You can also click a suggested prompt on the right.";
+    }
+
+    private static string NormalizePrompt(string prompt)
+    {
+        return prompt.Trim().ToLowerInvariant();
+    }
+
+    private static bool MatchesAny(string normalized, params string[] keywords)
+    {
+        foreach (var keyword in keywords)
+        {
+            if (normalized.Contains(keyword, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

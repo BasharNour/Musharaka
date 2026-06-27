@@ -9,47 +9,100 @@
 @{
     PageLayout.Content.Title = L["Menu:AiAssistant"].Value;
     PageLayout.Content.MenuItemName = MusharakaMenus.AiAssistant;
+
+    var capabilities = new (string Icon, string Label)[]
+    {
+        ("fa fa-question-circle", L["AiAssistantCapabilityQuestions"].Value),
+        ("fa fa-star", L["AiAssistantCapabilityReputation"].Value),
+        ("fa fa-comments", L["AiAssistantCapabilityAnswers"].Value),
+        ("fa fa-users", L["AiAssistantCapabilityCommunities"].Value),
+        ("fa fa-trophy", L["AiAssistantCapabilityChallenges"].Value),
+        ("fa fa-certificate", L["AiAssistantCapabilityCertificates"].Value),
+        ("fa fa-compass", L["AiAssistantCapabilityPlatformGuidance"].Value)
+    };
+}
+
+@section styles {
+    <abp-style src="/Pages/AiAssistant/Index.css" />
 }
 
 @section scripts {
     <abp-script src="/Pages/AiAssistant/Index.js" />
 }
 
-<div class="mk-page mk-student-page">
-    <div class="mk-page-header">
-        <div class="mk-page-header-text">
-            <h2>@L["AiAssistant"]</h2>
-            <p class="mk-page-subtitle">@L["AiAssistantPageSubtitle"]</p>
-            <p class="small mk-muted mb-0"><i class="fa fa-info-circle me-1"></i>@L["AiAssistantRuleBasedNotice"]</p>
-        </div>
-    </div>
+<div class="mk-ai-workspace">
 
-    <div class="row g-4">
+    <section class="mk-ai-hero">
+        <div class="mk-ai-hero-inner">
+            <div class="mk-ai-hero-copy">
+                <span class="mk-ai-hero-tag"><i class="fa fa-robot me-1"></i>@L["AiAssistant"]</span>
+                <h1 class="mk-ai-hero-title">@L["AiAssistantHeroTitle"]</h1>
+                <p class="mk-ai-hero-subtitle">@L["AiAssistantHeroSubtitle"]</p>
+                <p class="mk-ai-hero-notice">
+                    <i class="fa fa-info-circle"></i>
+                    @L["AiAssistantRuleBasedNotice"]
+                </p>
+            </div>
+            <div class="mk-ai-capabilities">
+                @foreach (var capability in capabilities)
+                {
+                    <div class="mk-ai-capability">
+                        <span class="mk-ai-capability-icon"><i class="@capability.Icon"></i></span>
+                        <span class="mk-ai-capability-label">@capability.Label</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <div class="row g-4 mk-ai-layout">
         <div class="col-lg-8">
-            <div class="mk-ai-chat mk-card p-4">
-                <div id="AiChatMessages" class="mk-ai-messages mb-3">
+            <div class="mk-ai-chat mk-ai-chat-panel">
+                <header class="mk-ai-chat-header">
+                    <div class="mk-ai-chat-header-main">
+                        <span class="mk-ai-chat-avatar"><i class="fa fa-robot"></i></span>
+                        <div>
+                            <h2 class="mk-ai-chat-title">@L["AiAssistant"]</h2>
+                            <span class="mk-ai-chat-status"><span class="mk-ai-chat-status-dot"></span>@L["AiAssistantPageSubtitle"]</span>
+                        </div>
+                    </div>
+                </header>
+
+                <div id="AiChatMessages" class="mk-ai-messages">
                     <div class="mk-ai-message mk-ai-message-bot">
                         @L["AiAssistantWelcome"]
                     </div>
                 </div>
-                <div class="input-group">
-                    <input type="text" id="AiPromptInput" class="form-control" placeholder="@L["AiAssistantPlaceholder"]" />
-                    <button type="button" class="btn btn-primary" id="AiSendButton">
+
+                <div class="mk-ai-composer">
+                    <input type="text"
+                           id="AiPromptInput"
+                           class="form-control mk-ai-composer-input"
+                           placeholder="@L["AiAssistantPlaceholder"]" />
+                    <button type="button" class="btn btn-primary mk-ai-composer-send" id="AiSendButton" aria-label="@L["AiAssistant"]">
                         <i class="fa fa-paper-plane"></i>
                     </button>
                 </div>
             </div>
         </div>
+
         <div class="col-lg-4">
-            <div class="mk-card p-4">
-                <h6 class="fw-bold mb-3">@L["SuggestedPrompts"]</h6>
-                <div class="d-flex flex-wrap gap-2" id="AiPromptChips">
+            <aside class="mk-ai-prompts-panel">
+                <header class="mk-ai-prompts-header">
+                    <h2 class="mk-ai-prompts-title"><i class="fa fa-wand-magic-sparkles"></i>@L["SuggestedPrompts"]</h2>
+                    <p class="mk-ai-prompts-desc">@L["QuickAiAssistantDesc"]</p>
+                </header>
+                <div class="mk-ai-prompts-list" id="AiPromptChips">
                     @foreach (var prompt in Model.SuggestedPrompts)
                     {
-                        <button type="button" class="btn btn-sm btn-outline-primary ai-prompt-chip">@prompt</button>
+                        <button type="button" class="ai-prompt-chip">
+                            <i class="fa fa-comment-dots"></i>
+                            <span>@prompt</span>
+                        </button>
                     }
                 </div>
-            </div>
+            </aside>
         </div>
     </div>
+
 </div>
