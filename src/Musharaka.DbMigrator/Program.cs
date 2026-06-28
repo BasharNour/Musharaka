@@ -39,6 +39,7 @@ class Program
                 config.AddJsonFile(Path.Combine(configPath, "appsettings.json"), optional: false, reloadOnChange: true);
                 config.AddJsonFile(Path.Combine(configPath, $"appsettings.{context.HostingEnvironment.EnvironmentName}.json"), optional: true);
                 config.AddJsonFile(Path.Combine(configPath, "appsettings.secrets.json"), optional: true);
+                config.AddEnvironmentVariables();
             })
             .AddAppSettingsSecretsJson()
             .ConfigureLogging((context, logging) => logging.ClearProviders())

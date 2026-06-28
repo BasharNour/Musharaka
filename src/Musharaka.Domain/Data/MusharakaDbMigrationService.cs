@@ -118,6 +118,10 @@ public class MusharakaDbMigrationService : ITransientDependency
                 MusharakaConsts.AdminEmailDefaultValue);
 
         var adminPassword = _configuration["Seed:AdminPassword"];
+        if (string.IsNullOrWhiteSpace(adminPassword))
+        {
+            adminPassword = Environment.GetEnvironmentVariable("MUSHARAKA_SEED_ADMIN_PASSWORD");
+        }
         if (!string.IsNullOrWhiteSpace(adminPassword))
         {
             seedContext.WithProperty(IdentityDataSeedContributor.AdminPasswordPropertyName, adminPassword);
