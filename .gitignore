@@ -281,3 +281,6 @@ src/Musharaka.Blazor.Server.Tiered/Logs/*
 # IdentityServer temp files
 tempkey.rsa
 tempkey.jwk
+
+# Local secrets (never commit credentials)
+**/appsettings.secrets.json
