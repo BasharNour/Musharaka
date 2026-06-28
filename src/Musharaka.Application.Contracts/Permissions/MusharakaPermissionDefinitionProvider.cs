@@ -11,11 +11,6 @@ public class MusharakaPermissionDefinitionProvider : PermissionDefinitionProvide
     {
         var myGroup = context.AddGroup(MusharakaPermissions.GroupName);
 
-        var booksPermission = myGroup.AddPermission(MusharakaPermissions.Books.Default, L("Permission:Books"));
-        booksPermission.AddChild(MusharakaPermissions.Books.Create, L("Permission:Books.Create"));
-        booksPermission.AddChild(MusharakaPermissions.Books.Edit, L("Permission:Books.Edit"));
-        booksPermission.AddChild(MusharakaPermissions.Books.Delete, L("Permission:Books.Delete"));
-
         var coursesPermission = myGroup.AddPermission(MusharakaPermissions.Courses.Default, L("Permission:Courses"));
         coursesPermission.AddChild(MusharakaPermissions.Courses.Create, L("Permission:Courses.Create"));
         coursesPermission.AddChild(MusharakaPermissions.Courses.Edit, L("Permission:Courses.Edit"));

@@ -47,18 +47,18 @@ public class IndexModel : MusharakaPageModel
 
     public async Task OnGetAsync()
     {
-        Tab = NormalizeTab(Tab);
         await LoadProfileAsync();
+        Tab = NormalizeTab(Tab, Profile.IsAdmin);
         SyncAccountInputFromProfile();
     }
 
     public async Task<IActionResult> OnPostUpdateAccountAsync()
     {
-        Tab = "account";
+        await LoadProfileAsync();
+        Tab = NormalizeTab("account", Profile.IsAdmin);
 
         try
         {
-            await LoadProfileAsync();
             AccountInput.Email = Profile.Email ?? string.Empty;
             await _accountProfileAppService.UpdateAsync(AccountInput);
             Alerts.Success(L["AccountSettingsSaved"].Value);
@@ -81,7 +81,8 @@ public class IndexModel : MusharakaPageModel
 
     public async Task<IActionResult> OnPostChangePasswordAsync()
     {
-        Tab = "security";
+        await LoadProfileAsync();
+        Tab = NormalizeTab("security", Profile.IsAdmin);
 
         if (string.IsNullOrWhiteSpace(PasswordInput.NewPassword) ||
             PasswordInput.NewPassword != ConfirmPassword)
@@ -126,9 +127,15 @@ public class IndexModel : MusharakaPageModel
         CanUpdateUserName = await _settingProvider.IsTrueAsync(IdentitySettingNames.User.IsUserNameUpdateEnabled);
     }
 
-    private static string NormalizeTab(string tab)
+    private static string NormalizeTab(string tab, bool isAdmin)
     {
-        tab = string.IsNullOrWhiteSpace(tab) ? "overview" : tab.ToLowerInvariant();
+        tab = string.IsNullOrWhiteSpace(tab) ? (isAdmin ? "account" : "overview") : tab.ToLowerInvariant();
+
+        if (isAdmin)
+        {
+            return tab is "account" or "security" ? tab : "account";
+        }
+
         return tab is "overview" or "badges" or "account" or "security" ? tab : "overview";
     }
 

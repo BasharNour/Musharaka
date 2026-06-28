@@ -122,10 +122,6 @@ public class MusharakaRolePermissionDataSeedContributor : IDataSeedContributor, 
     {
         var adminOnlyPermissions = new[]
         {
-            GroupName + ".Books",
-            GroupName + ".Books.Create",
-            GroupName + ".Books.Edit",
-            GroupName + ".Books.Delete",
             GroupName + ".Courses.Create",
             GroupName + ".Courses.Edit",
             GroupName + ".Courses.Delete",

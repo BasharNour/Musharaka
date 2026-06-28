@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Musharaka.Answers;
 using Musharaka.Comments;
+using Musharaka.Data;
 using Musharaka.Permissions;
 using Musharaka.Questions;
 using Musharaka.Reputation;
@@ -19,6 +20,7 @@ public class ProfileAppService : ApplicationService, IProfileAppService
 {
     private readonly ReputationManager _reputationManager;
     private readonly IIdentityUserRepository _identityUserRepository;
+    private readonly IdentityUserManager _userManager;
     private readonly IRepository<Question, Guid> _questionRepository;
     private readonly IRepository<Answer, Guid> _answerRepository;
     private readonly IRepository<Comment, Guid> _commentRepository;
@@ -26,12 +28,14 @@ public class ProfileAppService : ApplicationService, IProfileAppService
     public ProfileAppService(
         ReputationManager reputationManager,
         IIdentityUserRepository identityUserRepository,
+        IdentityUserManager userManager,
         IRepository<Question, Guid> questionRepository,
         IRepository<Answer, Guid> answerRepository,
         IRepository<Comment, Guid> commentRepository)
     {
         _reputationManager = reputationManager;
         _identityUserRepository = identityUserRepository;
+        _userManager = userManager;
         _questionRepository = questionRepository;
         _answerRepository = answerRepository;
         _commentRepository = commentRepository;
@@ -84,6 +88,7 @@ public class ProfileAppService : ApplicationService, IProfileAppService
             dto.ConcurrencyStamp = user.ConcurrencyStamp;
             dto.IsExternal = user.IsExternal;
             dto.HasPassword = user.PasswordHash != null;
+            dto.IsAdmin = await _userManager.IsInRoleAsync(user, StudentRoleDataSeeder.AdminRoleName);
         }
 
         return dto;

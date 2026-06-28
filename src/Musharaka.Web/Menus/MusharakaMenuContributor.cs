@@ -22,6 +22,30 @@ public class MusharakaMenuContributor : IMenuContributor
         {
             await ConfigureMainMenuAsync(context);
         }
+        else if (context.Menu.Name == StandardMenus.User)
+        {
+            ConfigureUserMenu(context);
+        }
+    }
+
+    private static void ConfigureUserMenu(MenuConfigurationContext context)
+    {
+        var l = context.GetLocalizer<MusharakaResource>();
+
+        var manageItem = context.Menu.GetMenuItemOrNull("Account.Manage");
+        if (manageItem != null)
+        {
+            manageItem.DisplayName = l["Menu:MyAccount"];
+            manageItem.Url = "/Profile";
+            manageItem.Target = null;
+            manageItem.RequirePermissions(MusharakaPermissions.Profile.Default);
+        }
+
+        context.Menu.TryRemoveMenuItem("Account.LinkedAccounts");
+        context.Menu.TryRemoveMenuItem("Account.SecurityLogs");
+        context.Menu.TryRemoveMenuItem("Account.AuthorityDelegation");
+        context.Menu.TryRemoveMenuItem("Account.Sessions");
+        context.Menu.TryRemoveMenuItem("Account.ExternalLogins");
     }
 
     private static async Task ConfigureMainMenuAsync(MenuConfigurationContext context)
@@ -149,23 +173,6 @@ public class MusharakaMenuContributor : IMenuContributor
                 order: 11
             ).RequirePermissions(MusharakaPermissions.Dashboard.Default)
         );
-
-        if (await context.IsGrantedAsync(MusharakaPermissions.Books.Default))
-        {
-            context.Menu.AddItem(
-                new ApplicationMenuItem(
-                    "BooksStore",
-                    l["Menu:Musharaka"],
-                    icon: "fa fa-book"
-                ).AddItem(
-                    new ApplicationMenuItem(
-                        "BooksStore.Books",
-                        l["Menu:Books"],
-                        url: "/Books"
-                    ).RequirePermissions(MusharakaPermissions.Books.Default)
-                )
-            );
-        }
 
         var administration = context.Menu.GetAdministration();
         administration.Order = 100;

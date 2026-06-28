@@ -15,6 +15,7 @@ using Musharaka.Permissions;
 using Musharaka.Web.Authorization;
 using Musharaka.Web.Menus;
 using Musharaka.Web.HealthChecks;
+using Musharaka.Web.Middleware;
 using Microsoft.OpenApi;
 using Volo.Abp;
 using Volo.Abp.Studio;
@@ -169,10 +170,6 @@ public class MusharakaWebModule : AbpModule
     {
         Configure<RazorPagesOptions>(options =>
         {
-            options.Conventions.AuthorizePage("/Books/Index", MusharakaPermissions.Books.Default);
-            options.Conventions.AuthorizePage("/Books/CreateModal", MusharakaPermissions.Books.Create);
-            options.Conventions.AuthorizePage("/Books/EditModal", MusharakaPermissions.Books.Edit);
-
             options.Conventions.AuthorizePage("/Questions/Index", MusharakaPermissions.Questions.Default);
             options.Conventions.AuthorizePage("/Questions/Detail", MusharakaPermissions.Questions.Default);
             options.Conventions.AuthorizePage("/Questions/CreateModal", MusharakaPermissions.Questions.Create);
@@ -200,7 +197,7 @@ public class MusharakaWebModule : AbpModule
 
             options.Conventions.AuthorizePage("/AiAssistant/Index", MusharakaPermissions.AiAssistant.Default);
             options.Conventions.AuthorizePage("/Certificates/Index", MusharakaPermissions.Certificates.Default);
-            options.Conventions.AuthorizePage("/Profile/Index", MusharakaPermissions.Profile.Default);
+            options.Conventions.AuthorizePage("/Profile", MusharakaPermissions.Profile.Default);
             options.Conventions.AuthorizePage("/Profile/User", MusharakaPermissions.Profile.Default);
             options.Conventions.AuthorizePage("/AdminDashboard/Index", MusharakaPermissions.Dashboard.Default);
         });
@@ -359,6 +356,7 @@ public class MusharakaWebModule : AbpModule
 
         app.UseCorrelationId();
         app.UseRouting();
+        app.UseMiddleware<AccountManageRedirectMiddleware>();
         app.MapAbpStaticAssets();
         app.UseAbpStudioLink();
         app.UseAbpSecurityHeaders();

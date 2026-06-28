@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using Volo.Abp.AuditLogging.EntityFrameworkCore;
 using Musharaka.Achievements;
 using Musharaka.Answers;
-using Musharaka.Books;
 using Musharaka.Challenges;
 using Musharaka.Comments;
 using Musharaka.Communities;
@@ -37,8 +36,6 @@ public class MusharakaDbContext :
     IIdentityDbContext
 {
     /* Add DbSet properties for your Aggregate Roots / Entities here. */
-
-    public DbSet<Book> Books { get; set; }
 
     public DbSet<Course> Courses { get; set; }
 
@@ -131,14 +128,6 @@ public class MusharakaDbContext :
         builder.ConfigureTenantManagement();
         builder.ConfigureBlobStoring();
         
-        builder.Entity<Book>(b =>
-        {
-            b.ToTable(MusharakaConsts.DbTablePrefix + "Books",
-                MusharakaConsts.DbSchema);
-            b.ConfigureByConvention(); //auto configure for the base class props
-            b.Property(x => x.Name).IsRequired().HasMaxLength(128);
-        });
-
         builder.Entity<Course>(b =>
         {
             b.ToTable(MusharakaConsts.DbTablePrefix + "Courses",

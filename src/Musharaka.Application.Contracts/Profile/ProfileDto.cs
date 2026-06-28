@@ -24,6 +24,8 @@ public class ProfileDto
 
     public bool HasPassword { get; set; }
 
+    public bool IsAdmin { get; set; }
+
     public int ReputationScore { get; set; }
 
     public List<BadgeType> Badges { get; set; } = new();

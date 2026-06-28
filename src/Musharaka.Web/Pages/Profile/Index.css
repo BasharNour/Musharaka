@@ -458,6 +458,14 @@
     border-color: #4338ca;
 }
 
+.mk-account-workspace--admin {
+    background: linear-gradient(165deg, #f8fafc 0%, #eef2ff 100%);
+}
+
+.mk-account-workspace--admin .mk-account-hero-inner {
+    grid-template-columns: 1fr;
+}
+
 @media (max-width: 992px) {
     .mk-account-workspace .mk-account-hero-inner {
         grid-template-columns: 1fr;

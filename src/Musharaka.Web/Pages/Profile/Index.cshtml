@@ -1,4 +1,4 @@
-@page
+@page "/Profile"
 @model Musharaka.Web.Pages.Profile.IndexModel
 @using Microsoft.Extensions.Localization
 @using Musharaka.Localization
@@ -13,6 +13,7 @@
     PageLayout.Content.MenuItemName = MusharakaMenus.Profile;
 
     var profile = Model.Profile;
+    var isAdmin = profile.IsAdmin;
     var initial = string.IsNullOrWhiteSpace(profile.UserName) ? "?" : profile.UserName.Substring(0, 1).ToUpperInvariant();
     var displayName = string.IsNullOrWhiteSpace(profile.Name) ? profile.UserName : $"{profile.Name} {profile.Surname}".Trim();
     var score = profile.ReputationScore;
@@ -25,8 +26,12 @@
         _ => (L["RankNewcomer"].Value, 25, (int)(score * 100 / 25), L["RankLearner"].Value)
     };
     progressPercent = Math.Clamp(progressPercent, 0, 100);
-    var activeTab = string.IsNullOrWhiteSpace(Model.Tab) ? "overview" : Model.Tab.ToLowerInvariant();
-    if (activeTab is not ("overview" or "badges" or "account" or "security"))
+    var activeTab = string.IsNullOrWhiteSpace(Model.Tab) ? (isAdmin ? "account" : "overview") : Model.Tab.ToLowerInvariant();
+    if (isAdmin)
+    {
+        activeTab = activeTab is "account" or "security" ? activeTab : "account";
+    }
+    else if (activeTab is not ("overview" or "badges" or "account" or "security"))
     {
         activeTab = "overview";
     }
@@ -49,7 +54,7 @@
     <abp-script src="/Pages/Profile/Index.js" />
 }
 
-<div class="mk-account-workspace" data-active-tab="@activeTab">
+<div class="mk-account-workspace@(isAdmin ? " mk-account-workspace--admin" : "")" data-active-tab="@activeTab" data-is-admin="@(isAdmin ? "true" : "false")">
 
     <section class="mk-account-hero">
         <div class="mk-account-hero-inner">
@@ -65,37 +70,43 @@
                     }
                 </div>
             </div>
-            <div class="mk-account-hero-rep">
-                <div class="mk-account-rep-score">@score</div>
-                <div class="mk-account-rep-label">@L["ReputationScore"]</div>
-                <span class="mk-account-rank-pill"><i class="fa fa-medal me-1"></i>@rankTitle</span>
-                @if (nextRankAt.HasValue && nextRankName != null)
-                {
-                    <div class="mk-account-progress">
-                        <div class="mk-account-progress-meta">
-                            <span>@L["ReputationProgressScore", score, nextRankAt.Value]</span>
-                            <span>@L["ReputationProgressPercent", progressPercent, nextRankName]</span>
+            @if (!isAdmin)
+            {
+                <div class="mk-account-hero-rep">
+                    <div class="mk-account-rep-score">@score</div>
+                    <div class="mk-account-rep-label">@L["ReputationScore"]</div>
+                    <span class="mk-account-rank-pill"><i class="fa fa-medal me-1"></i>@rankTitle</span>
+                    @if (nextRankAt.HasValue && nextRankName != null)
+                    {
+                        <div class="mk-account-progress">
+                            <div class="mk-account-progress-meta">
+                                <span>@L["ReputationProgressScore", score, nextRankAt.Value]</span>
+                                <span>@L["ReputationProgressPercent", progressPercent, nextRankName]</span>
+                            </div>
+                            <div class="mk-account-progress-track" role="progressbar" aria-valuenow="@progressPercent" aria-valuemin="0" aria-valuemax="100">
+                                <div class="mk-account-progress-fill" style="width: @progressPercent%"></div>
+                            </div>
                         </div>
-                        <div class="mk-account-progress-track" role="progressbar" aria-valuenow="@progressPercent" aria-valuemin="0" aria-valuemax="100">
-                            <div class="mk-account-progress-fill" style="width: @progressPercent%"></div>
-                        </div>
-                    </div>
-                }
-                else
-                {
-                    <div class="mk-account-max-rank"><i class="fa fa-crown me-1"></i>@L["ReputationMaxRank"]</div>
-                }
-            </div>
+                    }
+                    else
+                    {
+                        <div class="mk-account-max-rank"><i class="fa fa-crown me-1"></i>@L["ReputationMaxRank"]</div>
+                    }
+                </div>
+            }
         </div>
     </section>
 
     <nav class="mk-account-tabs" role="tablist" aria-label="@L["MyAccountTabs"]">
-        <button type="button" class="mk-account-tab@(activeTab == "overview" ? " is-active" : "")" data-tab="overview" role="tab" aria-selected="@(activeTab == "overview")">
-            <i class="fa fa-gauge-high"></i>@L["AccountTabOverview"]
-        </button>
-        <button type="button" class="mk-account-tab@(activeTab == "badges" ? " is-active" : "")" data-tab="badges" role="tab" aria-selected="@(activeTab == "badges")">
-            <i class="fa fa-award"></i>@L["AccountTabBadges"]
-        </button>
+        @if (!isAdmin)
+        {
+            <button type="button" class="mk-account-tab@(activeTab == "overview" ? " is-active" : "")" data-tab="overview" role="tab" aria-selected="@(activeTab == "overview")">
+                <i class="fa fa-gauge-high"></i>@L["AccountTabOverview"]
+            </button>
+            <button type="button" class="mk-account-tab@(activeTab == "badges" ? " is-active" : "")" data-tab="badges" role="tab" aria-selected="@(activeTab == "badges")">
+                <i class="fa fa-award"></i>@L["AccountTabBadges"]
+            </button>
+        }
         <button type="button" class="mk-account-tab@(activeTab == "account" ? " is-active" : "")" data-tab="account" role="tab" aria-selected="@(activeTab == "account")">
             <i class="fa fa-user-pen"></i>@L["AccountTabSettings"]
         </button>
@@ -106,7 +117,9 @@
 
     <div class="mk-account-panels">
 
-        <section class="mk-account-panel@(activeTab == "overview" ? " is-active" : "")" data-panel="overview" role="tabpanel">
+        @if (!isAdmin)
+        {
+            <section class="mk-account-panel@(activeTab == "overview" ? " is-active" : "")" data-panel="overview" role="tabpanel">
             <div class="mk-account-panel-grid">
                 <article class="mk-account-card mk-account-card--compact">
                     <header class="mk-account-card-header">
@@ -159,34 +172,35 @@
             </div>
         </section>
 
-        <section class="mk-account-panel@(activeTab == "badges" ? " is-active" : "")" data-panel="badges" role="tabpanel">
-            <article class="mk-account-card">
-                <header class="mk-account-card-header">
-                    <h2><i class="fa fa-award"></i>@L["EarnedBadges"]</h2>
-                    <span class="mk-account-count-pill">@profile.Badges.Count</span>
-                </header>
-                @if (profile.Badges.Count == 0)
-                {
-                    <div class="mk-account-empty mk-account-empty--large">
-                        <i class="fa fa-award"></i>
-                        <p>@L["NoBadgesYet"]</p>
-                        <p class="text-muted small mb-0">@L["ReputationEmptyBadgesHint"]</p>
-                    </div>
-                }
-                else
-                {
-                    <div class="mk-account-badge-grid">
-                        @foreach (var badge in profile.Badges)
-                        {
-                            <div class="mk-account-badge-tile">
-                                <span class="mk-account-badge-tile-icon"><i class="fa fa-award"></i></span>
-                                <span class="mk-account-badge-tile-label">@L[$"Enum:BadgeType.{(int)badge}"]</span>
-                            </div>
-                        }
-                    </div>
-                }
-            </article>
-        </section>
+            <section class="mk-account-panel@(activeTab == "badges" ? " is-active" : "")" data-panel="badges" role="tabpanel">
+                <article class="mk-account-card">
+                    <header class="mk-account-card-header">
+                        <h2><i class="fa fa-award"></i>@L["EarnedBadges"]</h2>
+                        <span class="mk-account-count-pill">@profile.Badges.Count</span>
+                    </header>
+                    @if (profile.Badges.Count == 0)
+                    {
+                        <div class="mk-account-empty mk-account-empty--large">
+                            <i class="fa fa-award"></i>
+                            <p>@L["NoBadgesYet"]</p>
+                            <p class="text-muted small mb-0">@L["ReputationEmptyBadgesHint"]</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="mk-account-badge-grid">
+                            @foreach (var badge in profile.Badges)
+                            {
+                                <div class="mk-account-badge-tile">
+                                    <span class="mk-account-badge-tile-icon"><i class="fa fa-award"></i></span>
+                                    <span class="mk-account-badge-tile-label">@L[$"Enum:BadgeType.{(int)badge}"]</span>
+                                </div>
+                            }
+                        </div>
+                    }
+                </article>
+            </section>
+        }
 
         <section class="mk-account-panel@(activeTab == "account" ? " is-active" : "")" data-panel="account" role="tabpanel">
             <article class="mk-account-card">

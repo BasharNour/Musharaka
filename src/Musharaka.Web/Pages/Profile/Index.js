@@ -8,10 +8,14 @@
     const panels = workspace.querySelectorAll('.mk-account-panel');
     const switchButtons = workspace.querySelectorAll('[data-switch-tab]');
 
-    const validTabs = new Set(["overview", "badges", "account", "security"]);
+    const isAdmin = workspace.dataset.isAdmin === "true";
+    const studentTabs = new Set(["overview", "badges", "account", "security"]);
+    const adminTabs = new Set(["account", "security"]);
+    const validTabs = isAdmin ? adminTabs : studentTabs;
+    const defaultTab = isAdmin ? "account" : "overview";
 
     const activateTab = (tabName, updateUrl) => {
-        const tab = validTabs.has(tabName) ? tabName : "overview";
+        const tab = validTabs.has(tabName) ? tabName : defaultTab;
         tabs.forEach((tabEl) => {
             const isActive = tabEl.dataset.tab === tab;
             tabEl.classList.toggle("is-active", isActive);
@@ -45,6 +49,6 @@
         button.addEventListener('click', () => activateTab(button.dataset.switchTab, true));
     });
 
-    const initialTab = workspace.dataset.activeTab || 'overview';
+    const initialTab = workspace.dataset.activeTab || defaultTab;
     activateTab(initialTab, false);
 })();
