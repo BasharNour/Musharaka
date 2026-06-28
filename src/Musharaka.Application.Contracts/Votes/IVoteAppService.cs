@@ -11,7 +11,11 @@ public interface IVoteAppService : IApplicationService
 
     Task<int> GetQuestionScoreAsync(Guid questionId);
 
+    Task<Dictionary<Guid, int>> GetQuestionScoresAsync(IReadOnlyList<Guid> questionIds);
+
     Task<int> GetAnswerScoreAsync(Guid answerId);
 
     Task<Dictionary<Guid, int>> GetAnswerScoresAsync(IReadOnlyList<Guid> answerIds);
+
+    Task<QuestionPageVoteScoresDto> GetQuestionPageScoresAsync(Guid questionId, IReadOnlyList<Guid> answerIds);
 }

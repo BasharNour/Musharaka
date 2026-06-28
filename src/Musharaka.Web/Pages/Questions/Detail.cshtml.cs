@@ -46,30 +46,21 @@ public class DetailModel : MusharakaPageModel
 
     public async Task OnGetAsync()
     {
-        var questionTask = _questionAppService.GetAsync(Id);
-        var answersTask = _answerAppService.GetListByQuestionIdAsync(Id);
-        var questionScoreTask = _voteAppService.GetQuestionScoreAsync(Id);
-        var questionCommentsTask = _commentAppService.GetListByQuestionIdAsync(Id);
+        Question = await _questionAppService.GetAsync(Id);
+        Answers = await _answerAppService.GetListByQuestionIdAsync(Id);
+        QuestionComments = await _commentAppService.GetListByQuestionIdAsync(Id);
 
-        await Task.WhenAll(questionTask, answersTask, questionScoreTask, questionCommentsTask);
+        var answerIds = Answers.Select(a => a.Id).ToList();
+        var voteScores = await _voteAppService.GetQuestionPageScoresAsync(Id, answerIds);
+        QuestionScore = voteScores.QuestionScore;
+        AnswerScores = voteScores.AnswerScores;
 
-        Question = await questionTask;
-        Answers = await answersTask;
-        QuestionScore = await questionScoreTask;
-        QuestionComments = await questionCommentsTask;
-
-        if (Answers.Count == 0)
+        if (answerIds.Count == 0)
         {
             return;
         }
 
-        var answerIds = Answers.Select(a => a.Id).ToList();
-        var answerScoresTask = _voteAppService.GetAnswerScoresAsync(answerIds);
-        var answerCommentsTask = _commentAppService.GetListByAnswerIdsAsync(answerIds);
-        await Task.WhenAll(answerScoresTask, answerCommentsTask);
-
-        AnswerScores = await answerScoresTask;
-        AnswerComments = await answerCommentsTask;
+        AnswerComments = await _commentAppService.GetListByAnswerIdsAsync(answerIds);
     }
 
     public int GetAnswerScore(Guid answerId)

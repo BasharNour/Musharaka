@@ -162,16 +162,10 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
         {
             await EnsureMemberOrManagerAsync(id);
 
-            var membersTask = LoadMembersInternalAsync(id);
-            var channelsTask = LoadChannelsInternalAsync(id);
-            var resourcesTask = LoadResourcesInternalAsync(id);
-            var relatedTask = LoadRelatedQuestionsInternalAsync(community);
-            await Task.WhenAll(membersTask, channelsTask, resourcesTask, relatedTask);
-
-            result.Members = await membersTask;
-            result.Channels = await channelsTask;
-            result.Resources = await resourcesTask;
-            result.RelatedQuestions = await relatedTask;
+            result.Members = await LoadMembersInternalAsync(id);
+            result.Channels = await LoadChannelsInternalAsync(id);
+            result.Resources = await LoadResourcesInternalAsync(id);
+            result.RelatedQuestions = await LoadRelatedQuestionsInternalAsync(community);
         }
 
         if (communityDto.CanManage)

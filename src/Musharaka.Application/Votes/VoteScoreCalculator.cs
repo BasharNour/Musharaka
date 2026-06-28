@@ -23,12 +23,37 @@ public class VoteScoreCalculator : ITransientDependency
 
     public async Task<int> GetQuestionScoreAsync(Guid questionId)
     {
-        var queryable = await _voteRepository.GetQueryableAsync();
-        var scoreQuery = queryable
-            .Where(v => v.QuestionId == questionId)
-            .Select(v => (int)v.Value);
+        var scores = await GetQuestionScoresAsync(new[] { questionId });
+        return scores.GetValueOrDefault(questionId);
+    }
 
-        return await _asyncExecuter.SumAsync(scoreQuery);
+    public async Task<Dictionary<Guid, int>> GetQuestionScoresAsync(IReadOnlyList<Guid> questionIds)
+    {
+        var result = new Dictionary<Guid, int>();
+        if (questionIds == null || questionIds.Count == 0)
+        {
+            return result;
+        }
+
+        var distinctIds = questionIds.Distinct().ToList();
+        foreach (var id in distinctIds)
+        {
+            result[id] = 0;
+        }
+
+        var queryable = await _voteRepository.GetQueryableAsync();
+        var scoreRows = await _asyncExecuter.ToListAsync(
+            queryable
+                .Where(v => v.QuestionId.HasValue && distinctIds.Contains(v.QuestionId.Value))
+                .GroupBy(v => v.QuestionId!.Value)
+                .Select(g => new { QuestionId = g.Key, Score = g.Sum(v => (int)v.Value) }));
+
+        foreach (var row in scoreRows)
+        {
+            result[row.QuestionId] = row.Score;
+        }
+
+        return result;
     }
 
     public async Task<int> GetAnswerScoreAsync(Guid answerId)
@@ -64,5 +89,19 @@ public class VoteScoreCalculator : ITransientDependency
         }
 
         return result;
+    }
+
+    public async Task<QuestionPageVoteScoresDto> GetQuestionPageScoresAsync(
+        Guid questionId,
+        IReadOnlyList<Guid> answerIds)
+    {
+        var questionScores = await GetQuestionScoresAsync(new[] { questionId });
+        var answerScores = await GetAnswerScoresAsync(answerIds ?? Array.Empty<Guid>());
+
+        return new QuestionPageVoteScoresDto
+        {
+            QuestionScore = questionScores.GetValueOrDefault(questionId),
+            AnswerScores = answerScores
+        };
     }
 }

@@ -87,6 +87,11 @@ public class VoteAppService : MusharakaAppService, IVoteAppService
         return _voteScoreCalculator.GetQuestionScoreAsync(questionId);
     }
 
+    public Task<Dictionary<Guid, int>> GetQuestionScoresAsync(IReadOnlyList<Guid> questionIds)
+    {
+        return _voteScoreCalculator.GetQuestionScoresAsync(questionIds);
+    }
+
     public Task<int> GetAnswerScoreAsync(Guid answerId)
     {
         return _voteScoreCalculator.GetAnswerScoreAsync(answerId);
@@ -95,6 +100,13 @@ public class VoteAppService : MusharakaAppService, IVoteAppService
     public Task<Dictionary<Guid, int>> GetAnswerScoresAsync(IReadOnlyList<Guid> answerIds)
     {
         return _voteScoreCalculator.GetAnswerScoresAsync(answerIds);
+    }
+
+    public Task<QuestionPageVoteScoresDto> GetQuestionPageScoresAsync(
+        Guid questionId,
+        IReadOnlyList<Guid> answerIds)
+    {
+        return _voteScoreCalculator.GetQuestionPageScoresAsync(questionId, answerIds);
     }
 
     private async Task ApplyReputationDeltaAsync(Vote vote, Guid voterId, int delta)
