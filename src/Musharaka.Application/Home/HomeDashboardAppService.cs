@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.Extensions.Logging;
 using Musharaka.Answers;
 using Musharaka.Communities;
 using Musharaka.Courses;
@@ -11,7 +10,6 @@ using Musharaka.Questions;
 using Musharaka.Reputation;
 using Musharaka.Tags;
 using Volo.Abp.Domain.Repositories;
-using Volo.Abp.Identity;
 using Volo.Abp.Users;
 
 namespace Musharaka.Home;
@@ -25,7 +23,8 @@ public class HomeDashboardAppService : MusharakaAppService, IHomeDashboardAppSer
     private readonly IRepository<Tag, Guid> _tagRepository;
     private readonly IRepository<QuestionTag> _questionTagRepository;
     private readonly IRepository<UserReputation, Guid> _reputationRepository;
-    private readonly ICommunityAppService _communityAppService;
+    private readonly IRepository<StudyCommunity, Guid> _communityRepository;
+    private readonly IRepository<StudyCommunityMember> _memberRepository;
 
     public HomeDashboardAppService(
         IRepository<Question, Guid> questionRepository,
@@ -34,7 +33,8 @@ public class HomeDashboardAppService : MusharakaAppService, IHomeDashboardAppSer
         IRepository<Tag, Guid> tagRepository,
         IRepository<QuestionTag> questionTagRepository,
         IRepository<UserReputation, Guid> reputationRepository,
-        ICommunityAppService communityAppService)
+        IRepository<StudyCommunity, Guid> communityRepository,
+        IRepository<StudyCommunityMember> memberRepository)
     {
         _questionRepository = questionRepository;
         _answerRepository = answerRepository;
@@ -42,7 +42,8 @@ public class HomeDashboardAppService : MusharakaAppService, IHomeDashboardAppSer
         _tagRepository = tagRepository;
         _questionTagRepository = questionTagRepository;
         _reputationRepository = reputationRepository;
-        _communityAppService = communityAppService;
+        _communityRepository = communityRepository;
+        _memberRepository = memberRepository;
     }
 
     public async Task<HomeDashboardDto> GetAsync()
@@ -99,20 +100,19 @@ public class HomeDashboardAppService : MusharakaAppService, IHomeDashboardAppSer
             myScore = myReputation?.Score;
         }
 
-        var myCommunities = await GetMyCommunitiesSafeAsync(5);
+        var myCommunities = await GetMyCommunitiesAsync(5);
 
-        var totalQuestionsTask = _questionRepository.GetCountAsync();
-        var totalAnswersTask = _answerRepository.GetCountAsync();
-        var totalCoursesTask = _courseRepository.GetCountAsync();
-        var totalTagsTask = _tagRepository.GetCountAsync();
-        await Task.WhenAll(totalQuestionsTask, totalAnswersTask, totalCoursesTask, totalTagsTask);
+        var totalQuestions = (int)await _questionRepository.GetCountAsync();
+        var totalAnswers = (int)await _answerRepository.GetCountAsync();
+        var totalCourses = (int)await _courseRepository.GetCountAsync();
+        var totalTags = (int)await _tagRepository.GetCountAsync();
 
         return new HomeDashboardDto
         {
-            TotalQuestions = (int)await totalQuestionsTask,
-            TotalAnswers = (int)await totalAnswersTask,
-            TotalCourses = (int)await totalCoursesTask,
-            TotalTags = (int)await totalTagsTask,
+            TotalQuestions = totalQuestions,
+            TotalAnswers = totalAnswers,
+            TotalCourses = totalCourses,
+            TotalTags = totalTags,
             MyReputationScore = myScore,
             RecentQuestions = recentQuestions,
             TopUsers = topReputations.Select(r => new HomeUserSummaryDto
@@ -131,21 +131,60 @@ public class HomeDashboardAppService : MusharakaAppService, IHomeDashboardAppSer
         };
     }
 
-    private async Task<List<HomeCommunitySummaryDto>> GetMyCommunitiesSafeAsync(int maxResultCount)
+    private async Task<List<HomeCommunitySummaryDto>> GetMyCommunitiesAsync(int maxResultCount)
     {
         if (!CurrentUser.IsAuthenticated || !CurrentUser.Id.HasValue)
         {
             return new List<HomeCommunitySummaryDto>();
         }
 
-        try
+        var userId = CurrentUser.GetId();
+        var memberships = await _memberRepository.GetListAsync(m => m.UserId == userId);
+        var communityIds = memberships.Select(m => m.CommunityId).Distinct().ToList();
+
+        if (!communityIds.Any())
         {
-            return await _communityAppService.GetMyCommunitiesForDashboardAsync(maxResultCount);
-        }
-        catch (Exception ex)
-        {
-            Logger.LogWarning(ex, "Failed to load dashboard communities for user {UserId}", CurrentUser.Id);
             return new List<HomeCommunitySummaryDto>();
         }
+
+        var communities = await AsyncExecuter.ToListAsync(
+            (await _communityRepository.GetQueryableAsync())
+                .Where(c => communityIds.Contains(c.Id))
+                .OrderByDescending(c => c.CreationTime)
+                .Take(maxResultCount));
+
+        if (!communities.Any())
+        {
+            return new List<HomeCommunitySummaryDto>();
+        }
+
+        var selectedIds = communities.Select(c => c.Id).ToList();
+        var memberQueryable = await _memberRepository.GetQueryableAsync();
+        var memberCounts = await AsyncExecuter.ToListAsync(
+            memberQueryable
+                .Where(m => selectedIds.Contains(m.CommunityId))
+                .GroupBy(m => m.CommunityId)
+                .Select(g => new { CommunityId = g.Key, Count = g.Count() }));
+        var memberCountMap = memberCounts.ToDictionary(x => x.CommunityId, x => x.Count);
+
+        var communityCourseIds = communities
+            .Where(c => c.CourseId.HasValue)
+            .Select(c => c.CourseId!.Value)
+            .Distinct()
+            .ToList();
+        var communityCourses = communityCourseIds.Any()
+            ? await _courseRepository.GetListAsync(c => communityCourseIds.Contains(c.Id))
+            : new List<Course>();
+        var communityCourseMap = communityCourses.ToDictionary(c => c.Id, c => c.Name);
+
+        return communities.Select(c => new HomeCommunitySummaryDto
+        {
+            Id = c.Id,
+            Name = c.Name,
+            CourseName = c.CourseId.HasValue
+                ? communityCourseMap.GetValueOrDefault(c.CourseId.Value, string.Empty)
+                : string.Empty,
+            MemberCount = memberCountMap.GetValueOrDefault(c.Id, 0)
+        }).ToList();
     }
 }
