@@ -11,6 +11,8 @@ using Musharaka.Questions;
 using Musharaka.Reputation;
 using Musharaka.Tags;
 using Musharaka.Votes;
+using Microsoft.Extensions.Configuration;
+using Volo.Abp;
 using Volo.Abp.Data;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Domain.Repositories;
@@ -23,8 +25,8 @@ namespace Musharaka.Data;
 public class MusharakaCommunityDemoDataSeedContributor : IDataSeedContributor, ITransientDependency
 {
     public const string StudentRoleName = StudentRoleDataSeeder.StudentRoleName;
-    public const string DemoPassword = "";
 
+    private readonly IConfiguration _configuration;
     private readonly IGuidGenerator _guidGenerator;
     private readonly IClock _clock;
     private readonly IdentityUserManager _userManager;
@@ -47,6 +49,7 @@ public class MusharakaCommunityDemoDataSeedContributor : IDataSeedContributor, I
     private readonly MusharakaDemoDataCleanup _demoDataCleanup;
 
     public MusharakaCommunityDemoDataSeedContributor(
+        IConfiguration configuration,
         IGuidGenerator guidGenerator,
         IClock clock,
         IdentityUserManager userManager,
@@ -68,6 +71,7 @@ public class MusharakaCommunityDemoDataSeedContributor : IDataSeedContributor, I
         IRepository<ChallengeParticipant> challengeParticipantRepository,
         MusharakaDemoDataCleanup demoDataCleanup)
     {
+        _configuration = configuration;
         _guidGenerator = guidGenerator;
         _clock = clock;
         _userManager = userManager;
@@ -92,13 +96,26 @@ public class MusharakaCommunityDemoDataSeedContributor : IDataSeedContributor, I
 
     public async Task SeedAsync(DataSeedContext context)
     {
+        if (!_configuration.GetValue("Seed:EnableDemoData", false))
+        {
+            return;
+        }
+
+        var demoPassword = _configuration["Seed:DemoUserPassword"];
+        if (string.IsNullOrWhiteSpace(demoPassword))
+        {
+            throw new AbpException(
+                "Seed:EnableDemoData is true but Seed:DemoUserPassword is not configured. " +
+                "Set Seed:DemoUserPassword in configuration or disable demo seeding.");
+        }
+
         await EnsureStudentRoleAsync();
         await _demoDataCleanup.CleanupAsync();
 
-        var student1 = await EnsureUserAsync("student1", "student1@musharaka.demo", "Student One");
-        var student2 = await EnsureUserAsync("student2", "student2@musharaka.demo", "Student Two");
-        var student3 = await EnsureUserAsync("student3", "student3@musharaka.demo", "Student Three");
-        var mentor = await EnsureUserAsync("mentor", "mentor@musharaka.demo", "Mentor");
+        var student1 = await EnsureUserAsync("student1", "student1@musharaka.demo", "Student One", demoPassword);
+        var student2 = await EnsureUserAsync("student2", "student2@musharaka.demo", "Student Two", demoPassword);
+        var student3 = await EnsureUserAsync("student3", "student3@musharaka.demo", "Student Three", demoPassword);
+        var mentor = await EnsureUserAsync("mentor", "mentor@musharaka.demo", "Mentor", demoPassword);
 
         var courses = await EnsureCoursesAsync();
         var tags = await EnsureTagsAsync();
@@ -114,7 +131,7 @@ public class MusharakaCommunityDemoDataSeedContributor : IDataSeedContributor, I
         return StudentRoleDataSeeder.EnsureStudentRoleAsync(_roleManager, _guidGenerator);
     }
 
-    private async Task<IdentityUser> EnsureUserAsync(string userName, string email, string displayName)
+    private async Task<IdentityUser> EnsureUserAsync(string userName, string email, string displayName, string password)
     {
         var user = await _userManager.FindByEmailAsync(email);
         if (user != null)
@@ -132,7 +149,7 @@ public class MusharakaCommunityDemoDataSeedContributor : IDataSeedContributor, I
             Name = displayName
         };
 
-        await _userManager.CreateAsync(user, DemoPassword);
+        await _userManager.CreateAsync(user, password);
         await _userManager.AddToRoleAsync(user, StudentRoleName);
 
         return user;

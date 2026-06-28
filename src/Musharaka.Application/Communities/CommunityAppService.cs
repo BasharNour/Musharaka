@@ -186,6 +186,8 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
 
     public async Task<List<CommunityMemberDto>> GetMembersAsync(Guid id)
     {
+        await EnsureMemberOrManagerAsync(id);
+
         var members = await _memberRepository.GetListAsync(m => m.CommunityId == id);
         var userIds = members.Select(m => m.UserId).ToList();
         var users = userIds.Any()
@@ -208,6 +210,8 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
 
     public async Task<List<CommunityChannelDto>> GetChannelsAsync(Guid communityId)
     {
+        await EnsureMemberOrManagerAsync(communityId);
+
         await _communityRepository.GetAsync(communityId);
 
         var channels = await _channelRepository.GetListAsync(c => c.CommunityId == communityId);
@@ -240,6 +244,8 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
 
     public async Task<List<CommunityResourceDto>> GetResourcesAsync(Guid communityId)
     {
+        await EnsureMemberOrManagerAsync(communityId);
+
         await _communityRepository.GetAsync(communityId);
 
         var resources = await _resourceRepository.GetListAsync(r => r.CommunityId == communityId);

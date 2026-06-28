@@ -5,8 +5,10 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Volo.Abp;
 using Volo.Abp.Data;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Identity;
@@ -24,17 +26,23 @@ public class MusharakaDbMigrationService : ITransientDependency
     private readonly IEnumerable<IMusharakaDbSchemaMigrator> _dbSchemaMigrators;
     private readonly ITenantRepository _tenantRepository;
     private readonly ICurrentTenant _currentTenant;
+    private readonly IConfiguration _configuration;
+    private readonly IdentityUserManager _identityUserManager;
 
     public MusharakaDbMigrationService(
         IDataSeeder dataSeeder,
         ITenantRepository tenantRepository,
         ICurrentTenant currentTenant,
-        IEnumerable<IMusharakaDbSchemaMigrator> dbSchemaMigrators)
+        IEnumerable<IMusharakaDbSchemaMigrator> dbSchemaMigrators,
+        IConfiguration configuration,
+        IdentityUserManager identityUserManager)
     {
         _dataSeeder = dataSeeder;
         _tenantRepository = tenantRepository;
         _currentTenant = currentTenant;
         _dbSchemaMigrators = dbSchemaMigrators;
+        _configuration = configuration;
+        _identityUserManager = identityUserManager;
 
         Logger = NullLogger<MusharakaDbMigrationService>.Instance;
     }
@@ -104,13 +112,27 @@ public class MusharakaDbMigrationService : ITransientDependency
     private async Task SeedDataAsync(Tenant? tenant = null)
     {
         Logger.LogInformation($"Executing {(tenant == null ? "host" : tenant.Name + " tenant")} database seed...");
-        
-        await _dataSeeder.SeedAsync(new DataSeedContext(tenant?.Id)
+
+        var seedContext = new DataSeedContext(tenant?.Id)
             .WithProperty(IdentityDataSeedContributor.AdminEmailPropertyName,
-                MusharakaConsts.AdminEmailDefaultValue)
-            .WithProperty(IdentityDataSeedContributor.AdminPasswordPropertyName,
-                MusharakaConsts.AdminPasswordDefaultValue)
-        );
+                MusharakaConsts.AdminEmailDefaultValue);
+
+        var adminPassword = _configuration["Seed:AdminPassword"];
+        if (!string.IsNullOrWhiteSpace(adminPassword))
+        {
+            seedContext.WithProperty(IdentityDataSeedContributor.AdminPasswordPropertyName, adminPassword);
+        }
+        else if (tenant == null)
+        {
+            var adminExists = await _identityUserManager.FindByEmailAsync(MusharakaConsts.AdminEmailDefaultValue) != null;
+            if (!adminExists)
+            {
+                throw new AbpException(
+                    "Seed:AdminPassword is not configured. Set it via appsettings, user secrets, or the MUSHARAKA_SEED_ADMIN_PASSWORD environment variable before running DbMigrator on a fresh database.");
+            }
+        }
+
+        await _dataSeeder.SeedAsync(seedContext);
     }
 
     private bool AddInitialMigrationIfNotExist()
