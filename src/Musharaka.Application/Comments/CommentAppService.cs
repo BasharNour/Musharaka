@@ -35,10 +35,42 @@ public class CommentAppService : MusharakaAppService, ICommentAppService
 
     public async Task<List<CommentDto>> GetListByAnswerIdAsync(Guid answerId)
     {
-        var comments = await _commentRepository.GetListAsync(c => c.AnswerId == answerId);
-        return await MapToDtosAsync(
-            comments.OrderBy(c => c.CreationTime).ToList()
-        );
+        var grouped = await GetListByAnswerIdsAsync(new[] { answerId });
+        return grouped.GetValueOrDefault(answerId) ?? new List<CommentDto>();
+    }
+
+    public async Task<Dictionary<Guid, List<CommentDto>>> GetListByAnswerIdsAsync(IReadOnlyList<Guid> answerIds)
+    {
+        var result = new Dictionary<Guid, List<CommentDto>>();
+        if (answerIds == null || answerIds.Count == 0)
+        {
+            return result;
+        }
+
+        var distinctIds = answerIds.Distinct().ToList();
+        foreach (var id in distinctIds)
+        {
+            result[id] = new List<CommentDto>();
+        }
+
+        var comments = await _commentRepository.GetListAsync(c =>
+            c.AnswerId.HasValue && distinctIds.Contains(c.AnswerId.Value));
+
+        if (!comments.Any())
+        {
+            return result;
+        }
+
+        var dtos = await MapToDtosAsync(comments.OrderBy(c => c.CreationTime).ToList());
+        foreach (var dto in dtos)
+        {
+            if (dto.AnswerId.HasValue)
+            {
+                result[dto.AnswerId.Value].Add(dto);
+            }
+        }
+
+        return result;
     }
 
     [Authorize(MusharakaPermissions.Comments.Create)]

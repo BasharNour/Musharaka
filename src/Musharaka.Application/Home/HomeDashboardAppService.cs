@@ -101,12 +101,18 @@ public class HomeDashboardAppService : MusharakaAppService, IHomeDashboardAppSer
 
         var myCommunities = await GetMyCommunitiesSafeAsync(5);
 
+        var totalQuestionsTask = _questionRepository.GetCountAsync();
+        var totalAnswersTask = _answerRepository.GetCountAsync();
+        var totalCoursesTask = _courseRepository.GetCountAsync();
+        var totalTagsTask = _tagRepository.GetCountAsync();
+        await Task.WhenAll(totalQuestionsTask, totalAnswersTask, totalCoursesTask, totalTagsTask);
+
         return new HomeDashboardDto
         {
-            TotalQuestions = (int)await _questionRepository.GetCountAsync(),
-            TotalAnswers = (int)await _answerRepository.GetCountAsync(),
-            TotalCourses = (int)await _courseRepository.GetCountAsync(),
-            TotalTags = (int)await _tagRepository.GetCountAsync(),
+            TotalQuestions = (int)await totalQuestionsTask,
+            TotalAnswers = (int)await totalAnswersTask,
+            TotalCourses = (int)await totalCoursesTask,
+            TotalTags = (int)await totalTagsTask,
             MyReputationScore = myScore,
             RecentQuestions = recentQuestions,
             TopUsers = topReputations.Select(r => new HomeUserSummaryDto

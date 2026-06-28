@@ -203,17 +203,20 @@ public class CertificateAppService : MusharakaAppService, ICertificateAppService
 
         var adminUserIds = (await _userManager.GetUsersInRoleAsync(StudentRoleDataSeeder.AdminRoleName))
             .Select(u => u.Id)
-            .ToHashSet();
+            .ToList();
+        var adminIdSet = adminUserIds.ToHashSet();
 
-        var allBadges = await _badgeRepository.GetListAsync();
-        var studentBadgeCount = allBadges.Count(b => !adminUserIds.Contains(b.UserId));
+        var studentBadgeCount = adminIdSet.Count == 0
+            ? (int)await _badgeRepository.CountAsync()
+            : await AsyncExecuter.CountAsync(
+                (await _badgeRepository.GetQueryableAsync()).Where(b => !adminIdSet.Contains(b.UserId)));
 
         var students = (await _identityUserRepository.GetListAsync())
-            .Where(u => !adminUserIds.Contains(u.Id))
+            .Where(u => !adminIdSet.Contains(u.Id))
             .ToList();
 
         var activeCertificateRules = certificateRules.Where(r => r.IsActive).ToList();
-        var progress = await BuildStudentProgressAsync(students, allBadges, activeCertificateRules);
+        var progress = await BuildStudentProgressAsync(students, activeCertificateRules);
         var eligibleStudents = progress.Count(p => p.EligibleCertificatesCount > 0);
 
         return new AchievementsAdminDto
@@ -335,28 +338,39 @@ public class CertificateAppService : MusharakaAppService, ICertificateAppService
 
     private async Task<List<StudentProgressDto>> BuildStudentProgressAsync(
         List<IdentityUser> students,
-        List<UserBadge> allBadges,
         List<CertificateRule> activeCertificateRules)
     {
-        var badgesByUserId = allBadges
-            .GroupBy(b => b.UserId)
-            .ToDictionary(g => g.Key, g => g.Count());
+        if (students.Count == 0)
+        {
+            return new List<StudentProgressDto>();
+        }
+
+        var userIds = students.Select(s => s.Id).ToList();
+        var metricsByUser = await _metricsCalculator.GetMetricsForUsersAsync(userIds);
+
+        var badgeQueryable = await _badgeRepository.GetQueryableAsync();
+        var badgeCounts = await AsyncExecuter.ToListAsync(
+            badgeQueryable
+                .Where(b => userIds.Contains(b.UserId))
+                .GroupBy(b => b.UserId)
+                .Select(g => new { UserId = g.Key, Count = g.Count() }));
+        var badgesByUserId = badgeCounts.ToDictionary(x => x.UserId, x => x.Count);
 
         var progress = new List<StudentProgressDto>(students.Count);
         foreach (var student in students)
         {
-            var metrics = await _metricsCalculator.GetMetricsAsync(student.Id);
+            var metrics = metricsByUser.GetValueOrDefault(student.Id) ?? new Dictionary<MetricType, int>();
             var eligibleCertificates = activeCertificateRules.Count(r => IsCertificateMet(r, metrics));
 
             progress.Add(new StudentProgressDto
             {
                 UserId = student.Id,
                 UserName = student.UserName ?? string.Empty,
-                ReputationScore = metrics[MetricType.ReputationScore],
-                QuestionsCount = metrics[MetricType.QuestionsCount],
-                AnswersCount = metrics[MetricType.AnswersCount],
-                AcceptedAnswersCount = metrics[MetricType.AcceptedAnswersCount],
-                CommunitiesJoinedCount = metrics[MetricType.CommunitiesJoinedCount],
+                ReputationScore = metrics.GetValueOrDefault(MetricType.ReputationScore),
+                QuestionsCount = metrics.GetValueOrDefault(MetricType.QuestionsCount),
+                AnswersCount = metrics.GetValueOrDefault(MetricType.AnswersCount),
+                AcceptedAnswersCount = metrics.GetValueOrDefault(MetricType.AcceptedAnswersCount),
+                CommunitiesJoinedCount = metrics.GetValueOrDefault(MetricType.CommunitiesJoinedCount),
                 BadgesEarnedCount = badgesByUserId.GetValueOrDefault(student.Id),
                 EligibleCertificatesCount = eligibleCertificates
             });

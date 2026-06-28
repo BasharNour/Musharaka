@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
@@ -89,6 +90,11 @@ public class VoteAppService : MusharakaAppService, IVoteAppService
     public Task<int> GetAnswerScoreAsync(Guid answerId)
     {
         return _voteScoreCalculator.GetAnswerScoreAsync(answerId);
+    }
+
+    public Task<Dictionary<Guid, int>> GetAnswerScoresAsync(IReadOnlyList<Guid> answerIds)
+    {
+        return _voteScoreCalculator.GetAnswerScoresAsync(answerIds);
     }
 
     private async Task ApplyReputationDeltaAsync(Vote vote, Guid voterId, int delta)

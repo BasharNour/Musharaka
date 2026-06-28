@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Musharaka.Answers;
@@ -45,16 +46,30 @@ public class DetailModel : MusharakaPageModel
 
     public async Task OnGetAsync()
     {
-        Question = await _questionAppService.GetAsync(Id);
-        Answers = await _answerAppService.GetListByQuestionIdAsync(Id);
-        QuestionScore = await _voteAppService.GetQuestionScoreAsync(Id);
-        QuestionComments = await _commentAppService.GetListByQuestionIdAsync(Id);
+        var questionTask = _questionAppService.GetAsync(Id);
+        var answersTask = _answerAppService.GetListByQuestionIdAsync(Id);
+        var questionScoreTask = _voteAppService.GetQuestionScoreAsync(Id);
+        var questionCommentsTask = _commentAppService.GetListByQuestionIdAsync(Id);
 
-        foreach (var answer in Answers)
+        await Task.WhenAll(questionTask, answersTask, questionScoreTask, questionCommentsTask);
+
+        Question = await questionTask;
+        Answers = await answersTask;
+        QuestionScore = await questionScoreTask;
+        QuestionComments = await questionCommentsTask;
+
+        if (Answers.Count == 0)
         {
-            AnswerScores[answer.Id] = await _voteAppService.GetAnswerScoreAsync(answer.Id);
-            AnswerComments[answer.Id] = await _commentAppService.GetListByAnswerIdAsync(answer.Id);
+            return;
         }
+
+        var answerIds = Answers.Select(a => a.Id).ToList();
+        var answerScoresTask = _voteAppService.GetAnswerScoresAsync(answerIds);
+        var answerCommentsTask = _commentAppService.GetListByAnswerIdsAsync(answerIds);
+        await Task.WhenAll(answerScoresTask, answerCommentsTask);
+
+        AnswerScores = await answerScoresTask;
+        AnswerComments = await answerCommentsTask;
     }
 
     public int GetAnswerScore(Guid answerId)

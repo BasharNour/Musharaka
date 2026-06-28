@@ -54,11 +54,24 @@ public class AnswerAppService : MusharakaAppService, IAnswerAppService
         var answers = await AsyncExecuter.ToListAsync(query);
         var totalCount = await AsyncExecuter.CountAsync(queryable);
 
-        var dtos = new List<AnswerDto>();
-        foreach (var answer in answers)
+        if (!answers.Any())
         {
-            dtos.Add(await ToDtoAsync(answer));
+            return new PagedResultDto<AnswerDto>(totalCount, new List<AnswerDto>());
         }
+
+        var questionIds = answers.Select(a => a.QuestionId).Distinct().ToList();
+        var questions = await _questionRepository.GetListAsync(q => questionIds.Contains(q.Id));
+        var questionMap = questions.ToDictionary(q => q.Id, q => q.CreatorId);
+        var isAdmin = await IsPlatformAdminAsync();
+        var userMap = await BuildUserNameMapAsync(answers.Select(a => a.CreatorId));
+
+        var dtos = answers
+            .Select(answer => ToDto(
+                answer,
+                questionMap.GetValueOrDefault(answer.QuestionId),
+                userMap,
+                isAdmin))
+            .ToList();
 
         return new PagedResultDto<AnswerDto>(totalCount, dtos);
     }

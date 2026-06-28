@@ -186,6 +186,25 @@ public class CommunityListFilterDto : PagedAndSortedResultRequestDto
     public bool? JoinedOnly { get; set; }
 }
 
+public class CommunityDetailPageDto
+{
+    public CommunityDto Community { get; set; }
+
+    public List<CommunityMemberDto> Members { get; set; } = new();
+
+    public List<CommunityChannelDto> Channels { get; set; } = new();
+
+    public List<CommunityResourceDto> Resources { get; set; } = new();
+
+    public List<QuestionDto> RelatedQuestions { get; set; } = new();
+
+    public List<CommunityJoinRequestDto> JoinRequests { get; set; } = new();
+
+    public List<CommunityPostDto> Posts { get; set; } = new();
+
+    public Guid? SelectedChannelId { get; set; }
+}
+
 public interface ICommunityAppService : IApplicationService
 {
     Task<PagedResultDto<CommunityDto>> GetListAsync(CommunityListFilterDto input);
@@ -195,6 +214,8 @@ public interface ICommunityAppService : IApplicationService
     Task<List<HomeCommunitySummaryDto>> GetMyCommunitiesForDashboardAsync(int maxResultCount = 5);
 
     Task<CommunityDto> GetAsync(Guid id);
+
+    Task<CommunityDetailPageDto> GetDetailPageAsync(Guid id, Guid? channelId = null);
 
     Task<List<CommunityMemberDto>> GetMembersAsync(Guid id);
 

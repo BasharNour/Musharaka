@@ -13,6 +13,8 @@ public interface ICommentAppService : IApplicationService
 
     Task<List<CommentDto>> GetListByAnswerIdAsync(Guid answerId);
 
+    Task<Dictionary<Guid, List<CommentDto>>> GetListByAnswerIdsAsync(IReadOnlyList<Guid> answerIds);
+
     Task<CommentDto> CreateForQuestionAsync(Guid questionId, CreateUpdateCommentDto input);
 
     Task<CommentDto> CreateForAnswerAsync(Guid answerId, CreateUpdateCommentDto input);

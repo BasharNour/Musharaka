@@ -109,11 +109,11 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
             return new List<CommunityDto>();
         }
 
-        var communities = await _communityRepository.GetListAsync(c => communityIds.Contains(c.Id));
-        communities = communities
-            .OrderByDescending(c => c.CreationTime)
-            .Take(maxResultCount)
-            .ToList();
+        var communities = await AsyncExecuter.ToListAsync(
+            (await _communityRepository.GetQueryableAsync())
+                .Where(c => communityIds.Contains(c.Id))
+                .OrderByDescending(c => c.CreationTime)
+                .Take(maxResultCount));
 
         return await MapToDtosAsync(communities);
     }
@@ -135,9 +135,13 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
             return new List<HomeCommunitySummaryDto>();
         }
 
-        return await MapToHomeCommunitySummariesAsync(
-            await _communityRepository.GetListAsync(c => communityIds.Contains(c.Id)),
-            maxResultCount);
+        var communities = await AsyncExecuter.ToListAsync(
+            (await _communityRepository.GetQueryableAsync())
+                .Where(c => communityIds.Contains(c.Id))
+                .OrderByDescending(c => c.CreationTime)
+                .Take(maxResultCount));
+
+        return await MapToHomeCommunitySummariesAsync(communities);
     }
 
     public async Task<CommunityDto> GetAsync(Guid id)
@@ -147,115 +151,75 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
         return dtos[0];
     }
 
+    public async Task<CommunityDetailPageDto> GetDetailPageAsync(Guid id, Guid? channelId = null)
+    {
+        var community = await _communityRepository.GetAsync(id);
+        var communityDto = (await MapToDtosAsync(new List<StudyCommunity> { community })).Single();
+        var result = new CommunityDetailPageDto { Community = communityDto };
+
+        var canAccessMemberContent = communityDto.IsMember || communityDto.CanManage;
+        if (canAccessMemberContent)
+        {
+            await EnsureMemberOrManagerAsync(id);
+
+            var membersTask = LoadMembersInternalAsync(id);
+            var channelsTask = LoadChannelsInternalAsync(id);
+            var resourcesTask = LoadResourcesInternalAsync(id);
+            var relatedTask = LoadRelatedQuestionsInternalAsync(community);
+            await Task.WhenAll(membersTask, channelsTask, resourcesTask, relatedTask);
+
+            result.Members = await membersTask;
+            result.Channels = await channelsTask;
+            result.Resources = await resourcesTask;
+            result.RelatedQuestions = await relatedTask;
+        }
+
+        if (communityDto.CanManage)
+        {
+            result.JoinRequests = await LoadJoinRequestsInternalAsync(id);
+        }
+
+        var selectedChannel = channelId.HasValue
+            ? result.Channels.FirstOrDefault(c => c.Id == channelId.Value)
+            : result.Channels.FirstOrDefault();
+
+        if (canAccessMemberContent && selectedChannel != null)
+        {
+            result.SelectedChannelId = selectedChannel.Id;
+            result.Posts = await LoadPostsInternalAsync(id, selectedChannel.Id);
+        }
+
+        return result;
+    }
+
     public async Task<List<CommunityMemberDto>> GetMembersAsync(Guid id)
     {
         await EnsureMemberOrManagerAsync(id);
-
-        var members = await _memberRepository.GetListAsync(m => m.CommunityId == id);
-        var userMap = await BuildUserNameMapAsync(members.Select(m => m.UserId));
-
-        return members
-            .OrderByDescending(m => m.IsOwner)
-            .ThenBy(m => m.JoinedAt)
-            .Select(m => new CommunityMemberDto
-            {
-                UserId = m.UserId,
-                UserName = userMap.GetValueOrDefault(m.UserId, "Unknown"),
-                JoinedAt = m.JoinedAt,
-                IsOwner = m.IsOwner
-            })
-            .ToList();
+        return await LoadMembersInternalAsync(id);
     }
 
     public async Task<List<CommunityChannelDto>> GetChannelsAsync(Guid communityId)
     {
         await EnsureMemberOrManagerAsync(communityId);
-
-        await _communityRepository.GetAsync(communityId);
-
-        var channels = await _channelRepository.GetListAsync(c => c.CommunityId == communityId);
-        return channels
-            .OrderBy(c => c.DisplayOrder)
-            .Select(c => new CommunityChannelDto
-            {
-                Id = c.Id,
-                CommunityId = c.CommunityId,
-                Name = c.Name,
-                Description = c.Description,
-                Type = c.Type,
-                DisplayOrder = c.DisplayOrder,
-                IsReadOnly = c.IsReadOnly,
-                CreationTime = c.CreationTime,
-                CreatorId = c.CreatorId
-            })
-            .ToList();
+        return await LoadChannelsInternalAsync(communityId);
     }
 
     public async Task<List<CommunityPostDto>> GetPostsAsync(Guid communityId, Guid channelId)
     {
         await EnsureMemberOrManagerAsync(communityId);
-
-        var posts = await _postRepository.GetListAsync(p =>
-            p.CommunityId == communityId && p.ChannelId == channelId);
-
-        return await MapPostsToDtosAsync(posts, communityId);
+        return await LoadPostsInternalAsync(communityId, channelId);
     }
 
     public async Task<List<CommunityResourceDto>> GetResourcesAsync(Guid communityId)
     {
         await EnsureMemberOrManagerAsync(communityId);
-
-        await _communityRepository.GetAsync(communityId);
-
-        var resources = await _resourceRepository.GetListAsync(r => r.CommunityId == communityId);
-        return resources
-            .OrderByDescending(r => r.CreationTime)
-            .Select(r => new CommunityResourceDto
-            {
-                Id = r.Id,
-                CommunityId = r.CommunityId,
-                Title = r.Title,
-                Url = r.Url,
-                Description = r.Description,
-                Type = r.Type,
-                CreationTime = r.CreationTime,
-                CreatorId = r.CreatorId
-            })
-            .ToList();
+        return await LoadResourcesInternalAsync(communityId);
     }
 
     public async Task<List<QuestionDto>> GetRelatedQuestionsAsync(Guid communityId, int maxResultCount = 5)
     {
         var community = await _communityRepository.GetAsync(communityId);
-        if (!community.CourseId.HasValue)
-        {
-            return new List<QuestionDto>();
-        }
-
-        var questionQueryable = await _questionRepository.GetQueryableAsync();
-        var questions = await AsyncExecuter.ToListAsync(
-            questionQueryable
-                .Where(q => q.CourseId == community.CourseId.Value)
-                .OrderByDescending(q => q.CreationTime)
-                .Take(maxResultCount));
-
-        var courses = await _courseRepository.GetListAsync(c => c.Id == community.CourseId.Value);
-        var courseName = courses.FirstOrDefault()?.Name ?? string.Empty;
-
-        return questions
-            .Select(q => new QuestionDto
-            {
-                Id = q.Id,
-                Title = q.Title,
-                Body = q.Body,
-                CourseId = q.CourseId,
-                CourseName = courseName,
-                Status = q.Status,
-                ViewCount = q.ViewCount,
-                CreationTime = q.CreationTime,
-                CreatorId = q.CreatorId
-            })
-            .ToList();
+        return await LoadRelatedQuestionsInternalAsync(community, maxResultCount);
     }
 
     [Authorize(MusharakaPermissions.Communities.Create)]
@@ -381,28 +345,7 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
     public async Task<List<CommunityJoinRequestDto>> GetJoinRequestsAsync(Guid id)
     {
         await EnsureCanManageCommunityAsync(id);
-
-        var requests = await _joinRequestRepository.GetListAsync(r =>
-            r.CommunityId == id && r.Status == CommunityJoinRequestStatus.Pending);
-
-        var userMap = await BuildUserNameMapAsync(requests.Select(r => r.UserId));
-
-        return requests
-            .OrderBy(r => r.RequestedAt)
-            .Select(r => new CommunityJoinRequestDto
-            {
-                Id = r.Id,
-                CommunityId = r.CommunityId,
-                UserId = r.UserId,
-                UserName = userMap.GetValueOrDefault(r.UserId, "Unknown"),
-                Status = r.Status,
-                RequestedAt = r.RequestedAt,
-                ReviewedAt = r.ReviewedAt,
-                ReviewedByUserId = r.ReviewedByUserId,
-                CreationTime = r.CreationTime,
-                CreatorId = r.CreatorId
-            })
-            .ToList();
+        return await LoadJoinRequestsInternalAsync(id);
     }
 
     public async Task ApproveJoinRequestAsync(Guid id)
@@ -677,6 +620,148 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
             .ToList();
     }
 
+    private async Task<List<CommunityMemberDto>> LoadMembersInternalAsync(Guid id)
+    {
+        var members = await _memberRepository.GetListAsync(m => m.CommunityId == id);
+        var userMap = await BuildUserNameMapAsync(members.Select(m => m.UserId));
+
+        return members
+            .OrderByDescending(m => m.IsOwner)
+            .ThenBy(m => m.JoinedAt)
+            .Select(m => new CommunityMemberDto
+            {
+                UserId = m.UserId,
+                UserName = userMap.GetValueOrDefault(m.UserId, "Unknown"),
+                JoinedAt = m.JoinedAt,
+                IsOwner = m.IsOwner
+            })
+            .ToList();
+    }
+
+    private async Task<List<CommunityChannelDto>> LoadChannelsInternalAsync(Guid communityId)
+    {
+        var channels = await _channelRepository.GetListAsync(c => c.CommunityId == communityId);
+        return channels
+            .OrderBy(c => c.DisplayOrder)
+            .Select(c => new CommunityChannelDto
+            {
+                Id = c.Id,
+                CommunityId = c.CommunityId,
+                Name = c.Name,
+                Description = c.Description,
+                Type = c.Type,
+                DisplayOrder = c.DisplayOrder,
+                IsReadOnly = c.IsReadOnly,
+                CreationTime = c.CreationTime,
+                CreatorId = c.CreatorId
+            })
+            .ToList();
+    }
+
+    private async Task<List<CommunityResourceDto>> LoadResourcesInternalAsync(Guid communityId)
+    {
+        var resources = await _resourceRepository.GetListAsync(r => r.CommunityId == communityId);
+        return resources
+            .OrderByDescending(r => r.CreationTime)
+            .Select(r => new CommunityResourceDto
+            {
+                Id = r.Id,
+                CommunityId = r.CommunityId,
+                Title = r.Title,
+                Url = r.Url,
+                Description = r.Description,
+                Type = r.Type,
+                CreationTime = r.CreationTime,
+                CreatorId = r.CreatorId
+            })
+            .ToList();
+    }
+
+    private async Task<List<QuestionDto>> LoadRelatedQuestionsInternalAsync(
+        StudyCommunity community,
+        int maxResultCount = 5)
+    {
+        if (!community.CourseId.HasValue)
+        {
+            return new List<QuestionDto>();
+        }
+
+        var questionQueryable = await _questionRepository.GetQueryableAsync();
+        var questions = await AsyncExecuter.ToListAsync(
+            questionQueryable
+                .Where(q => q.CourseId == community.CourseId.Value)
+                .OrderByDescending(q => q.CreationTime)
+                .Take(maxResultCount));
+
+        var courses = await _courseRepository.GetListAsync(c => c.Id == community.CourseId.Value);
+        var courseName = courses.FirstOrDefault()?.Name ?? string.Empty;
+
+        return questions
+            .Select(q => new QuestionDto
+            {
+                Id = q.Id,
+                Title = q.Title,
+                Body = q.Body,
+                CourseId = q.CourseId,
+                CourseName = courseName,
+                Status = q.Status,
+                ViewCount = q.ViewCount,
+                CreationTime = q.CreationTime,
+                CreatorId = q.CreatorId
+            })
+            .ToList();
+    }
+
+    private async Task<List<CommunityJoinRequestDto>> LoadJoinRequestsInternalAsync(Guid id)
+    {
+        var requests = await _joinRequestRepository.GetListAsync(r =>
+            r.CommunityId == id && r.Status == CommunityJoinRequestStatus.Pending);
+
+        var userMap = await BuildUserNameMapAsync(requests.Select(r => r.UserId));
+
+        return requests
+            .OrderBy(r => r.RequestedAt)
+            .Select(r => new CommunityJoinRequestDto
+            {
+                Id = r.Id,
+                CommunityId = r.CommunityId,
+                UserId = r.UserId,
+                UserName = userMap.GetValueOrDefault(r.UserId, "Unknown"),
+                Status = r.Status,
+                RequestedAt = r.RequestedAt,
+                ReviewedAt = r.ReviewedAt,
+                ReviewedByUserId = r.ReviewedByUserId,
+                CreationTime = r.CreationTime,
+                CreatorId = r.CreatorId
+            })
+            .ToList();
+    }
+
+    private async Task<List<CommunityPostDto>> LoadPostsInternalAsync(Guid communityId, Guid channelId)
+    {
+        var posts = await _postRepository.GetListAsync(p =>
+            p.CommunityId == communityId && p.ChannelId == channelId);
+
+        return await MapPostsToDtosAsync(posts, communityId);
+    }
+
+    private async Task<Dictionary<Guid, int>> GetMemberCountsAsync(IReadOnlyList<Guid> communityIds)
+    {
+        if (communityIds.Count == 0)
+        {
+            return new Dictionary<Guid, int>();
+        }
+
+        var queryable = await _memberRepository.GetQueryableAsync();
+        var rows = await AsyncExecuter.ToListAsync(
+            queryable
+                .Where(m => communityIds.Contains(m.CommunityId))
+                .GroupBy(m => m.CommunityId)
+                .Select(g => new { CommunityId = g.Key, Count = g.Count() }));
+
+        return rows.ToDictionary(x => x.CommunityId, x => x.Count);
+    }
+
     private async Task<List<CommunityDto>> MapToDtosAsync(List<StudyCommunity> communities)
     {
         var communityIds = communities.Select(c => c.Id).ToList();
@@ -748,23 +833,15 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
     }
 
     private async Task<List<HomeCommunitySummaryDto>> MapToHomeCommunitySummariesAsync(
-        List<StudyCommunity> communities,
-        int maxResultCount)
+        List<StudyCommunity> communities)
     {
-        communities = communities
-            .OrderByDescending(c => c.CreationTime)
-            .Take(maxResultCount)
-            .ToList();
-
         if (!communities.Any())
         {
             return new List<HomeCommunitySummaryDto>();
         }
 
         var selectedIds = communities.Select(c => c.Id).ToList();
-        var memberCounts = (await _memberRepository.GetListAsync(m => selectedIds.Contains(m.CommunityId)))
-            .GroupBy(m => m.CommunityId)
-            .ToDictionary(g => g.Key, g => g.Count());
+        var memberCounts = await GetMemberCountsAsync(selectedIds);
 
         var courseIds = communities
             .Where(c => c.CourseId.HasValue)

@@ -63,21 +63,50 @@ public class DashboardAppService : MusharakaAppService, IDashboardAppService
 
     public async Task<DashboardDto> GetAsync()
     {
+        var totalUsersTask = _identityUserRepository.GetCountAsync();
+        var totalCoursesTask = _courseRepository.GetCountAsync();
+        var totalTagsTask = _tagRepository.GetCountAsync();
+        var totalQuestionsTask = _questionRepository.GetCountAsync();
+        var totalAnswersTask = _answerRepository.GetCountAsync();
+        var totalCommentsTask = _commentRepository.GetCountAsync();
+        var totalVotesTask = _voteRepository.GetCountAsync();
+        var totalReputationTask = _reputationRepository.GetCountAsync();
+        var totalCommunitiesTask = _communityRepository.GetCountAsync();
+        var totalMembersTask = _communityMemberRepository.GetCountAsync();
+        var totalPostsTask = _communityPostRepository.GetCountAsync();
+        var topUsersTask = GetTopUsersByReputationAsync();
+        var recentQuestionsTask = GetRecentQuestionsAsync();
+
+        await Task.WhenAll(
+            totalUsersTask,
+            totalCoursesTask,
+            totalTagsTask,
+            totalQuestionsTask,
+            totalAnswersTask,
+            totalCommentsTask,
+            totalVotesTask,
+            totalReputationTask,
+            totalCommunitiesTask,
+            totalMembersTask,
+            totalPostsTask,
+            topUsersTask,
+            recentQuestionsTask);
+
         return new DashboardDto
         {
-            TotalUsers = (int)await _identityUserRepository.GetCountAsync(),
-            TotalCourses = (int)await _courseRepository.GetCountAsync(),
-            TotalTags = (int)await _tagRepository.GetCountAsync(),
-            TotalQuestions = (int)await _questionRepository.GetCountAsync(),
-            TotalAnswers = (int)await _answerRepository.GetCountAsync(),
-            TotalComments = (int)await _commentRepository.GetCountAsync(),
-            TotalVotes = (int)await _voteRepository.GetCountAsync(),
-            TotalReputationRecords = (int)await _reputationRepository.GetCountAsync(),
-            TotalCommunities = (int)await _communityRepository.GetCountAsync(),
-            TotalCommunityMembers = (int)await _communityMemberRepository.GetCountAsync(),
-            TotalCommunityPosts = (int)await _communityPostRepository.GetCountAsync(),
-            TopUsersByReputation = await GetTopUsersByReputationAsync(),
-            RecentQuestions = await GetRecentQuestionsAsync()
+            TotalUsers = (int)await totalUsersTask,
+            TotalCourses = (int)await totalCoursesTask,
+            TotalTags = (int)await totalTagsTask,
+            TotalQuestions = (int)await totalQuestionsTask,
+            TotalAnswers = (int)await totalAnswersTask,
+            TotalComments = (int)await totalCommentsTask,
+            TotalVotes = (int)await totalVotesTask,
+            TotalReputationRecords = (int)await totalReputationTask,
+            TotalCommunities = (int)await totalCommunitiesTask,
+            TotalCommunityMembers = (int)await totalMembersTask,
+            TotalCommunityPosts = (int)await totalPostsTask,
+            TopUsersByReputation = await topUsersTask,
+            RecentQuestions = await recentQuestionsTask
         };
     }
 

@@ -54,31 +54,29 @@ public class DetailModel : MusharakaPageModel
 
     public async Task OnGetAsync()
     {
-        Community = await _communityAppService.GetAsync(Id);
-        Members = await _communityAppService.GetMembersAsync(Id);
-        Channels = await _communityAppService.GetChannelsAsync(Id);
-        Resources = await _communityAppService.GetResourcesAsync(Id);
-        RelatedQuestions = await _communityAppService.GetRelatedQuestionsAsync(Id);
-        if (Community.CanManage)
-        {
-            JoinRequests = await _communityAppService.GetJoinRequestsAsync(Id);
-        }
+        var page = await _communityAppService.GetDetailPageAsync(Id, ChannelId);
+
+        Community = page.Community;
+        Members = page.Members;
+        Channels = page.Channels;
+        Resources = page.Resources;
+        RelatedQuestions = page.RelatedQuestions;
+        JoinRequests = page.JoinRequests;
+        Posts = page.Posts;
 
         if (Community.CourseId.HasValue)
         {
             CourseResources = await _courseResourceAppService.GetListByCourseIdAsync(Community.CourseId.Value);
         }
 
-        await LoadCoursesAsync();
-
-        SelectedChannel = ChannelId.HasValue
-            ? Channels.FirstOrDefault(c => c.Id == ChannelId.Value)
-            : Channels.FirstOrDefault();
-
-        if ((Community.IsMember || Community.CanManage) && SelectedChannel != null)
+        if (Community.CanEdit)
         {
-            Posts = await _communityAppService.GetPostsAsync(Id, SelectedChannel.Id);
+            await LoadCoursesAsync();
         }
+
+        SelectedChannel = page.SelectedChannelId.HasValue
+            ? Channels.FirstOrDefault(c => c.Id == page.SelectedChannelId.Value)
+            : Channels.FirstOrDefault();
     }
 
     public async Task<IActionResult> OnPostJoinAsync(Guid id, string joinCode)
