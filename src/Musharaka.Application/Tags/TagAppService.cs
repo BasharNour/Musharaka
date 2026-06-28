@@ -7,13 +7,12 @@ using Microsoft.AspNetCore.Authorization;
 using Musharaka.Permissions;
 using Volo.Abp;
 using Volo.Abp.Application.Dtos;
-using Volo.Abp.Application.Services;
 using Volo.Abp.Domain.Repositories;
 
 namespace Musharaka.Tags;
 
 [Authorize(MusharakaPermissions.Tags.Default)]
-public class TagAppService : ApplicationService, ITagAppService
+public class TagAppService : MusharakaAppService, ITagAppService
 {
     private readonly IRepository<Tag, Guid> _repository;
 

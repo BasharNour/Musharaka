@@ -1,9 +1,9 @@
 using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Musharaka.Admin;
 using Musharaka.Answers;
 using Musharaka.Comments;
-using Musharaka.Data;
 using Musharaka.Permissions;
 using Musharaka.Questions;
 using Musharaka.Reputation;
@@ -16,11 +16,11 @@ using Volo.Abp.Users;
 namespace Musharaka.Profile;
 
 [Authorize(MusharakaPermissions.Profile.Default)]
-public class ProfileAppService : ApplicationService, IProfileAppService
+public class ProfileAppService : MusharakaAppService, IProfileAppService
 {
     private readonly ReputationManager _reputationManager;
     private readonly IIdentityUserRepository _identityUserRepository;
-    private readonly IdentityUserManager _userManager;
+    private readonly AdminUserChecker _adminUserChecker;
     private readonly IRepository<Question, Guid> _questionRepository;
     private readonly IRepository<Answer, Guid> _answerRepository;
     private readonly IRepository<Comment, Guid> _commentRepository;
@@ -28,14 +28,14 @@ public class ProfileAppService : ApplicationService, IProfileAppService
     public ProfileAppService(
         ReputationManager reputationManager,
         IIdentityUserRepository identityUserRepository,
-        IdentityUserManager userManager,
+        AdminUserChecker adminUserChecker,
         IRepository<Question, Guid> questionRepository,
         IRepository<Answer, Guid> answerRepository,
         IRepository<Comment, Guid> commentRepository)
     {
         _reputationManager = reputationManager;
         _identityUserRepository = identityUserRepository;
-        _userManager = userManager;
+        _adminUserChecker = adminUserChecker;
         _questionRepository = questionRepository;
         _answerRepository = answerRepository;
         _commentRepository = commentRepository;
@@ -88,7 +88,7 @@ public class ProfileAppService : ApplicationService, IProfileAppService
             dto.ConcurrencyStamp = user.ConcurrencyStamp;
             dto.IsExternal = user.IsExternal;
             dto.HasPassword = user.PasswordHash != null;
-            dto.IsAdmin = await _userManager.IsInRoleAsync(user, StudentRoleDataSeeder.AdminRoleName);
+            dto.IsAdmin = await _adminUserChecker.IsUserInAdminRoleAsync(userId);
         }
 
         return dto;

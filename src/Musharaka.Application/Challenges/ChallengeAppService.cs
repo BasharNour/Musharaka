@@ -6,38 +6,35 @@ using Microsoft.AspNetCore.Authorization;
 using Musharaka.Permissions;
 using Musharaka.Reputation;
 using Volo.Abp;
-using Volo.Abp.Application.Services;
 using Volo.Abp.Authorization;
 using Volo.Abp.Domain.Repositories;
-using Volo.Abp.Identity;
 using Volo.Abp.Users;
 
 namespace Musharaka.Challenges;
 
 [Authorize(MusharakaPermissions.Challenges.Default)]
-public class ChallengeAppService : ApplicationService, IChallengeAppService
+public class ChallengeAppService : MusharakaAppService, IChallengeAppService
 {
     private readonly IRepository<StudyChallenge, Guid> _challengeRepository;
     private readonly IRepository<ChallengeParticipant> _participantRepository;
     private readonly IRepository<UserReputation, Guid> _reputationRepository;
-    private readonly IIdentityUserRepository _identityUserRepository;
 
     public ChallengeAppService(
         IRepository<StudyChallenge, Guid> challengeRepository,
         IRepository<ChallengeParticipant> participantRepository,
-        IRepository<UserReputation, Guid> reputationRepository,
-        IIdentityUserRepository identityUserRepository)
+        IRepository<UserReputation, Guid> reputationRepository)
     {
         _challengeRepository = challengeRepository;
         _participantRepository = participantRepository;
         _reputationRepository = reputationRepository;
-        _identityUserRepository = identityUserRepository;
     }
 
     public async Task<List<ChallengeDto>> GetListAsync()
     {
-        var challenges = await _challengeRepository.GetListAsync();
-        return await MapToDtosAsync(challenges.OrderByDescending(c => c.CreationTime).ToList());
+        var queryable = await _challengeRepository.GetQueryableAsync();
+        var challenges = await AsyncExecuter.ToListAsync(
+            queryable.OrderByDescending(c => c.CreationTime));
+        return await MapToDtosAsync(challenges);
     }
 
     public async Task<ChallengeDto> GetAsync(Guid id)
@@ -52,11 +49,7 @@ public class ChallengeAppService : ApplicationService, IChallengeAppService
         var participants = await _participantRepository.GetListAsync(p => p.ChallengeId == id);
         var ordered = participants.OrderByDescending(p => p.Score).ToList();
 
-        var userIds = ordered.Select(p => p.UserId).ToList();
-        var users = userIds.Any()
-            ? await _identityUserRepository.GetListByIdsAsync(userIds)
-            : new List<IdentityUser>();
-        var userMap = users.ToDictionary(u => u.Id, u => u.UserName ?? string.Empty);
+        var userMap = await BuildUserNameMapAsync(ordered.Select(p => p.UserId));
 
         return ordered
             .Select((participant, index) => new ChallengeLeaderboardEntryDto

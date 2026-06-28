@@ -14,23 +14,26 @@ using Volo.Abp.Domain.Repositories;
 namespace Musharaka.Votes;
 
 [Authorize(MusharakaPermissions.Votes.Default)]
-public class VoteAppService : ApplicationService, IVoteAppService
+public class VoteAppService : MusharakaAppService, IVoteAppService
 {
     private readonly IRepository<Vote, Guid> _voteRepository;
     private readonly IRepository<Question, Guid> _questionRepository;
     private readonly IRepository<Answer, Guid> _answerRepository;
     private readonly ReputationManager _reputationManager;
+    private readonly VoteScoreCalculator _voteScoreCalculator;
 
     public VoteAppService(
         IRepository<Vote, Guid> voteRepository,
         IRepository<Question, Guid> questionRepository,
         IRepository<Answer, Guid> answerRepository,
-        ReputationManager reputationManager)
+        ReputationManager reputationManager,
+        VoteScoreCalculator voteScoreCalculator)
     {
         _voteRepository = voteRepository;
         _questionRepository = questionRepository;
         _answerRepository = answerRepository;
         _reputationManager = reputationManager;
+        _voteScoreCalculator = voteScoreCalculator;
     }
 
     [Authorize(MusharakaPermissions.Votes.Create)]
@@ -78,16 +81,14 @@ public class VoteAppService : ApplicationService, IVoteAppService
         await ApplyReputationDeltaAsync(existingVote, userId.Value, delta);
     }
 
-    public async Task<int> GetQuestionScoreAsync(Guid questionId)
+    public Task<int> GetQuestionScoreAsync(Guid questionId)
     {
-        var votes = await _voteRepository.GetListAsync(v => v.QuestionId == questionId);
-        return votes.Sum(v => (int)v.Value);
+        return _voteScoreCalculator.GetQuestionScoreAsync(questionId);
     }
 
-    public async Task<int> GetAnswerScoreAsync(Guid answerId)
+    public Task<int> GetAnswerScoreAsync(Guid answerId)
     {
-        var votes = await _voteRepository.GetListAsync(v => v.AnswerId == answerId);
-        return votes.Sum(v => (int)v.Value);
+        return _voteScoreCalculator.GetAnswerScoreAsync(answerId);
     }
 
     private async Task ApplyReputationDeltaAsync(Vote vote, Guid voterId, int delta)

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Musharaka.Achievements;
+using Musharaka.Admin;
 using Musharaka.Data;
 using Musharaka.Permissions;
 using Musharaka.Profile;
@@ -33,6 +34,7 @@ public class CertificateAppService : MusharakaAppService, ICertificateAppService
     private readonly ReputationManager _reputationManager;
     private readonly IIdentityUserRepository _identityUserRepository;
     private readonly IdentityUserManager _userManager;
+    private readonly AdminUserChecker _adminUserChecker;
 
     public CertificateAppService(
         IProfileAppService profileAppService,
@@ -42,7 +44,8 @@ public class CertificateAppService : MusharakaAppService, ICertificateAppService
         RewardMetricsCalculator metricsCalculator,
         ReputationManager reputationManager,
         IIdentityUserRepository identityUserRepository,
-        IdentityUserManager userManager)
+        IdentityUserManager userManager,
+        AdminUserChecker adminUserChecker)
     {
         _profileAppService = profileAppService;
         _badgeRepository = badgeRepository;
@@ -52,6 +55,7 @@ public class CertificateAppService : MusharakaAppService, ICertificateAppService
         _reputationManager = reputationManager;
         _identityUserRepository = identityUserRepository;
         _userManager = userManager;
+        _adminUserChecker = adminUserChecker;
     }
 
     public async Task<CertificateDto> GetMyCertificateAsync()
@@ -62,7 +66,7 @@ public class CertificateAppService : MusharakaAppService, ICertificateAppService
         }
 
         var profile = await _profileAppService.GetMyProfileAsync();
-        var isAdmin = await IsAdminAsync();
+        var isAdmin = await _adminUserChecker.IsCurrentUserInAdminRoleAsync();
         var metrics = await _metricsCalculator.GetMetricsAsync(profile.UserId);
         var communitiesJoined = metrics[MetricType.CommunitiesJoinedCount];
 
@@ -110,7 +114,7 @@ public class CertificateAppService : MusharakaAppService, ICertificateAppService
         var userId = CurrentUser.GetId();
         var profile = await _profileAppService.GetMyProfileAsync();
 
-        if (await IsAdminAsync())
+        if (await _adminUserChecker.IsCurrentUserInAdminRoleAsync())
         {
             return new AchievementsPageDto
             {
@@ -209,33 +213,8 @@ public class CertificateAppService : MusharakaAppService, ICertificateAppService
             .ToList();
 
         var activeCertificateRules = certificateRules.Where(r => r.IsActive).ToList();
-        var progress = new List<StudentProgressDto>();
-        var eligibleStudents = 0;
-
-        foreach (var student in students)
-        {
-            var metrics = await _metricsCalculator.GetMetricsAsync(student.Id);
-            var badgesEarned = allBadges.Count(b => b.UserId == student.Id);
-            var eligibleCertificates = activeCertificateRules.Count(r => IsCertificateMet(r, metrics));
-
-            if (eligibleCertificates > 0)
-            {
-                eligibleStudents++;
-            }
-
-            progress.Add(new StudentProgressDto
-            {
-                UserId = student.Id,
-                UserName = student.UserName ?? string.Empty,
-                ReputationScore = metrics[MetricType.ReputationScore],
-                QuestionsCount = metrics[MetricType.QuestionsCount],
-                AnswersCount = metrics[MetricType.AnswersCount],
-                AcceptedAnswersCount = metrics[MetricType.AcceptedAnswersCount],
-                CommunitiesJoinedCount = metrics[MetricType.CommunitiesJoinedCount],
-                BadgesEarnedCount = badgesEarned,
-                EligibleCertificatesCount = eligibleCertificates
-            });
-        }
+        var progress = await BuildStudentProgressAsync(students, allBadges, activeCertificateRules);
+        var eligibleStudents = progress.Count(p => p.EligibleCertificatesCount > 0);
 
         return new AchievementsAdminDto
         {
@@ -245,7 +224,7 @@ public class CertificateAppService : MusharakaAppService, ICertificateAppService
             ActiveCertificateTypesCount = activeCertificateRules.Count,
             BadgesAwardedToStudents = studentBadgeCount,
             EligibleStudentsCount = eligibleStudents,
-            Achievements = achievementRules.Select(MapAchievementRuleToDto).ToList(),
+            Achievements = achievementRules.Select(RewardRuleDtoMapper.MapAchievementRule).ToList(),
             Badges = BadgeCatalog.Map.Select(kvp => new BadgeDisplayDto
             {
                 Code = kvp.Key.ToString(),
@@ -255,7 +234,7 @@ public class CertificateAppService : MusharakaAppService, ICertificateAppService
                 Color = kvp.Value.Color,
                 RelatedAchievement = kvp.Value.RelatedAchievement
             }).OrderBy(b => b.Name).ToList(),
-            Certificates = certificateRules.Select(MapCertificateRuleToDto).ToList(),
+            Certificates = certificateRules.Select(RewardRuleDtoMapper.MapCertificateRule).ToList(),
             StudentProgress = progress
                 .OrderByDescending(p => p.ReputationScore)
                 .ThenBy(p => p.UserName)
@@ -354,65 +333,36 @@ public class CertificateAppService : MusharakaAppService, ICertificateAppService
             .ToList();
     }
 
-    private static AchievementRuleDto MapAchievementRuleToDto(AchievementRule rule)
+    private async Task<List<StudentProgressDto>> BuildStudentProgressAsync(
+        List<IdentityUser> students,
+        List<UserBadge> allBadges,
+        List<CertificateRule> activeCertificateRules)
     {
-        return new AchievementRuleDto
-        {
-            Id = rule.Id,
-            Code = rule.Code,
-            Title = rule.Title,
-            Description = rule.Description,
-            RequirementText = rule.RequirementText,
-            MetricType = rule.MetricType,
-            TargetValue = rule.TargetValue,
-            RewardBadgeType = rule.RewardBadgeType,
-            RewardBadgeName = rule.RewardBadgeType.HasValue
-                ? BadgeCatalog.Get((BadgeType)rule.RewardBadgeType.Value).Name
-                : string.Empty,
-            Icon = rule.Icon,
-            DisplayOrder = rule.DisplayOrder,
-            IsActive = rule.IsActive,
-            IsSystem = rule.IsSystem,
-            CreationTime = rule.CreationTime
-        };
-    }
+        var badgesByUserId = allBadges
+            .GroupBy(b => b.UserId)
+            .ToDictionary(g => g.Key, g => g.Count());
 
-    private static CertificateRuleDto MapCertificateRuleToDto(CertificateRule rule)
-    {
-        return new CertificateRuleDto
+        var progress = new List<StudentProgressDto>(students.Count);
+        foreach (var student in students)
         {
-            Id = rule.Id,
-            Code = rule.Code,
-            Title = rule.Title,
-            Description = rule.Description,
-            RequirementText = rule.RequirementText,
-            PrimaryMetricType = rule.PrimaryMetricType,
-            PrimaryTargetValue = rule.PrimaryTargetValue,
-            SecondaryMetricType = rule.SecondaryMetricType,
-            SecondaryTargetValue = rule.SecondaryTargetValue,
-            Level = rule.Level,
-            Icon = rule.Icon,
-            DisplayOrder = rule.DisplayOrder,
-            IsActive = rule.IsActive,
-            IsSystem = rule.IsSystem,
-            CreationTime = rule.CreationTime
-        };
-    }
+            var metrics = await _metricsCalculator.GetMetricsAsync(student.Id);
+            var eligibleCertificates = activeCertificateRules.Count(r => IsCertificateMet(r, metrics));
 
-    private async Task<bool> IsAdminAsync()
-    {
-        if (!CurrentUser.IsAuthenticated || !CurrentUser.Id.HasValue)
-        {
-            return false;
+            progress.Add(new StudentProgressDto
+            {
+                UserId = student.Id,
+                UserName = student.UserName ?? string.Empty,
+                ReputationScore = metrics[MetricType.ReputationScore],
+                QuestionsCount = metrics[MetricType.QuestionsCount],
+                AnswersCount = metrics[MetricType.AnswersCount],
+                AcceptedAnswersCount = metrics[MetricType.AcceptedAnswersCount],
+                CommunitiesJoinedCount = metrics[MetricType.CommunitiesJoinedCount],
+                BadgesEarnedCount = badgesByUserId.GetValueOrDefault(student.Id),
+                EligibleCertificatesCount = eligibleCertificates
+            });
         }
 
-        var user = await _userManager.FindByIdAsync(CurrentUser.Id.Value.ToString());
-        if (user == null)
-        {
-            return false;
-        }
-
-        return await _userManager.IsInRoleAsync(user, StudentRoleDataSeeder.AdminRoleName);
+        return progress;
     }
 
     private static string ResolveLevel(int reputationScore)

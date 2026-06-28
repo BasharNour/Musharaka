@@ -12,7 +12,6 @@ using Volo.Abp.Application.Dtos;
 using Volo.Abp.Authorization;
 using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.Domain.Repositories;
-using Volo.Abp.Identity;
 using Volo.Abp.Users;
 
 namespace Musharaka.Communities;
@@ -28,7 +27,6 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
     private readonly IRepository<CommunityResource, Guid> _resourceRepository;
     private readonly IRepository<Course, Guid> _courseRepository;
     private readonly IRepository<Question, Guid> _questionRepository;
-    private readonly IIdentityUserRepository _identityUserRepository;
     private readonly IPermissionChecker _permissionChecker;
 
     public CommunityAppService(
@@ -40,7 +38,6 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
         IRepository<CommunityResource, Guid> resourceRepository,
         IRepository<Course, Guid> courseRepository,
         IRepository<Question, Guid> questionRepository,
-        IIdentityUserRepository identityUserRepository,
         IPermissionChecker permissionChecker)
     {
         _communityRepository = communityRepository;
@@ -51,31 +48,29 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
         _resourceRepository = resourceRepository;
         _courseRepository = courseRepository;
         _questionRepository = questionRepository;
-        _identityUserRepository = identityUserRepository;
         _permissionChecker = permissionChecker;
     }
 
     public async Task<PagedResultDto<CommunityDto>> GetListAsync(CommunityListFilterDto input)
     {
         var queryable = await _communityRepository.GetQueryableAsync();
-        var communities = await AsyncExecuter.ToListAsync(queryable);
 
         if (!input.Filter.IsNullOrWhiteSpace())
         {
-            communities = communities
-                .Where(c => c.Name.Contains(input.Filter, StringComparison.OrdinalIgnoreCase) ||
-                            c.Description.Contains(input.Filter, StringComparison.OrdinalIgnoreCase))
-                .ToList();
+            var filter = input.Filter!;
+            queryable = queryable.Where(c =>
+                c.Name.Contains(filter) ||
+                c.Description.Contains(filter));
         }
 
         if (input.CourseId.HasValue)
         {
-            communities = communities.Where(c => c.CourseId == input.CourseId.Value).ToList();
+            queryable = queryable.Where(c => c.CourseId == input.CourseId.Value);
         }
 
         if (input.IsPublic.HasValue)
         {
-            communities = communities.Where(c => c.IsPublic == input.IsPublic.Value).ToList();
+            queryable = queryable.Where(c => c.IsPublic == input.IsPublic.Value);
         }
 
         if (input.JoinedOnly == true && CurrentUser.IsAuthenticated)
@@ -83,16 +78,16 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
             var userId = CurrentUser.GetId();
             var myCommunityIds = (await _memberRepository.GetListAsync(m => m.UserId == userId))
                 .Select(m => m.CommunityId)
-                .ToHashSet();
-            communities = communities.Where(c => myCommunityIds.Contains(c.Id)).ToList();
+                .ToList();
+            queryable = queryable.Where(c => myCommunityIds.Contains(c.Id));
         }
 
-        var totalCount = communities.Count;
-        communities = communities
-            .OrderByDescending(c => c.CreationTime)
-            .Skip(input.SkipCount)
-            .Take(input.MaxResultCount)
-            .ToList();
+        var totalCount = await AsyncExecuter.CountAsync(queryable);
+        var communities = await AsyncExecuter.ToListAsync(
+            queryable
+                .OrderByDescending(c => c.CreationTime)
+                .Skip(input.SkipCount)
+                .Take(input.MaxResultCount));
 
         var dtos = await MapToDtosAsync(communities);
         return new PagedResultDto<CommunityDto>(totalCount, dtos);
@@ -140,41 +135,9 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
             return new List<HomeCommunitySummaryDto>();
         }
 
-        var communities = await _communityRepository.GetListAsync(c => communityIds.Contains(c.Id));
-        communities = communities
-            .OrderByDescending(c => c.CreationTime)
-            .Take(maxResultCount)
-            .ToList();
-
-        if (!communities.Any())
-        {
-            return new List<HomeCommunitySummaryDto>();
-        }
-
-        var selectedIds = communities.Select(c => c.Id).ToList();
-        var memberCounts = (await _memberRepository.GetListAsync(m => selectedIds.Contains(m.CommunityId)))
-            .GroupBy(m => m.CommunityId)
-            .ToDictionary(g => g.Key, g => g.Count());
-
-        var courseIds = communities
-            .Where(c => c.CourseId.HasValue)
-            .Select(c => c.CourseId!.Value)
-            .Distinct()
-            .ToList();
-        var courses = courseIds.Any()
-            ? await _courseRepository.GetListAsync(c => courseIds.Contains(c.Id))
-            : new List<Course>();
-        var courseMap = courses.ToDictionary(c => c.Id, c => c.Name);
-
-        return communities.Select(c => new HomeCommunitySummaryDto
-        {
-            Id = c.Id,
-            Name = c.Name,
-            CourseName = c.CourseId.HasValue
-                ? courseMap.GetValueOrDefault(c.CourseId.Value, string.Empty)
-                : string.Empty,
-            MemberCount = memberCounts.GetValueOrDefault(c.Id, 0)
-        }).ToList();
+        return await MapToHomeCommunitySummariesAsync(
+            await _communityRepository.GetListAsync(c => communityIds.Contains(c.Id)),
+            maxResultCount);
     }
 
     public async Task<CommunityDto> GetAsync(Guid id)
@@ -189,11 +152,7 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
         await EnsureMemberOrManagerAsync(id);
 
         var members = await _memberRepository.GetListAsync(m => m.CommunityId == id);
-        var userIds = members.Select(m => m.UserId).ToList();
-        var users = userIds.Any()
-            ? await _identityUserRepository.GetListByIdsAsync(userIds)
-            : new List<IdentityUser>();
-        var userMap = users.ToDictionary(u => u.Id, u => u.UserName ?? string.Empty);
+        var userMap = await BuildUserNameMapAsync(members.Select(m => m.UserId));
 
         return members
             .OrderByDescending(m => m.IsOwner)
@@ -273,13 +232,17 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
             return new List<QuestionDto>();
         }
 
-        var questions = await _questionRepository.GetListAsync(q => q.CourseId == community.CourseId.Value);
+        var questionQueryable = await _questionRepository.GetQueryableAsync();
+        var questions = await AsyncExecuter.ToListAsync(
+            questionQueryable
+                .Where(q => q.CourseId == community.CourseId.Value)
+                .OrderByDescending(q => q.CreationTime)
+                .Take(maxResultCount));
+
         var courses = await _courseRepository.GetListAsync(c => c.Id == community.CourseId.Value);
         var courseName = courses.FirstOrDefault()?.Name ?? string.Empty;
 
         return questions
-            .OrderByDescending(q => q.CreationTime)
-            .Take(maxResultCount)
             .Select(q => new QuestionDto
             {
                 Id = q.Id,
@@ -422,11 +385,7 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
         var requests = await _joinRequestRepository.GetListAsync(r =>
             r.CommunityId == id && r.Status == CommunityJoinRequestStatus.Pending);
 
-        var userIds = requests.Select(r => r.UserId).Distinct().ToList();
-        var users = userIds.Any()
-            ? await _identityUserRepository.GetListByIdsAsync(userIds)
-            : new List<IdentityUser>();
-        var userMap = users.ToDictionary(u => u.Id, u => u.UserName ?? string.Empty);
+        var userMap = await BuildUserNameMapAsync(requests.Select(r => r.UserId));
 
         return requests
             .OrderBy(r => r.RequestedAt)
@@ -689,11 +648,8 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
         var canManage = await CanManageCommunityAsync(communityId);
         var userId = CurrentUser.Id;
 
-        var creatorIds = posts.Where(p => p.CreatorId.HasValue).Select(p => p.CreatorId!.Value).Distinct().ToList();
-        var users = creatorIds.Any()
-            ? await _identityUserRepository.GetListByIdsAsync(creatorIds)
-            : new List<IdentityUser>();
-        var userMap = users.ToDictionary(u => u.Id, u => u.UserName ?? string.Empty);
+        var creatorIds = posts.Where(p => p.CreatorId.HasValue).Select(p => p.CreatorId!.Value).Distinct();
+        var userMap = await BuildUserNameMapAsync(creatorIds);
 
         return posts
             .OrderByDescending(p => p.IsPinned)
@@ -739,6 +695,10 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
             : new List<Course>();
         var courseMap = courses.ToDictionary(c => c.Id, c => c.Name);
 
+        var membersByCommunityId = members
+            .GroupBy(m => m.CommunityId)
+            .ToDictionary(g => g.Key, g => g.ToList());
+
         var currentUserId = CurrentUser.Id;
         var canManageGlobal = await _permissionChecker.IsGrantedAsync(MusharakaPermissions.Communities.Manage);
         var canEditGlobal = await _permissionChecker.IsGrantedAsync(MusharakaPermissions.Communities.Edit);
@@ -746,7 +706,7 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
 
         return communities.Select(community =>
         {
-            var communityMembers = members.Where(m => m.CommunityId == community.Id).ToList();
+            var communityMembers = membersByCommunityId.GetValueOrDefault(community.Id) ?? new List<StudyCommunityMember>();
             var myMembership = currentUserId.HasValue
                 ? communityMembers.FirstOrDefault(m => m.UserId == currentUserId.Value)
                 : null;
@@ -784,6 +744,46 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
                 CreationTime = community.CreationTime,
                 CreatorId = community.CreatorId
             };
+        }).ToList();
+    }
+
+    private async Task<List<HomeCommunitySummaryDto>> MapToHomeCommunitySummariesAsync(
+        List<StudyCommunity> communities,
+        int maxResultCount)
+    {
+        communities = communities
+            .OrderByDescending(c => c.CreationTime)
+            .Take(maxResultCount)
+            .ToList();
+
+        if (!communities.Any())
+        {
+            return new List<HomeCommunitySummaryDto>();
+        }
+
+        var selectedIds = communities.Select(c => c.Id).ToList();
+        var memberCounts = (await _memberRepository.GetListAsync(m => selectedIds.Contains(m.CommunityId)))
+            .GroupBy(m => m.CommunityId)
+            .ToDictionary(g => g.Key, g => g.Count());
+
+        var courseIds = communities
+            .Where(c => c.CourseId.HasValue)
+            .Select(c => c.CourseId!.Value)
+            .Distinct()
+            .ToList();
+        var courses = courseIds.Any()
+            ? await _courseRepository.GetListAsync(c => courseIds.Contains(c.Id))
+            : new List<Course>();
+        var courseMap = courses.ToDictionary(c => c.Id, c => c.Name);
+
+        return communities.Select(c => new HomeCommunitySummaryDto
+        {
+            Id = c.Id,
+            Name = c.Name,
+            CourseName = c.CourseId.HasValue
+                ? courseMap.GetValueOrDefault(c.CourseId.Value, string.Empty)
+                : string.Empty,
+            MemberCount = memberCounts.GetValueOrDefault(c.Id, 0)
         }).ToList();
     }
 }

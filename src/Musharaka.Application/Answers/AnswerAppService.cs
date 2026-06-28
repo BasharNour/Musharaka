@@ -10,9 +10,7 @@ using Musharaka.Questions;
 using Musharaka.Reputation;
 using Musharaka.Votes;
 using Volo.Abp.Application.Dtos;
-using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.Domain.Repositories;
-using Volo.Abp.Identity;
 
 namespace Musharaka.Answers;
 
@@ -24,25 +22,19 @@ public class AnswerAppService : MusharakaAppService, IAnswerAppService
     private readonly IRepository<Vote, Guid> _voteRepository;
     private readonly IQuestionRepository _questionRepository;
     private readonly ReputationManager _reputationManager;
-    private readonly IIdentityUserRepository _identityUserRepository;
-    private readonly IPermissionChecker _permissionChecker;
 
     public AnswerAppService(
         IRepository<Answer, Guid> answerRepository,
         IRepository<Comment, Guid> commentRepository,
         IRepository<Vote, Guid> voteRepository,
         IQuestionRepository questionRepository,
-        ReputationManager reputationManager,
-        IIdentityUserRepository identityUserRepository,
-        IPermissionChecker permissionChecker)
+        ReputationManager reputationManager)
     {
         _answerRepository = answerRepository;
         _commentRepository = commentRepository;
         _voteRepository = voteRepository;
         _questionRepository = questionRepository;
         _reputationManager = reputationManager;
-        _identityUserRepository = identityUserRepository;
-        _permissionChecker = permissionChecker;
     }
 
     public async Task<AnswerDto> GetAsync(Guid id)
@@ -75,7 +67,7 @@ public class AnswerAppService : MusharakaAppService, IAnswerAppService
     {
         var question = await _questionRepository.GetAsync(questionId);
         var answers = await _answerRepository.GetListAsync(a => a.QuestionId == questionId);
-        var isAdmin = await IsAdminAsync();
+        var isAdmin = await IsPlatformAdminAsync();
         var userMap = await BuildUserNameMapAsync(answers.Select(a => a.CreatorId));
 
         return answers
@@ -171,7 +163,7 @@ public class AnswerAppService : MusharakaAppService, IAnswerAppService
     private async Task<AnswerDto> ToDtoAsync(Answer answer)
     {
         var question = await _questionRepository.GetAsync(answer.QuestionId);
-        var isAdmin = await IsAdminAsync();
+        var isAdmin = await IsPlatformAdminAsync();
         var userMap = await BuildUserNameMapAsync(new[] { answer.CreatorId });
         return ToDto(answer, question.CreatorId, userMap, isAdmin);
     }
@@ -203,22 +195,5 @@ public class AnswerAppService : MusharakaAppService, IAnswerAppService
             CanDelete = canManage,
             CanAccept = isQuestionOwner || isAdmin
         };
-    }
-
-    private async Task<bool> IsAdminAsync()
-    {
-        return await _permissionChecker.IsGrantedAsync(MusharakaPermissions.Dashboard.Default);
-    }
-
-    private async Task<Dictionary<Guid, string>> BuildUserNameMapAsync(IEnumerable<Guid?> creatorIds)
-    {
-        var ids = creatorIds.Where(id => id.HasValue).Select(id => id!.Value).Distinct().ToList();
-        if (!ids.Any())
-        {
-            return new Dictionary<Guid, string>();
-        }
-
-        var users = await _identityUserRepository.GetListByIdsAsync(ids);
-        return users.ToDictionary(u => u.Id, u => u.UserName ?? string.Empty);
     }
 }

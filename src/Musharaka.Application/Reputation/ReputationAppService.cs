@@ -9,7 +9,7 @@ using Volo.Abp.Users;
 namespace Musharaka.Reputation;
 
 [Authorize(MusharakaPermissions.Reputation.Default)]
-public class ReputationAppService : ApplicationService, IReputationAppService
+public class ReputationAppService : MusharakaAppService, IReputationAppService
 {
     private readonly ReputationManager _reputationManager;
 

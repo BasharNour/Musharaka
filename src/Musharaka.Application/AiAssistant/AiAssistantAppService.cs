@@ -4,12 +4,11 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Musharaka.Permissions;
-using Volo.Abp.Application.Services;
 
 namespace Musharaka.AiAssistant;
 
 [Authorize(MusharakaPermissions.AiAssistant.Default)]
-public class AiAssistantAppService : ApplicationService, IAiAssistantAppService
+public class AiAssistantAppService : MusharakaAppService, IAiAssistantAppService
 {
     private static readonly List<string> DefaultPrompts = new()
     {

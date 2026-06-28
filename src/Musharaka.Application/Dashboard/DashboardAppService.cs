@@ -12,14 +12,13 @@ using Musharaka.Questions;
 using Musharaka.Reputation;
 using Musharaka.Tags;
 using Musharaka.Votes;
-using Volo.Abp.Application.Services;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Identity;
 
 namespace Musharaka.Dashboard;
 
 [Authorize(MusharakaPermissions.Dashboard.Default)]
-public class DashboardAppService : ApplicationService, IDashboardAppService
+public class DashboardAppService : MusharakaAppService, IDashboardAppService
 {
     private const int TopUsersCount = 5;
     private const int RecentQuestionsCount = 5;
@@ -90,19 +89,16 @@ public class DashboardAppService : ApplicationService, IDashboardAppService
                 .OrderByDescending(r => r.Score)
                 .Take(TopUsersCount));
 
-        var result = new List<TopUserDto>();
-        foreach (var reputation in topReputations)
-        {
-            var user = await _identityUserRepository.FindAsync(reputation.UserId);
-            result.Add(new TopUserDto
+        var userMap = await BuildUserNameMapAsync(topReputations.Select(r => r.UserId));
+
+        return topReputations
+            .Select(reputation => new TopUserDto
             {
                 UserId = reputation.UserId,
-                UserName = user?.UserName ?? string.Empty,
+                UserName = userMap.GetValueOrDefault(reputation.UserId, string.Empty),
                 Score = reputation.Score
-            });
-        }
-
-        return result;
+            })
+            .ToList();
     }
 
     private async Task<List<RecentQuestionDto>> GetRecentQuestionsAsync()

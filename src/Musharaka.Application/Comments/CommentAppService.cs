@@ -5,9 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Musharaka.Permissions;
 using Volo.Abp;
-using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.Domain.Repositories;
-using Volo.Abp.Identity;
 
 namespace Musharaka.Comments;
 
@@ -15,17 +13,10 @@ namespace Musharaka.Comments;
 public class CommentAppService : MusharakaAppService, ICommentAppService
 {
     private readonly IRepository<Comment, Guid> _commentRepository;
-    private readonly IIdentityUserRepository _identityUserRepository;
-    private readonly IPermissionChecker _permissionChecker;
 
-    public CommentAppService(
-        IRepository<Comment, Guid> commentRepository,
-        IIdentityUserRepository identityUserRepository,
-        IPermissionChecker permissionChecker)
+    public CommentAppService(IRepository<Comment, Guid> commentRepository)
     {
         _commentRepository = commentRepository;
-        _identityUserRepository = identityUserRepository;
-        _permissionChecker = permissionChecker;
     }
 
     public async Task<CommentDto> GetAsync(Guid id)
@@ -125,7 +116,7 @@ public class CommentAppService : MusharakaAppService, ICommentAppService
             return new List<CommentDto>();
         }
 
-        var isAdmin = await IsAdminAsync();
+        var isAdmin = await IsPlatformAdminAsync();
         var userMap = await BuildUserNameMapAsync(comments.Select(c => c.CreatorId));
 
         return comments.Select(comment =>
@@ -150,22 +141,5 @@ public class CommentAppService : MusharakaAppService, ICommentAppService
                 CanDelete = canManage
             };
         }).ToList();
-    }
-
-    private async Task<bool> IsAdminAsync()
-    {
-        return await _permissionChecker.IsGrantedAsync(MusharakaPermissions.Dashboard.Default);
-    }
-
-    private async Task<Dictionary<Guid, string>> BuildUserNameMapAsync(IEnumerable<Guid?> creatorIds)
-    {
-        var ids = creatorIds.Where(id => id.HasValue).Select(id => id!.Value).Distinct().ToList();
-        if (!ids.Any())
-        {
-            return new Dictionary<Guid, string>();
-        }
-
-        var users = await _identityUserRepository.GetListByIdsAsync(ids);
-        return users.ToDictionary(u => u.Id, u => u.UserName ?? string.Empty);
     }
 }

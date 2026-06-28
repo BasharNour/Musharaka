@@ -27,13 +27,13 @@ public class AchievementRuleAppService : MusharakaAppService, IAchievementRuleAp
         return rules
             .OrderBy(r => r.DisplayOrder)
             .ThenBy(r => r.Title)
-            .Select(MapToDto)
+            .Select(RewardRuleDtoMapper.MapAchievementRule)
             .ToList();
     }
 
     public async Task<AchievementRuleDto> GetAsync(Guid id)
     {
-        return MapToDto(await _ruleRepository.GetAsync(id));
+        return RewardRuleDtoMapper.MapAchievementRule(await _ruleRepository.GetAsync(id));
     }
 
     [Authorize(MusharakaPermissions.Achievements.Create)]
@@ -57,7 +57,7 @@ public class AchievementRuleAppService : MusharakaAppService, IAchievementRuleAp
         };
 
         await _ruleRepository.InsertAsync(rule, autoSave: true);
-        return MapToDto(rule);
+        return RewardRuleDtoMapper.MapAchievementRule(rule);
     }
 
     [Authorize(MusharakaPermissions.Achievements.Edit)]
@@ -82,7 +82,7 @@ public class AchievementRuleAppService : MusharakaAppService, IAchievementRuleAp
         rule.IsActive = input.IsActive;
 
         await _ruleRepository.UpdateAsync(rule, autoSave: true);
-        return MapToDto(rule);
+        return RewardRuleDtoMapper.MapAchievementRule(rule);
     }
 
     [Authorize(MusharakaPermissions.Achievements.Edit)]
@@ -129,31 +129,5 @@ public class AchievementRuleAppService : MusharakaAppService, IAchievementRuleAp
         {
             throw new UserFriendlyException(L["RuleCodeAlreadyExists", normalized]);
         }
-    }
-
-    private static AchievementRuleDto MapToDto(AchievementRule rule)
-    {
-        return new AchievementRuleDto
-        {
-            Id = rule.Id,
-            Code = rule.Code,
-            Title = rule.Title,
-            Description = rule.Description,
-            RequirementText = rule.RequirementText,
-            MetricType = rule.MetricType,
-            TargetValue = rule.TargetValue,
-            RewardBadgeType = rule.RewardBadgeType,
-            RewardBadgeName = rule.RewardBadgeType.HasValue
-                ? BadgeCatalog.Get((BadgeType)rule.RewardBadgeType.Value).Name
-                : string.Empty,
-            Icon = rule.Icon,
-            DisplayOrder = rule.DisplayOrder,
-            IsActive = rule.IsActive,
-            IsSystem = rule.IsSystem,
-            CreationTime = rule.CreationTime,
-            CreatorId = rule.CreatorId,
-            LastModificationTime = rule.LastModificationTime,
-            LastModifierId = rule.LastModifierId
-        };
     }
 }

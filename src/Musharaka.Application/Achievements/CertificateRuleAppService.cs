@@ -25,13 +25,13 @@ public class CertificateRuleAppService : MusharakaAppService, ICertificateRuleAp
         return rules
             .OrderBy(r => r.DisplayOrder)
             .ThenBy(r => r.Title)
-            .Select(MapToDto)
+            .Select(RewardRuleDtoMapper.MapCertificateRule)
             .ToList();
     }
 
     public async Task<CertificateRuleDto> GetAsync(Guid id)
     {
-        return MapToDto(await _ruleRepository.GetAsync(id));
+        return RewardRuleDtoMapper.MapCertificateRule(await _ruleRepository.GetAsync(id));
     }
 
     [Authorize(MusharakaPermissions.CertificateRules.Create)]
@@ -58,7 +58,7 @@ public class CertificateRuleAppService : MusharakaAppService, ICertificateRuleAp
         };
 
         await _ruleRepository.InsertAsync(rule, autoSave: true);
-        return MapToDto(rule);
+        return RewardRuleDtoMapper.MapCertificateRule(rule);
     }
 
     [Authorize(MusharakaPermissions.CertificateRules.Edit)]
@@ -87,7 +87,7 @@ public class CertificateRuleAppService : MusharakaAppService, ICertificateRuleAp
         rule.IsActive = input.IsActive;
 
         await _ruleRepository.UpdateAsync(rule, autoSave: true);
-        return MapToDto(rule);
+        return RewardRuleDtoMapper.MapCertificateRule(rule);
     }
 
     [Authorize(MusharakaPermissions.CertificateRules.Edit)]
@@ -129,30 +129,5 @@ public class CertificateRuleAppService : MusharakaAppService, ICertificateRuleAp
         {
             throw new UserFriendlyException(L["RuleCodeAlreadyExists", normalized]);
         }
-    }
-
-    private static CertificateRuleDto MapToDto(CertificateRule rule)
-    {
-        return new CertificateRuleDto
-        {
-            Id = rule.Id,
-            Code = rule.Code,
-            Title = rule.Title,
-            Description = rule.Description,
-            RequirementText = rule.RequirementText,
-            PrimaryMetricType = rule.PrimaryMetricType,
-            PrimaryTargetValue = rule.PrimaryTargetValue,
-            SecondaryMetricType = rule.SecondaryMetricType,
-            SecondaryTargetValue = rule.SecondaryTargetValue,
-            Level = rule.Level,
-            Icon = rule.Icon,
-            DisplayOrder = rule.DisplayOrder,
-            IsActive = rule.IsActive,
-            IsSystem = rule.IsSystem,
-            CreationTime = rule.CreationTime,
-            CreatorId = rule.CreatorId,
-            LastModificationTime = rule.LastModificationTime,
-            LastModifierId = rule.LastModifierId
-        };
     }
 }
