@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 using Musharaka.Answers;
 using Musharaka.Challenges;
 using Musharaka.Communities;
@@ -9,6 +10,9 @@ using Musharaka.Comments;
 using Musharaka.Questions;
 using Musharaka.Reputation;
 using Musharaka.Votes;
+using Volo.Abp;
+using Volo.Abp.BlobStoring;
+using Volo.Abp.Data;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Identity;
@@ -17,6 +21,8 @@ namespace Musharaka.Data;
 
 public class MusharakaDemoDataCleanup : ITransientDependency
 {
+    private readonly IDataFilter _dataFilter;
+    private readonly IBlobContainer<CommunityChatAttachmentContainer> _chatBlobContainer;
     private readonly IIdentityUserRepository _userRepository;
     private readonly IRepository<Question, Guid> _questionRepository;
     private readonly IRepository<Answer, Guid> _answerRepository;
@@ -29,10 +35,14 @@ public class MusharakaDemoDataCleanup : ITransientDependency
     private readonly IRepository<CommunityChannel, Guid> _channelRepository;
     private readonly IRepository<CommunityPost, Guid> _postRepository;
     private readonly IRepository<CommunityResource, Guid> _resourceRepository;
+    private readonly IRepository<CommunityChatMessage, Guid> _chatMessageRepository;
+    private readonly IRepository<CommunityChatAttachment, Guid> _chatAttachmentRepository;
     private readonly IRepository<StudyChallenge, Guid> _challengeRepository;
     private readonly IRepository<ChallengeParticipant> _challengeParticipantRepository;
 
     public MusharakaDemoDataCleanup(
+        IDataFilter dataFilter,
+        IBlobContainer<CommunityChatAttachmentContainer> chatBlobContainer,
         IIdentityUserRepository userRepository,
         IRepository<Question, Guid> questionRepository,
         IRepository<Answer, Guid> answerRepository,
@@ -45,9 +55,13 @@ public class MusharakaDemoDataCleanup : ITransientDependency
         IRepository<CommunityChannel, Guid> channelRepository,
         IRepository<CommunityPost, Guid> postRepository,
         IRepository<CommunityResource, Guid> resourceRepository,
+        IRepository<CommunityChatMessage, Guid> chatMessageRepository,
+        IRepository<CommunityChatAttachment, Guid> chatAttachmentRepository,
         IRepository<StudyChallenge, Guid> challengeRepository,
         IRepository<ChallengeParticipant> challengeParticipantRepository)
     {
+        _dataFilter = dataFilter;
+        _chatBlobContainer = chatBlobContainer;
         _userRepository = userRepository;
         _questionRepository = questionRepository;
         _answerRepository = answerRepository;
@@ -60,6 +74,8 @@ public class MusharakaDemoDataCleanup : ITransientDependency
         _channelRepository = channelRepository;
         _postRepository = postRepository;
         _resourceRepository = resourceRepository;
+        _chatMessageRepository = chatMessageRepository;
+        _chatAttachmentRepository = chatAttachmentRepository;
         _challengeRepository = challengeRepository;
         _challengeParticipantRepository = challengeParticipantRepository;
     }
@@ -134,12 +150,44 @@ public class MusharakaDemoDataCleanup : ITransientDependency
 
         foreach (var communityId in toDelete)
         {
-            await _postRepository.DeleteAsync(p => p.CommunityId == communityId);
-            await _resourceRepository.DeleteAsync(r => r.CommunityId == communityId);
-            await _channelRepository.DeleteAsync(c => c.CommunityId == communityId);
-            await _communityMemberRepository.DeleteAsync(m => m.CommunityId == communityId);
-            await _communityRepository.DeleteAsync(communityId);
+            await DeleteLegacyCommunityGraphAsync(communityId);
         }
+    }
+
+    private async Task DeleteLegacyCommunityGraphAsync(Guid communityId)
+    {
+        var blobNames = await (await _chatAttachmentRepository.GetQueryableAsync())
+            .AsNoTracking()
+            .Where(a => a.CommunityId == communityId)
+            .Select(a => a.BlobName)
+            .ToListAsync();
+
+        foreach (var blobName in blobNames)
+        {
+            if (string.IsNullOrWhiteSpace(blobName))
+            {
+                continue;
+            }
+
+            await _chatBlobContainer.DeleteAsync(blobName);
+        }
+
+        using (_dataFilter.Disable<ISoftDelete>())
+        {
+            await (await _chatMessageRepository.GetQueryableAsync())
+                .Where(m => m.CommunityId == communityId)
+                .ExecuteDeleteAsync();
+        }
+
+        await (await _chatAttachmentRepository.GetQueryableAsync())
+            .Where(a => a.CommunityId == communityId)
+            .ExecuteDeleteAsync();
+
+        await _postRepository.DeleteAsync(p => p.CommunityId == communityId);
+        await _resourceRepository.DeleteAsync(r => r.CommunityId == communityId);
+        await _channelRepository.DeleteAsync(c => c.CommunityId == communityId);
+        await _communityMemberRepository.DeleteAsync(m => m.CommunityId == communityId);
+        await _communityRepository.DeleteAsync(communityId);
     }
 
     private async Task CleanupLegacyChallengesAsync()

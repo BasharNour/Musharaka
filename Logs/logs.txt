@@ -163,3 +163,45 @@
 2026-07-02 03:57:45.395 +03:00 [INF] Successfully completed host database migrations.
 2026-07-02 03:57:45.428 +03:00 [INF] Successfully completed all database migrations.
 2026-07-02 03:57:45.428 +03:00 [INF] You can safely end this process...
+2026-07-02 08:42:37.511 +03:00 [INF] Started database migrations...
+2026-07-02 08:42:37.513 +03:00 [INF] Migrating schema for host database...
+2026-07-02 08:42:39.252 +03:00 [INF] Executing host database seed...
+2026-07-02 08:42:43.676 +03:00 [ERR] An exception occurred in the database while saving changes for context type 'Musharaka.EntityFrameworkCore.MusharakaDbContext'.
+System.InvalidOperationException: The association between entity types 'CommunityChannel' and 'CommunityChatMessage' has been severed, but the relationship is either marked as required or is implicitly required because the foreign key is not nullable. If the dependent/child entity should be deleted when a required relationship is severed, configure the relationship to use cascade deletes. Consider using 'DbContextOptionsBuilder.EnableSensitiveDataLogging' to see the key values.
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.InternalEntityEntry.HandleConceptualNulls(Boolean sensitiveLoggingEnabled, Boolean force, Boolean isCascadeDelete)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.CascadeDelete(InternalEntityEntry entry, Boolean force, IEnumerable`1 foreignKeys)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.CascadeChanges(Boolean force)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.GetEntriesToSave(Boolean cascadeChanges)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(StateManager stateManager, Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+System.InvalidOperationException: The association between entity types 'CommunityChannel' and 'CommunityChatMessage' has been severed, but the relationship is either marked as required or is implicitly required because the foreign key is not nullable. If the dependent/child entity should be deleted when a required relationship is severed, configure the relationship to use cascade deletes. Consider using 'DbContextOptionsBuilder.EnableSensitiveDataLogging' to see the key values.
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.InternalEntityEntry.HandleConceptualNulls(Boolean sensitiveLoggingEnabled, Boolean force, Boolean isCascadeDelete)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.CascadeDelete(InternalEntityEntry entry, Boolean force, IEnumerable`1 foreignKeys)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.CascadeChanges(Boolean force)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.GetEntriesToSave(Boolean cascadeChanges)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(StateManager stateManager, Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+   at Volo.Abp.EntityFrameworkCore.AbpDbContext`1.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+   at Volo.Abp.Domain.Repositories.EntityFrameworkCore.EfCoreRepository`2.InsertAsync(TEntity entity, Boolean autoSave, CancellationToken cancellationToken)
+   at Castle.DynamicProxy.AsyncInterceptorBase.ProceedAsynchronous[TResult](IInvocation invocation, IInvocationProceedInfo proceedInfo)
+   at Volo.Abp.Castle.DynamicProxy.CastleAbpMethodInvocationAdapterWithReturnValue`1.ProceedAsync()
+   at Volo.Abp.Uow.UnitOfWorkInterceptor.InterceptAsync(IAbpMethodInvocation invocation)
+   at Volo.Abp.Castle.DynamicProxy.CastleAsyncAbpInterceptorAdapter`1.InterceptAsync[TResult](IInvocation invocation, IInvocationProceedInfo proceedInfo, Func`3 proceed)
+   at Musharaka.Data.MusharakaCommunityDemoDataSeedContributor.EnsureCoursesAsync() in C:\Users\User\OneDrive\Documents\Projects\Musharaka\src\Musharaka.Domain\Data\MusharakaCommunityDemoDataSeedContributor.cs:line 179
+   at Musharaka.Data.MusharakaCommunityDemoDataSeedContributor.SeedAsync(DataSeedContext context) in C:\Users\User\OneDrive\Documents\Projects\Musharaka\src\Musharaka.Domain\Data\MusharakaCommunityDemoDataSeedContributor.cs:line 118
+   at Volo.Abp.Data.DataSeeder.SeedAsync(DataSeedContext context)
+2026-07-02 08:47:56.997 +03:00 [INF] Started database migrations...
+2026-07-02 08:47:57.000 +03:00 [INF] Migrating schema for host database...
+2026-07-02 08:47:58.371 +03:00 [INF] Executing host database seed...
+2026-07-02 08:48:10.414 +03:00 [INF] Successfully completed host database migrations.
+2026-07-02 08:48:10.441 +03:00 [INF] Successfully completed all database migrations.
+2026-07-02 08:48:10.441 +03:00 [INF] You can safely end this process...
+2026-07-02 08:48:15.893 +03:00 [INF] Started database migrations...
+2026-07-02 08:48:15.895 +03:00 [INF] Migrating schema for host database...
+2026-07-02 08:48:17.181 +03:00 [INF] Executing host database seed...
+2026-07-02 08:48:22.206 +03:00 [INF] Successfully completed host database migrations.
+2026-07-02 08:48:22.235 +03:00 [INF] Successfully completed all database migrations.
+2026-07-02 08:48:22.235 +03:00 [INF] You can safely end this process...

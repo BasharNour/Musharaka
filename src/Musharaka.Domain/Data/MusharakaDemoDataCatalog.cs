@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Musharaka.Data;
 
@@ -15,44 +16,21 @@ public static class MusharakaDemoDataCatalog
         "mentor@musharaka.demo"
     };
 
-    public static readonly IReadOnlyList<string> CourseCodes = new[]
-    {
-        "CS101", "CS201", "CS301", "CS330", "CS350", "CS370", "CS410"
-    };
+    public static readonly IReadOnlyList<string> CourseCodes =
+        MusharakaItStudyPlanDemoDefinitions.Courses
+            .Select(c => c.Code)
+            .ToArray();
 
-    public static readonly IReadOnlyList<string> TagSlugs = new[]
-    {
-        "csharp", "dotnet", "sql", "entity-framework", "database-design",
-        "algorithms", "data-structures", "operating-systems", "html-css",
-        "javascript", "software-engineering", "abp-framework", "ai",
-        "machine-learning", "exam-prep"
-    };
+    public static readonly IReadOnlyList<string> TagSlugs =
+        MusharakaItStudyPlanDemoDefinitions.Tags
+            .Select(t => t.Slug)
+            .ToArray();
 
-    public static readonly IReadOnlyList<string> QuestionTitles = new[]
-    {
-        "How do I fix a null reference exception in C#?",
-        "What is the difference between primary key and foreign key?",
-        "Why does Entity Framework create a new migration?",
-        "How does Round Robin scheduling work in Operating Systems?",
-        "When should I use an interface instead of an abstract class?",
-        "How can I center a div using CSS?",
-        "What is the difference between stack and queue?",
-        "What is normalization in database design?",
-        "How does dependency injection work in ASP.NET Core?",
-        "What is the difference between supervised and unsupervised learning?",
-        "How do I choose the right data structure for a problem?",
-        "What are functional and non-functional requirements?"
-    };
+    public static readonly IReadOnlyList<string> QuestionTitles =
+        MusharakaItStudyPlanDemoDefinitions.GetAllQuestionTitles();
 
-    public static readonly IReadOnlyList<string> CommunityNames = new[]
-    {
-        "CS101 Programming Circle",
-        "Database Study Hub",
-        "Operating Systems Research Group",
-        "Web Development Lab",
-        "Software Engineering Team Space",
-        "AI Study Circle"
-    };
+    public static readonly IReadOnlyList<string> CommunityNames =
+        MusharakaItStudyPlanDemoDefinitions.GetAllCommunityNames();
 
     public static readonly IReadOnlyList<string> LegacyCommunityNames = new[]
     {
@@ -60,7 +38,13 @@ public static class MusharakaDemoDataCatalog
         "Database Learners",
         "Web Dev Circle",
         "Algorithms Study Hub",
-        "OS Research Circle"
+        "OS Research Circle",
+        "CS101 Programming Circle",
+        "Database Study Hub",
+        "Operating Systems Research Group",
+        "Web Development Lab",
+        "Software Engineering Team Space",
+        "AI Study Circle"
     };
 
     public static readonly IReadOnlyList<string> ChallengeTitles = new[]
