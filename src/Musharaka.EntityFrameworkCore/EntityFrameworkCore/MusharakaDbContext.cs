@@ -67,6 +67,10 @@ public class MusharakaDbContext :
 
     public DbSet<CommunityPost> CommunityPosts { get; set; }
 
+    public DbSet<CommunityChatMessage> CommunityChatMessages { get; set; }
+
+    public DbSet<CommunityChatAttachment> CommunityChatAttachments { get; set; }
+
     public DbSet<CommunityResource> CommunityResources { get; set; }
 
     public DbSet<StudyChallenge> StudyChallenges { get; set; }
@@ -323,6 +327,42 @@ public class MusharakaDbContext :
                 .HasForeignKey(x => x.ChannelId)
                 .IsRequired()
                 .OnDelete(DeleteBehavior.NoAction);
+            b.HasIndex(x => new { x.CommunityId, x.ChannelId });
+        });
+
+        builder.Entity<CommunityChatMessage>(b =>
+        {
+            b.ToTable(MusharakaConsts.DbTablePrefix + "CommunityChatMessages", MusharakaConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Body).IsRequired().HasMaxLength(CommunityChatConsts.MaxMessageBodyLength);
+            b.HasOne<StudyCommunity>()
+                .WithMany()
+                .HasForeignKey(x => x.CommunityId)
+                .IsRequired()
+                .OnDelete(DeleteBehavior.NoAction);
+            b.HasOne<CommunityChannel>()
+                .WithMany()
+                .HasForeignKey(x => x.ChannelId)
+                .IsRequired()
+                .OnDelete(DeleteBehavior.NoAction);
+            b.HasIndex(x => new { x.ChannelId, x.CreationTime });
+            b.HasIndex(x => new { x.ChannelId, x.IsPinned, x.PinnedAt });
+            b.HasIndex(x => x.ReplyToMessageId);
+        });
+
+        builder.Entity<CommunityChatAttachment>(b =>
+        {
+            b.ToTable(MusharakaConsts.DbTablePrefix + "CommunityChatAttachments", MusharakaConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.BlobName).IsRequired().HasMaxLength(CommunityChatConsts.MaxBlobNameLength);
+            b.Property(x => x.FileName).IsRequired().HasMaxLength(CommunityChatConsts.MaxFileNameLength);
+            b.Property(x => x.ContentType).IsRequired().HasMaxLength(CommunityChatConsts.MaxContentTypeLength);
+            b.Property(x => x.Kind).IsRequired();
+            b.HasOne<CommunityChatMessage>()
+                .WithMany(x => x.Attachments)
+                .HasForeignKey(x => x.MessageId)
+                .OnDelete(DeleteBehavior.Cascade);
+            b.HasIndex(x => x.MessageId);
             b.HasIndex(x => new { x.CommunityId, x.ChannelId });
         });
 

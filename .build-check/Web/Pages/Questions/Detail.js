@@ -1,7 +1,6 @@
 $(function () {
     var l = abp.localization.getResource('Musharaka');
     var questionId = $('#QuestionId').val();
-    var questionEditModal = new abp.ModalManager(abp.appPath + 'Questions/EditModal');
     var createModal = new abp.ModalManager(abp.appPath + 'Questions/CreateAnswerModal');
     var editModal = new abp.ModalManager(abp.appPath + 'Questions/EditAnswerModal');
     var editCommentModal = new abp.ModalManager(abp.appPath + 'Questions/EditCommentModal');
@@ -24,34 +23,6 @@ $(function () {
     editCommentModal.onResult(function () {
         abp.notify.success(l('SavedSuccessfully'));
         location.reload();
-    });
-
-    questionEditModal.onResult(function () {
-        abp.notify.success(l('SavedSuccessfully'));
-        location.reload();
-    });
-
-    $('.edit-question-button').click(function (e) {
-        e.preventDefault();
-        questionEditModal.open({ id: questionId });
-    });
-
-    $('.delete-question-button').click(function (e) {
-        e.preventDefault();
-
-        abp.message.confirm(l('QuestionDeletionConfirmationMessage', $('.mk-post-title').text()))
-            .then(function (confirmed) {
-                if (!confirmed) {
-                    return;
-                }
-
-                musharaka.questions.question
-                    .delete(questionId)
-                    .then(function () {
-                        abp.notify.success(l('DeletedSuccessfully'));
-                        window.location = abp.appPath + 'Questions';
-                    });
-            });
     });
 
     $('.edit-answer-button').click(function (e) {

@@ -1,0 +1,501 @@
+/* Musharaka My Account — scoped to .mk-account-workspace */
+
+.mk-account-workspace {
+    --mk-acc-gap: 1.5rem;
+    --mk-acc-radius: 18px;
+    --mk-acc-radius-sm: 14px;
+    --mk-acc-navy: #0b1530;
+    --mk-acc-blue: #2563eb;
+    --mk-acc-violet: #7c3aed;
+    --mk-acc-text: #0f2744;
+    --mk-acc-muted: #64748b;
+    --mk-acc-border: rgba(37, 99, 235, 0.12);
+    --mk-acc-shadow: 0 8px 28px rgba(15, 39, 68, 0.07), 0 2px 8px rgba(15, 39, 68, 0.04);
+    --mk-acc-hero-shadow: 0 28px 64px rgba(11, 21, 48, 0.32), 0 8px 24px rgba(29, 78, 216, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: var(--mk-acc-gap);
+    padding: 1.25rem 1.25rem 1.75rem;
+    margin: -0.5rem -0.75rem 0;
+    border-radius: var(--mk-acc-radius);
+    background: linear-gradient(165deg, #eef4ff 0%, #f5f3ff 55%, #f8fafc 100%);
+}
+
+/* Hero */
+.mk-account-workspace .mk-account-hero {
+    position: relative;
+    isolation: isolate;
+    border-radius: calc(var(--mk-acc-radius) + 2px);
+    color: #fff;
+    box-shadow: var(--mk-acc-hero-shadow);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: linear-gradient(125deg, #0b1530 0%, #0f2744 28%, #1d4ed8 58%, #4338ca 78%, #6d28d9 100%);
+}
+
+.mk-account-workspace .mk-account-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 55% 80% at 92% 18%, rgba(34, 211, 238, 0.35) 0%, transparent 55%),
+        radial-gradient(ellipse 45% 60% at 8% 85%, rgba(167, 139, 250, 0.28) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.mk-account-workspace .mk-account-hero-inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(220px, 0.8fr);
+    gap: 2rem;
+    align-items: center;
+    padding: 2rem 2.25rem;
+}
+
+.mk-account-workspace .mk-account-hero-user {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.mk-account-workspace .mk-account-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.16);
+    border: 2px solid rgba(255, 255, 255, 0.28);
+    flex-shrink: 0;
+}
+
+.mk-account-workspace .mk-account-hero-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    margin-bottom: 0.5rem;
+}
+
+.mk-account-workspace .mk-account-hero-name {
+    margin: 0 0 0.2rem;
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.mk-account-workspace .mk-account-hero-handle,
+.mk-account-workspace .mk-account-hero-email {
+    margin: 0;
+    font-size: 0.925rem;
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.mk-account-workspace .mk-account-hero-handle {
+    margin-bottom: 0.35rem;
+}
+
+.mk-account-workspace .mk-account-hero-rep {
+    text-align: center;
+    padding: 1.25rem 1.5rem;
+    border-radius: var(--mk-acc-radius-sm);
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(8px);
+}
+
+.mk-account-workspace .mk-account-rep-score {
+    font-size: 2.5rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.mk-account-workspace .mk-account-rep-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.85;
+    margin: 0.25rem 0 0.65rem;
+}
+
+.mk-account-workspace .mk-account-rank-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.mk-account-workspace .mk-account-progress {
+    margin-top: 1rem;
+    text-align: left;
+}
+
+.mk-account-workspace .mk-account-progress-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.72rem;
+    opacity: 0.9;
+    margin-bottom: 0.4rem;
+}
+
+.mk-account-workspace .mk-account-progress-track {
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.2);
+    overflow: hidden;
+}
+
+.mk-account-workspace .mk-account-progress-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #22d3ee, #a78bfa);
+}
+
+.mk-account-workspace .mk-account-max-rank {
+    margin-top: 0.75rem;
+    font-size: 0.85rem;
+    opacity: 0.92;
+}
+
+/* Tabs */
+.mk-account-workspace .mk-account-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.35rem;
+    border-radius: var(--mk-acc-radius-sm);
+    background: #fff;
+    border: 1px solid var(--mk-acc-border);
+    box-shadow: var(--mk-acc-shadow);
+}
+
+.mk-account-workspace .mk-account-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.65rem 1rem;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--mk-acc-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.mk-account-workspace .mk-account-tab:hover {
+    background: #f1f5f9;
+    color: var(--mk-acc-text);
+}
+
+.mk-account-workspace .mk-account-tab.is-active {
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+}
+
+.mk-account-workspace .mk-account-panel {
+    display: none;
+}
+
+.mk-account-workspace .mk-account-panel.is-active {
+    display: block;
+}
+
+/* Cards */
+.mk-account-workspace .mk-account-card {
+    background: #fff;
+    border: 1px solid var(--mk-acc-border);
+    border-radius: var(--mk-acc-radius-sm);
+    box-shadow: var(--mk-acc-shadow);
+    padding: 1.35rem 1.5rem;
+}
+
+.mk-account-workspace .mk-account-panel-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.mk-account-workspace .mk-account-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.mk-account-workspace .mk-account-card-header h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--mk-acc-text);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.mk-account-workspace .mk-account-card-lead {
+    margin: 0 0 1rem;
+    color: var(--mk-acc-muted);
+    font-size: 0.9rem;
+}
+
+.mk-account-workspace .mk-account-link {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #4f46e5;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.mk-account-workspace .mk-account-link:hover {
+    color: #4338ca;
+    text-decoration: underline;
+}
+
+.mk-account-workspace .mk-account-mini-rep {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+}
+
+.mk-account-workspace .mk-account-mini-score {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #4f46e5;
+}
+
+.mk-account-workspace .mk-account-mini-rank {
+    font-weight: 600;
+    color: var(--mk-acc-muted);
+}
+
+.mk-account-workspace .mk-account-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.mk-account-workspace .mk-account-stat {
+    background: #fff;
+    border: 1px solid var(--mk-acc-border);
+    border-radius: var(--mk-acc-radius-sm);
+    box-shadow: var(--mk-acc-shadow);
+    padding: 1rem;
+    text-align: center;
+}
+
+.mk-account-workspace .mk-account-stat-icon {
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: rgba(79, 70, 229, 0.1);
+    color: #4f46e5;
+    margin-bottom: 0.5rem;
+}
+
+.mk-account-workspace .mk-account-stat-value {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--mk-acc-text);
+    line-height: 1.1;
+}
+
+.mk-account-workspace .mk-account-stat-label {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--mk-acc-muted);
+    margin-top: 0.25rem;
+}
+
+.mk-account-workspace .mk-account-badge-list,
+.mk-account-workspace .mk-account-badge-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.mk-account-workspace .mk-account-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    background: rgba(79, 70, 229, 0.08);
+    color: #4338ca;
+    border: 1px solid rgba(79, 70, 229, 0.15);
+}
+
+.mk-account-workspace .mk-account-badge-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 0.75rem;
+}
+
+.mk-account-workspace .mk-account-badge-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 0.75rem;
+    border-radius: 12px;
+    border: 1px solid var(--mk-acc-border);
+    background: #f8fafc;
+    text-align: center;
+}
+
+.mk-account-workspace .mk-account-badge-tile-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: #fff;
+}
+
+.mk-account-workspace .mk-account-badge-tile-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--mk-acc-text);
+}
+
+.mk-account-workspace .mk-account-count-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    background: rgba(79, 70, 229, 0.1);
+    color: #4f46e5;
+}
+
+.mk-account-workspace .mk-account-empty {
+    text-align: center;
+    padding: 1.5rem 1rem;
+    color: var(--mk-acc-muted);
+}
+
+.mk-account-workspace .mk-account-empty i {
+    font-size: 1.75rem;
+    color: #94a3b8;
+    margin-bottom: 0.5rem;
+}
+
+.mk-account-workspace .mk-account-empty--large {
+    padding: 2.5rem 1rem;
+}
+
+.mk-account-workspace .mk-account-form .form-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #334155;
+}
+
+.mk-account-workspace .mk-account-form .form-control {
+    border-radius: 10px;
+    min-height: 42px;
+    border-color: #cbd5e1;
+}
+
+.mk-account-workspace .mk-account-form .form-control:focus {
+    border-color: #818cf8;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+}
+
+.mk-account-workspace .mk-account-form .form-control[readonly] {
+    background: #f8fafc;
+    color: #64748b;
+}
+
+.mk-account-workspace .mk-account-form-actions {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e2e8f0;
+}
+
+.mk-account-workspace .mk-account-form-actions .btn-primary {
+    background: #4f46e5;
+    border-color: #4f46e5;
+    border-radius: 10px;
+    font-weight: 600;
+    min-height: 42px;
+    padding-inline: 1.25rem;
+}
+
+.mk-account-workspace .mk-account-form-actions .btn-primary:hover {
+    background: #4338ca;
+    border-color: #4338ca;
+}
+
+.mk-account-workspace--admin {
+    background: linear-gradient(165deg, #f8fafc 0%, #eef2ff 100%);
+}
+
+.mk-account-workspace--admin .mk-account-hero-inner {
+    grid-template-columns: 1fr;
+}
+
+@media (max-width: 992px) {
+    .mk-account-workspace .mk-account-hero-inner {
+        grid-template-columns: 1fr;
+    }
+
+    .mk-account-workspace .mk-account-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 576px) {
+    .mk-account-workspace {
+        padding: 0.75rem 0.75rem 1.25rem;
+    }
+
+    .mk-account-workspace .mk-account-hero-inner {
+        padding: 1.35rem 1.15rem;
+    }
+
+    .mk-account-workspace .mk-account-hero-user {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .mk-account-workspace .mk-account-tabs {
+        flex-direction: column;
+    }
+
+    .mk-account-workspace .mk-account-tab {
+        width: 100%;
+        justify-content: center;
+    }
+}

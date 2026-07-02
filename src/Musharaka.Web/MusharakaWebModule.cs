@@ -13,9 +13,11 @@ using Musharaka.Localization;
 using Musharaka.MultiTenancy;
 using Musharaka.Permissions;
 using Musharaka.Web.Authorization;
-using Musharaka.Web.Menus;
 using Musharaka.Web.HealthChecks;
+using Musharaka.Web.Menus;
 using Musharaka.Web.Middleware;
+using Musharaka.Communities;
+using Musharaka.Web.Hubs;
 using Microsoft.OpenApi;
 using Volo.Abp;
 using Volo.Abp.Studio;
@@ -36,6 +38,7 @@ using Volo.Abp.UI.Navigation.Urls;
 using Volo.Abp.UI;
 using Volo.Abp.UI.Navigation;
 using Volo.Abp.VirtualFileSystem;
+using Volo.Abp.AspNetCore.SignalR;
 using Volo.Abp.Identity.Web;
 using Volo.Abp.FeatureManagement;
 using OpenIddict.Server.AspNetCore;
@@ -70,7 +73,8 @@ namespace Musharaka.Web;
     typeof(AbpTenantManagementWebModule),
     typeof(AbpFeatureManagementWebModule),
     typeof(AbpSwashbuckleModule),
-    typeof(AbpAspNetCoreSerilogModule)
+    typeof(AbpAspNetCoreSerilogModule),
+    typeof(Volo.Abp.AspNetCore.SignalR.AbpAspNetCoreSignalRModule)
 )]
 public class MusharakaWebModule : AbpModule
 {
@@ -159,6 +163,7 @@ public class MusharakaWebModule : AbpModule
         ConfigureSwaggerServices(context.Services);
         ConfigureExceptionHandling(context);
         ConfigureRazorPageAuthorization(context);
+        context.Services.AddSignalR();
 
         Configure<PermissionManagementOptions>(options =>
         {
@@ -318,6 +323,7 @@ public class MusharakaWebModule : AbpModule
         Configure<AbpAspNetCoreMvcOptions>(options =>
         {
             options.ConventionalControllers.Create(typeof(MusharakaApplicationModule).Assembly);
+            options.ConventionalControllers.FormBodyBindingIgnoredTypes.Add(typeof(UploadCommunityChatAttachmentInput));
         });
     }
 
@@ -378,6 +384,9 @@ public class MusharakaWebModule : AbpModule
         });
         app.UseAuditing();
         app.UseAbpSerilogEnrichers();
-        app.UseConfiguredEndpoints();
+        app.UseConfiguredEndpoints(endpoints =>
+        {
+            endpoints.MapHub<CommunityChatHub>("/signalr-hubs/community-chat");
+        });
     }
 }

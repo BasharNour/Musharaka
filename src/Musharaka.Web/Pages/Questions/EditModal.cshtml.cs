@@ -49,6 +49,13 @@ public class EditModalModel : MusharakaPageModel
     public async Task<IActionResult> OnPostAsync()
     {
         Question.TagIds ??= new List<Guid>();
+
+        if (!ModelState.IsValid)
+        {
+            await PopulateSelectListsAsync();
+            return Page();
+        }
+
         await _questionAppService.UpdateAsync(Id, Question);
         return NoContent();
     }

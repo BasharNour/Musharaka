@@ -1,6 +1,9 @@
 using System;
 using Microsoft.Extensions.DependencyInjection;
+using Musharaka.Communities;
 using Musharaka.Questions;
+using Volo.Abp.BlobStoring;
+using Volo.Abp.BlobStoring.Database;
 using Volo.Abp.Uow;
 using Volo.Abp.AuditLogging.EntityFrameworkCore;
 using Volo.Abp.BackgroundJobs.EntityFrameworkCore;
@@ -61,6 +64,14 @@ public class MusharakaEntityFrameworkCoreModule : AbpModule
 
             options.UseSqlServer();
 
+        });
+
+        Configure<AbpBlobStoringOptions>(options =>
+        {
+            options.Containers.Configure<CommunityChatAttachmentContainer>(container =>
+            {
+                container.UseDatabase();
+            });
         });
         
     }

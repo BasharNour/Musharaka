@@ -2375,6 +2375,7 @@
           "Musharaka.Domain.Shared": "1.0.0",
           "Volo.Abp.AuditLogging.Domain": "10.4.1",
           "Volo.Abp.BackgroundJobs.Domain": "10.4.1",
+          "Volo.Abp.BlobStoring": "10.4.1",
           "Volo.Abp.BlobStoring.Database.Domain": "10.4.1",
           "Volo.Abp.Caching": "10.4.1",
           "Volo.Abp.Emailing": "10.4.1",

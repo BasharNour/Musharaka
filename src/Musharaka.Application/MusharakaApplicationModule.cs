@@ -1,4 +1,4 @@
-﻿using Volo.Abp.PermissionManagement;
+using Volo.Abp.PermissionManagement;
 using Volo.Abp.SettingManagement;
 using Volo.Abp.Account;
 using Volo.Abp.Identity;
@@ -22,5 +22,4 @@ namespace Musharaka;
     )]
 public class MusharakaApplicationModule : AbpModule
 {
-
 }

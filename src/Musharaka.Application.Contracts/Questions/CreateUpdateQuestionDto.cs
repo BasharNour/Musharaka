@@ -20,5 +20,7 @@ public class CreateUpdateQuestionDto
 
     public QuestionStatus Status { get; set; } = QuestionStatus.Open;
 
+    [Display(Name = "Tags")]
+    [MinLength(1, ErrorMessage = "The Tags field is required.")]
     public List<Guid> TagIds { get; set; } = new();
 }

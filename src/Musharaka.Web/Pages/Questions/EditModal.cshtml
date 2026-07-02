@@ -16,7 +16,7 @@
             <abp-input asp-for="Question.Title" />
             <abp-input asp-for="Question.Body" />
             <div class="mb-3">
-                <label asp-for="Question.CourseId" class="form-label">@L["Course"]</label>
+                <label asp-for="Question.CourseId" class="form-label">@L["Course"] <span class="text-danger">*</span></label>
                 <select asp-for="Question.CourseId" asp-items="@Model.Courses" class="form-select"></select>
                 <span asp-validation-for="Question.CourseId" class="text-danger"></span>
             </div>
@@ -25,9 +25,10 @@
                 <select asp-for="Question.Status" asp-items="@Model.Statuses" class="form-select"></select>
             </div>
             <div class="mb-3">
-                <label class="form-label">@L["Tags"]</label>
+                <label asp-for="Question.TagIds" class="form-label">@L["Tags"] <span class="text-danger">*</span></label>
                 <select asp-for="Question.TagIds" asp-items="@Model.AllTags"
                         multiple="multiple" class="form-select" style="height:120px;"></select>
+                <span asp-validation-for="Question.TagIds" class="text-danger"></span>
                 <small class="form-text text-muted">@L["TagsHint"]</small>
             </div>
         </abp-modal-body>

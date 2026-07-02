@@ -25,6 +25,8 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
     private readonly IRepository<CommunityChannel, Guid> _channelRepository;
     private readonly IRepository<CommunityPost, Guid> _postRepository;
     private readonly IRepository<CommunityResource, Guid> _resourceRepository;
+    private readonly IRepository<CommunityChatMessage, Guid> _chatMessageRepository;
+    private readonly IRepository<CommunityChatAttachment, Guid> _chatAttachmentRepository;
     private readonly IRepository<Course, Guid> _courseRepository;
     private readonly IRepository<Question, Guid> _questionRepository;
     private readonly IPermissionChecker _permissionChecker;
@@ -36,6 +38,8 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
         IRepository<CommunityChannel, Guid> channelRepository,
         IRepository<CommunityPost, Guid> postRepository,
         IRepository<CommunityResource, Guid> resourceRepository,
+        IRepository<CommunityChatMessage, Guid> chatMessageRepository,
+        IRepository<CommunityChatAttachment, Guid> chatAttachmentRepository,
         IRepository<Course, Guid> courseRepository,
         IRepository<Question, Guid> questionRepository,
         IPermissionChecker permissionChecker)
@@ -46,6 +50,8 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
         _channelRepository = channelRepository;
         _postRepository = postRepository;
         _resourceRepository = resourceRepository;
+        _chatMessageRepository = chatMessageRepository;
+        _chatAttachmentRepository = chatAttachmentRepository;
         _courseRepository = courseRepository;
         _questionRepository = questionRepository;
         _permissionChecker = permissionChecker;
@@ -497,6 +503,8 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
     private async Task DeleteCommunityChildrenAsync(Guid communityId)
     {
         await _joinRequestRepository.DeleteAsync(r => r.CommunityId == communityId);
+        await _chatAttachmentRepository.DeleteAsync(a => a.CommunityId == communityId);
+        await _chatMessageRepository.DeleteAsync(m => m.CommunityId == communityId);
         await _postRepository.DeleteAsync(p => p.CommunityId == communityId);
         await _resourceRepository.DeleteAsync(r => r.CommunityId == communityId);
         await _channelRepository.DeleteAsync(c => c.CommunityId == communityId);

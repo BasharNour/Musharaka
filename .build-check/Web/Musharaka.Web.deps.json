@@ -51,9 +51,11 @@
           "Serilog.AspNetCore": "9.0.0",
           "Serilog.Sinks.Async": "2.1.0",
           "Volo.Abp.Account.Web.OpenIddict": "10.4.1",
+          "Volo.Abp.AspNetCore": "10.4.1",
           "Volo.Abp.AspNetCore.Authentication.JwtBearer": "10.4.1",
           "Volo.Abp.AspNetCore.Mvc.UI.Theme.LeptonXLite": "5.4.1",
           "Volo.Abp.AspNetCore.Serilog": "10.4.1",
+          "Volo.Abp.AspNetCore.SignalR": "10.4.1",
           "Volo.Abp.Autofac": "10.4.1",
           "Volo.Abp.FeatureManagement.Web": "10.4.1",
           "Volo.Abp.Identity.Web": "10.4.1",
@@ -2574,6 +2576,20 @@
           "lib/net10.0/Volo.Abp.AspNetCore.Serilog.dll": {}
         }
       },
+      "Volo.Abp.AspNetCore.SignalR/10.4.1": {
+        "dependencies": {
+          "Volo.Abp.AspNetCore": "10.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/Volo.Abp.AspNetCore.SignalR.dll": {
+            "assemblyVersion": "10.4.1.0",
+            "fileVersion": "10.4.1.0"
+          }
+        },
+        "compile": {
+          "lib/net10.0/Volo.Abp.AspNetCore.SignalR.dll": {}
+        }
+      },
       "Volo.Abp.Auditing/10.4.1": {
         "dependencies": {
           "Volo.Abp.Auditing.Contracts": "10.4.1",
@@ -4460,6 +4476,7 @@
           "Musharaka.Domain.Shared": "1.0.0",
           "Volo.Abp.AuditLogging.Domain": "10.4.1",
           "Volo.Abp.BackgroundJobs.Domain": "10.4.1",
+          "Volo.Abp.BlobStoring": "10.4.1",
           "Volo.Abp.BlobStoring.Database.Domain": "10.4.1",
           "Volo.Abp.Caching": "10.4.1",
           "Volo.Abp.Emailing": "10.4.1",
@@ -7386,6 +7403,13 @@
       "sha512": "sha512-Omu8MhsrVkhVzcu2IPQ9gReDF/KGdctM77fi+msEQsdCrEwO+hUgYtdglYBahKk2O2N4JvEqFWPv2A2zq5Kvxw==",
       "path": "volo.abp.aspnetcore.serilog/10.4.1",
       "hashPath": "volo.abp.aspnetcore.serilog.10.4.1.nupkg.sha512"
+    },
+    "Volo.Abp.AspNetCore.SignalR/10.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-T4UjWXdhx5p5r0YjF8S9EdTeebqcx0OXrNym8pX2yRP7AUIhxxXagK45Xa9ax/0pwSantz3lyacUMwQHtXJ+2Q==",
+      "path": "volo.abp.aspnetcore.signalr/10.4.1",
+      "hashPath": "volo.abp.aspnetcore.signalr.10.4.1.nupkg.sha512"
     },
     "Volo.Abp.Auditing/10.4.1": {
       "type": "package",

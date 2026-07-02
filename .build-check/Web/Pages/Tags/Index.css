@@ -1,0 +1,481 @@
+/* Musharaka Tags — scoped to .mk-tags-workspace */
+
+.mk-tags-workspace {
+    --mk-tg-gap: 1.75rem;
+    --mk-tg-radius: 18px;
+    --mk-tg-radius-sm: 14px;
+    --mk-tg-blue: #2563eb;
+    --mk-tg-cyan: #06b6d4;
+    --mk-tg-violet: #7c3aed;
+    --mk-tg-text: #0f2744;
+    --mk-tg-muted: #64748b;
+    --mk-tg-bg: #ffffff;
+    --mk-tg-page-from: #eef4ff;
+    --mk-tg-page-to: #f5f3ff;
+    --mk-tg-border: rgba(37, 99, 235, 0.12);
+    --mk-tg-shadow: 0 8px 28px rgba(15, 39, 68, 0.07), 0 2px 8px rgba(15, 39, 68, 0.04);
+    --mk-tg-shadow-hover: 0 18px 44px rgba(29, 78, 216, 0.14), 0 6px 16px rgba(15, 39, 68, 0.06);
+    --mk-tg-hero-shadow: 0 28px 64px rgba(11, 21, 48, 0.32), 0 8px 24px rgba(29, 78, 216, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: var(--mk-tg-gap);
+    padding: 1.25rem 1.25rem 1.75rem;
+    max-width: 1200px;
+    width: 100%;
+    margin: -0.5rem auto 0;
+    border-radius: var(--mk-tg-radius);
+    background: linear-gradient(165deg, var(--mk-tg-page-from) 0%, var(--mk-tg-page-to) 55%, #f8fafc 100%);
+}
+
+/* ---------- Hero ---------- */
+
+.mk-tags-workspace .mk-tg-hero {
+    position: relative;
+    isolation: isolate;
+    border-radius: calc(var(--mk-tg-radius) + 2px);
+    color: #fff;
+    box-shadow: var(--mk-tg-hero-shadow);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: linear-gradient(125deg, #0b1530 0%, #0f2744 28%, #1d4ed8 58%, #4338ca 78%, #6d28d9 100%);
+}
+
+.mk-tags-workspace .mk-tg-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 55% 80% at 92% 18%, rgba(34, 211, 238, 0.35) 0%, transparent 55%),
+        radial-gradient(ellipse 45% 60% at 8% 85%, rgba(167, 139, 250, 0.28) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.mk-tags-workspace .mk-tg-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, transparent 90%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.mk-tags-workspace .mk-tg-hero-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    padding: 2.25rem 2.35rem;
+}
+
+.mk-tags-workspace .mk-tg-hero-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.68rem;
+    font-weight: 700;
+    margin-bottom: 0.85rem;
+    color: #e0f2fe;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(34, 211, 238, 0.35);
+}
+
+.mk-tags-workspace .mk-tg-hero-title {
+    font-size: clamp(1.5rem, 2.8vw, 2.15rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    margin: 0 0 0.65rem;
+}
+
+.mk-tags-workspace .mk-tg-hero-subtitle {
+    margin: 0;
+    max-width: 38rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.88);
+}
+
+.mk-tags-workspace .mk-tg-hero-actions .btn {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+/* ---------- Search ---------- */
+
+.mk-tags-workspace .mk-tg-search-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    background: var(--mk-tg-bg);
+    border: 1px solid var(--mk-tg-border);
+    border-radius: var(--mk-tg-radius-sm);
+    box-shadow: var(--mk-tg-shadow);
+    padding: 1.15rem 1.25rem;
+}
+
+.mk-tags-workspace .mk-tg-search-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    margin-bottom: 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--mk-tg-text);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.mk-tags-workspace .mk-tg-search-label i {
+    color: var(--mk-tg-blue);
+    font-size: 0.72rem;
+}
+
+.mk-tags-workspace .mk-tg-search {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+}
+
+.mk-tags-workspace .mk-tg-search > i {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    transform: translateY(-50%);
+    color: var(--mk-tg-muted);
+    pointer-events: none;
+    font-size: 0.85rem;
+}
+
+.mk-tags-workspace #TagFilter {
+    padding-left: 2.25rem;
+    height: 44px;
+    border-radius: 10px;
+    border-color: rgba(37, 99, 235, 0.15);
+    font-size: 0.9rem;
+}
+
+.mk-tags-workspace #TagFilter:focus {
+    border-color: var(--mk-tg-blue);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+/* ---------- Table panel ---------- */
+
+.mk-tags-workspace .mk-tg-table-panel {
+    background: var(--mk-tg-bg);
+    border: 1px solid var(--mk-tg-border);
+    border-radius: var(--mk-tg-radius-sm);
+    box-shadow: var(--mk-tg-shadow);
+    padding: 1.15rem 1.25rem 1.25rem;
+}
+
+/* ---------- DataTables wrapper ---------- */
+
+.mk-tags-workspace #TagsTable_wrapper {
+    width: 100%;
+}
+
+.mk-tags-workspace #TagsTable_wrapper .row:first-child,
+.mk-tags-workspace #TagsTable_wrapper .row:last-child {
+    margin-left: 0;
+    margin-right: 0;
+    align-items: center;
+}
+
+.mk-tags-workspace #TagsTable_wrapper .dataTables_length {
+    margin-bottom: 0.85rem;
+    font-size: 0.85rem;
+    color: var(--mk-tg-muted);
+    font-weight: 600;
+}
+
+.mk-tags-workspace #TagsTable_wrapper .dataTables_length select {
+    border-radius: 8px;
+    border-color: rgba(37, 99, 235, 0.15);
+    padding: 0.25rem 1.75rem 0.25rem 0.5rem;
+    margin: 0 0.35rem;
+    font-size: 0.85rem;
+}
+
+.mk-tags-workspace #TagsTable_wrapper .dataTables_info {
+    padding-top: 0.85rem;
+    font-size: 0.85rem;
+    color: var(--mk-tg-muted);
+    font-weight: 600;
+}
+
+.mk-tags-workspace #TagsTable_wrapper .dataTables_paginate {
+    padding-top: 0.85rem;
+}
+
+.mk-tags-workspace #TagsTable_wrapper .dataTables_paginate .pagination {
+    gap: 0.25rem;
+    margin-bottom: 0;
+}
+
+.mk-tags-workspace #TagsTable_wrapper .dataTables_paginate .page-link {
+    border-radius: 8px;
+    border-color: rgba(37, 99, 235, 0.15);
+    color: var(--mk-tg-blue);
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 0.35rem 0.65rem;
+}
+
+.mk-tags-workspace #TagsTable_wrapper .dataTables_paginate .page-item.active .page-link {
+    background: linear-gradient(135deg, var(--mk-tg-blue), var(--mk-tg-violet));
+    border-color: transparent;
+    color: #fff;
+}
+
+.mk-tags-workspace #TagsTable_wrapper .dataTables_paginate .page-item.disabled .page-link {
+    color: var(--mk-tg-muted);
+    opacity: 0.6;
+}
+
+/* scrollX containers */
+.mk-tags-workspace .dataTables_scroll {
+    margin-bottom: 0.25rem;
+}
+
+.mk-tags-workspace .dataTables_scrollHead {
+    border-radius: 10px 10px 0 0;
+    overflow: hidden;
+}
+
+.mk-tags-workspace .dataTables_scrollBody {
+    border-radius: 0 0 10px 10px;
+}
+
+/* ---------- Table ---------- */
+
+.mk-tags-workspace #TagsTable {
+    width: 100% !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.mk-tags-workspace #TagsTable thead th {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--mk-tg-muted);
+    font-weight: 700;
+    border-bottom: 1px solid var(--mk-tg-border);
+    background: linear-gradient(180deg, rgba(238, 244, 255, 0.9) 0%, rgba(245, 243, 255, 0.5) 100%);
+    padding: 0.85rem 1rem;
+    white-space: nowrap;
+}
+
+.mk-tags-workspace #TagsTable tbody td {
+    padding: 0.85rem 1rem;
+    font-size: 0.9rem;
+    color: var(--mk-tg-text);
+    vertical-align: middle;
+    border-bottom: 1px solid rgba(37, 99, 235, 0.08);
+}
+
+.mk-tags-workspace #TagsTable tbody tr {
+    transition: background 0.15s ease;
+}
+
+.mk-tags-workspace #TagsTable tbody tr:hover {
+    background: rgba(37, 99, 235, 0.04);
+}
+
+.mk-tags-workspace #TagsTable.table-striped > tbody > tr:nth-of-type(odd) > * {
+    background-color: rgba(238, 244, 255, 0.35);
+}
+
+.mk-tags-workspace #TagsTable.table-striped > tbody > tr:nth-of-type(odd):hover > * {
+    background-color: rgba(37, 99, 235, 0.06);
+}
+
+/* Name column emphasis (2nd column, index 1) */
+.mk-tags-workspace #TagsTable tbody td:nth-child(2) {
+    font-weight: 700;
+    color: var(--mk-tg-text);
+}
+
+/* Slug column chip-like */
+.mk-tags-workspace #TagsTable tbody td:nth-child(3) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.82rem;
+    color: var(--mk-tg-violet);
+}
+
+/* ---------- Row actions ---------- */
+
+.mk-tags-workspace #TagsTable .btn-primary,
+.mk-tags-workspace #TagsTable .dropdown-toggle.btn-primary {
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.35rem 0.75rem;
+    color: #fff !important;
+    background: linear-gradient(135deg, var(--mk-tg-blue) 0%, #4338ca 100%);
+    border-color: transparent;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+}
+
+.mk-tags-workspace #TagsTable .btn-primary i,
+.mk-tags-workspace #TagsTable .btn-primary span,
+.mk-tags-workspace #TagsTable .dropdown-toggle.btn-primary i,
+.mk-tags-workspace #TagsTable .dropdown-toggle.btn-primary span {
+    color: #fff !important;
+}
+
+.mk-tags-workspace #TagsTable .btn-primary:hover,
+.mk-tags-workspace #TagsTable .btn-primary:focus,
+.mk-tags-workspace #TagsTable .btn-primary:active,
+.mk-tags-workspace #TagsTable .btn-primary.show,
+.mk-tags-workspace #TagsTable .dropdown-toggle.btn-primary:hover,
+.mk-tags-workspace #TagsTable .dropdown-toggle.btn-primary:focus,
+.mk-tags-workspace #TagsTable .dropdown-toggle.btn-primary:active,
+.mk-tags-workspace #TagsTable .dropdown-toggle.btn-primary.show {
+    color: #fff !important;
+    background: linear-gradient(135deg, #1d4ed8 0%, #3730a3 100%);
+    border-color: transparent;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+}
+
+.mk-tags-workspace #TagsTable .btn-primary:hover i,
+.mk-tags-workspace #TagsTable .btn-primary:hover span,
+.mk-tags-workspace #TagsTable .btn-primary:focus i,
+.mk-tags-workspace #TagsTable .btn-primary:focus span,
+.mk-tags-workspace #TagsTable .btn-primary:active i,
+.mk-tags-workspace #TagsTable .btn-primary:active span,
+.mk-tags-workspace #TagsTable .btn-primary.show i,
+.mk-tags-workspace #TagsTable .btn-primary.show span,
+.mk-tags-workspace #TagsTable .dropdown-toggle.btn-primary:hover i,
+.mk-tags-workspace #TagsTable .dropdown-toggle.btn-primary:hover span,
+.mk-tags-workspace #TagsTable .dropdown-toggle.btn-primary:focus i,
+.mk-tags-workspace #TagsTable .dropdown-toggle.btn-primary:focus span,
+.mk-tags-workspace #TagsTable .dropdown-toggle.btn-primary:active i,
+.mk-tags-workspace #TagsTable .dropdown-toggle.btn-primary:active span,
+.mk-tags-workspace #TagsTable .dropdown-toggle.btn-primary.show i,
+.mk-tags-workspace #TagsTable .dropdown-toggle.btn-primary.show span {
+    color: #fff !important;
+}
+
+.mk-tags-workspace #TagsTable .btn-outline-primary.dropdown-toggle {
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.35rem 0.75rem;
+    color: var(--mk-tg-blue);
+    border-color: rgba(37, 99, 235, 0.35);
+    background: #fff;
+}
+
+.mk-tags-workspace #TagsTable .btn-outline-primary.dropdown-toggle:hover,
+.mk-tags-workspace #TagsTable .btn-outline-primary.dropdown-toggle:focus,
+.mk-tags-workspace #TagsTable .btn-outline-primary.dropdown-toggle:active,
+.mk-tags-workspace #TagsTable .btn-outline-primary.dropdown-toggle.show {
+    color: #fff !important;
+    background: var(--mk-tg-blue);
+    border-color: var(--mk-tg-blue);
+}
+
+.mk-tags-workspace #TagsTable .btn-light.dropdown-toggle,
+.mk-tags-workspace #TagsTable .btn-secondary.dropdown-toggle {
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.35rem 0.75rem;
+    color: var(--mk-tg-text);
+    border-color: rgba(37, 99, 235, 0.15);
+    background: rgba(238, 244, 255, 0.85);
+}
+
+.mk-tags-workspace #TagsTable .btn-light.dropdown-toggle:hover,
+.mk-tags-workspace #TagsTable .btn-light.dropdown-toggle:focus,
+.mk-tags-workspace #TagsTable .btn-secondary.dropdown-toggle:hover,
+.mk-tags-workspace #TagsTable .btn-secondary.dropdown-toggle:focus {
+    color: var(--mk-tg-blue);
+    background: rgba(37, 99, 235, 0.1);
+    border-color: rgba(37, 99, 235, 0.25);
+}
+
+.mk-tags-workspace #TagsTable .dropdown-menu {
+    border-radius: 10px;
+    border-color: var(--mk-tg-border);
+    box-shadow: var(--mk-tg-shadow-hover);
+    padding: 0.35rem;
+}
+
+.mk-tags-workspace #TagsTable .dropdown-item {
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.45rem 0.75rem;
+}
+
+.mk-tags-workspace #TagsTable .dropdown-item:hover {
+    background: rgba(37, 99, 235, 0.08);
+    color: var(--mk-tg-blue);
+}
+
+.mk-tags-workspace #TagsTable .dropdown-item.text-danger:hover {
+    background: rgba(220, 38, 38, 0.08);
+    color: #dc2626;
+}
+
+/* ---------- Processing / empty ---------- */
+
+.mk-tags-workspace #TagsTable_wrapper .dataTables_processing {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--mk-tg-border);
+    border-radius: 10px;
+    box-shadow: var(--mk-tg-shadow);
+    color: var(--mk-tg-muted);
+    font-weight: 600;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 991.98px) {
+    .mk-tags-workspace .mk-tg-hero-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 2rem 1.5rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .mk-tags-workspace {
+        padding: 1rem 0.85rem 1.35rem;
+    }
+
+    .mk-tags-workspace .mk-tg-table-panel {
+        padding: 0.85rem 0.75rem 1rem;
+    }
+
+    .mk-tags-workspace .mk-tg-search {
+        max-width: none;
+    }
+
+    .mk-tags-workspace #TagsTable_wrapper .dataTables_length,
+    .mk-tags-workspace #TagsTable_wrapper .dataTables_info,
+    .mk-tags-workspace #TagsTable_wrapper .dataTables_paginate {
+        text-align: center;
+    }
+
+    .mk-tags-workspace #TagsTable_wrapper .dataTables_paginate .pagination {
+        justify-content: center;
+    }
+}

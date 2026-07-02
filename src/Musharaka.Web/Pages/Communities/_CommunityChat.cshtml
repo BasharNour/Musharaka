@@ -1,0 +1,86 @@
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.Extensions.Localization
+@using Musharaka.Localization
+@using Musharaka.Permissions
+@using Musharaka.Web.Pages.Communities
+@inject IStringLocalizer<MusharakaResource> L
+@inject IAuthorizationService AuthorizationService
+@model DetailModel
+
+@{
+    var canJoin = await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Communities.Join);
+    var canPost = Model.SelectedChannel != null &&
+                  (!Model.SelectedChannel.IsReadOnly || Model.Community.CanManage) &&
+                  canJoin;
+}
+
+<div id="CommunityChatRoot"
+     class="mk-community-chat"
+     data-community-id="@Model.Community.Id"
+     data-channel-id="@(Model.SelectedChannel?.Id)"
+     data-can-post="@canPost.ToString().ToLowerInvariant()"
+     data-can-manage="@Model.Community.CanManage.ToString().ToLowerInvariant()"
+     data-hub-url="/signalr-hubs/community-chat">
+
+    @if (Model.SelectedChannel == null)
+    {
+        <div class="mk-chat-empty">@L["SelectChannelToChat"]</div>
+    }
+    else
+    {
+        <div class="mk-chat-header">
+            <div class="mk-chat-header-text">
+                <h5 class="mk-chat-channel-title mb-0">
+                    <span class="mk-channel-hash">#</span>@Model.SelectedChannel.Name
+                </h5>
+                @if (!string.IsNullOrWhiteSpace(Model.SelectedChannel.Description))
+                {
+                    <p class="mk-chat-channel-desc mb-0">@Model.SelectedChannel.Description</p>
+                }
+            </div>
+        </div>
+
+        <div id="CommunityChatPinned" class="mk-chat-pinned d-none">
+            <button type="button" class="mk-chat-pinned-toggle btn btn-sm btn-link" id="CommunityChatPinnedToggle">
+                <i class="fa fa-thumbtack me-1"></i>@L["PinnedMessages"] (<span id="CommunityChatPinnedCount">0</span>)
+            </button>
+            <div id="CommunityChatPinnedList" class="mk-chat-pinned-list d-none"></div>
+        </div>
+
+        <div id="CommunityChatMessages" class="mk-chat-messages">
+            <div id="CommunityChatLoadMore" class="mk-chat-load-more d-none">
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="CommunityChatLoadMoreButton">
+                    @L["LoadOlderMessages"]
+                </button>
+            </div>
+            <div id="CommunityChatMessageList"></div>
+        </div>
+
+        <div id="CommunityChatTyping" class="mk-chat-typing mk-muted small d-none"></div>
+
+        @if (canPost)
+        {
+            <div id="CommunityChatReplyBar" class="mk-chat-reply-bar d-none">
+                <span>@L["ReplyingTo"] <strong id="CommunityChatReplyAuthor"></strong></span>
+                <button type="button" class="btn btn-sm btn-link" id="CommunityChatCancelReply">@L["Cancel"]</button>
+            </div>
+
+            <div id="CommunityChatPendingFiles" class="mk-chat-pending-files d-none"></div>
+
+            <div class="mk-chat-composer">
+                <label class="mk-chat-attach-btn" title="@L["AttachFile"]">
+                    <i class="fa fa-paperclip"></i>
+                    <input type="file" id="CommunityChatFileInput" class="d-none" multiple />
+                </label>
+                <textarea id="CommunityChatInput"
+                          class="form-control mk-chat-input"
+                          rows="2"
+                          maxlength="4000"
+                          placeholder="@L["TypeMessage"].Value"></textarea>
+                <button type="button" class="mk-chat-send-btn" id="CommunityChatSendButton">
+                    <i class="fa fa-paper-plane"></i>
+                </button>
+            </div>
+        }
+    }
+</div>

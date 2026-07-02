@@ -1,0 +1,356 @@
+/* Musharaka Courses — scoped to .mk-courses-workspace */
+
+.mk-courses-workspace {
+    --mk-crs-gap: 1.75rem;
+    --mk-crs-radius: 18px;
+    --mk-crs-radius-sm: 14px;
+    --mk-crs-navy: #0b1530;
+    --mk-crs-blue: #2563eb;
+    --mk-crs-cyan: #06b6d4;
+    --mk-crs-violet: #7c3aed;
+    --mk-crs-text: #0f2744;
+    --mk-crs-muted: #64748b;
+    --mk-crs-bg: #ffffff;
+    --mk-crs-page-from: #eef4ff;
+    --mk-crs-page-to: #f5f3ff;
+    --mk-crs-border: rgba(37, 99, 235, 0.12);
+    --mk-crs-shadow: 0 8px 28px rgba(15, 39, 68, 0.07), 0 2px 8px rgba(15, 39, 68, 0.04);
+    --mk-crs-shadow-hover: 0 18px 44px rgba(29, 78, 216, 0.14), 0 6px 16px rgba(15, 39, 68, 0.06);
+    --mk-crs-hero-shadow: 0 28px 64px rgba(11, 21, 48, 0.32), 0 8px 24px rgba(29, 78, 216, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: var(--mk-crs-gap);
+    padding: 1.25rem 1.25rem 1.75rem;
+    max-width: 1200px;
+    width: 100%;
+    margin: -0.5rem auto 0;
+    border-radius: var(--mk-crs-radius);
+    background: linear-gradient(165deg, var(--mk-crs-page-from) 0%, var(--mk-crs-page-to) 55%, #f8fafc 100%);
+}
+
+/* ---------- Hero ---------- */
+
+.mk-courses-workspace .mk-crs-hero {
+    position: relative;
+    isolation: isolate;
+    border-radius: calc(var(--mk-crs-radius) + 2px);
+    color: #fff;
+    box-shadow: var(--mk-crs-hero-shadow);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: linear-gradient(125deg, #0b1530 0%, #0f2744 28%, #1d4ed8 58%, #4338ca 78%, #6d28d9 100%);
+}
+
+.mk-courses-workspace .mk-crs-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 55% 80% at 92% 18%, rgba(34, 211, 238, 0.35) 0%, transparent 55%),
+        radial-gradient(ellipse 45% 60% at 8% 85%, rgba(167, 139, 250, 0.28) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.mk-courses-workspace .mk-crs-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, transparent 90%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.mk-courses-workspace .mk-crs-hero-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    padding: 2.25rem 2.35rem;
+}
+
+.mk-courses-workspace .mk-crs-hero-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.68rem;
+    font-weight: 700;
+    margin-bottom: 0.85rem;
+    color: #e0f2fe;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(34, 211, 238, 0.35);
+}
+
+.mk-courses-workspace .mk-crs-hero-title {
+    font-size: clamp(1.5rem, 2.8vw, 2.15rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    margin: 0 0 0.65rem;
+}
+
+.mk-courses-workspace .mk-crs-hero-subtitle {
+    margin: 0;
+    max-width: 38rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.88);
+}
+
+.mk-courses-workspace .mk-crs-hero-actions .btn {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+/* ---------- Search ---------- */
+
+.mk-courses-workspace .mk-crs-search-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    background: var(--mk-crs-bg);
+    border: 1px solid var(--mk-crs-border);
+    border-radius: var(--mk-crs-radius-sm);
+    box-shadow: var(--mk-crs-shadow);
+    padding: 1.15rem 1.25rem;
+}
+
+.mk-courses-workspace .mk-crs-search-label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--mk-crs-text);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.mk-courses-workspace .mk-crs-search-label i {
+    color: var(--mk-crs-blue);
+    font-size: 0.72rem;
+}
+
+.mk-courses-workspace .mk-crs-search {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+}
+
+.mk-courses-workspace .mk-crs-search > i {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    transform: translateY(-50%);
+    color: var(--mk-crs-muted);
+    pointer-events: none;
+    font-size: 0.85rem;
+}
+
+.mk-courses-workspace .mk-crs-search .form-control {
+    padding-left: 2.25rem;
+    height: 44px;
+    border-radius: 10px;
+    border-color: rgba(37, 99, 235, 0.15);
+    font-size: 0.9rem;
+}
+
+.mk-courses-workspace .mk-crs-search .form-control:focus {
+    border-color: var(--mk-crs-blue);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+/* ---------- Grid & cards ---------- */
+
+.mk-courses-workspace .mk-crs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 320px));
+    justify-content: center;
+    gap: var(--mk-crs-gap);
+    align-items: stretch;
+}
+
+.mk-courses-workspace .mk-crs-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    background: var(--mk-crs-bg);
+    border: 1px solid var(--mk-crs-border);
+    border-radius: var(--mk-crs-radius-sm);
+    box-shadow: var(--mk-crs-shadow);
+    padding: 1.25rem 1.35rem 1.35rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mk-courses-workspace .mk-crs-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--mk-crs-shadow-hover);
+}
+
+.mk-courses-workspace .mk-crs-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.mk-courses-workspace .mk-crs-avatar {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: #fff;
+    background: linear-gradient(135deg, var(--mk-crs-blue) 0%, var(--mk-crs-cyan) 55%, var(--mk-crs-violet) 100%);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+}
+
+.mk-courses-workspace .mk-crs-code-badge {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.28rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--mk-crs-violet);
+    background: rgba(124, 58, 237, 0.1);
+    border: 1px solid rgba(124, 58, 237, 0.2);
+}
+
+.mk-courses-workspace .mk-crs-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--mk-crs-text);
+    line-height: 1.35;
+}
+
+.mk-courses-workspace .mk-crs-desc {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--mk-crs-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.mk-courses-workspace .mk-crs-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.mk-courses-workspace .mk-crs-meta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.32rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--mk-crs-text);
+    background: rgba(37, 99, 235, 0.06);
+    border: 1px solid rgba(37, 99, 235, 0.1);
+}
+
+.mk-courses-workspace .mk-crs-meta-pill i {
+    color: var(--mk-crs-blue);
+    font-size: 0.72rem;
+}
+
+.mk-courses-workspace .mk-crs-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 0.35rem;
+}
+
+/* ---------- Loading & empty ---------- */
+
+.mk-courses-workspace .mk-crs-loading {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    font-size: 0.95rem;
+    color: var(--mk-crs-muted);
+}
+
+.mk-courses-workspace .mk-crs-empty {
+    text-align: center;
+    padding: 3rem 1.5rem;
+    border-radius: var(--mk-crs-radius-sm);
+    border: 2px dashed rgba(37, 99, 235, 0.18);
+    background: linear-gradient(180deg, rgba(238, 244, 255, 0.65) 0%, rgba(245, 243, 255, 0.35) 100%);
+}
+
+.mk-courses-workspace .mk-crs-empty-icon {
+    width: 3.25rem;
+    height: 3.25rem;
+    margin: 0 auto 0.85rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    color: var(--mk-crs-violet);
+    background: rgba(124, 58, 237, 0.1);
+    border: 1px solid rgba(124, 58, 237, 0.2);
+}
+
+.mk-courses-workspace .mk-crs-empty-title {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--mk-crs-text);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1199.98px) {
+    .mk-courses-workspace .mk-crs-grid {
+        grid-template-columns: repeat(auto-fill, minmax(260px, 300px));
+    }
+}
+
+@media (max-width: 991.98px) {
+    .mk-courses-workspace .mk-crs-hero-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 2rem 1.5rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .mk-courses-workspace {
+        padding: 1rem 0.85rem 1.35rem;
+    }
+
+    .mk-courses-workspace .mk-crs-grid {
+        grid-template-columns: 1fr;
+        max-width: 420px;
+        margin-inline: auto;
+    }
+
+    .mk-courses-workspace .mk-crs-card {
+        padding: 1.1rem 1.05rem 1.2rem;
+    }
+}

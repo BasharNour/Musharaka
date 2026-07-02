@@ -17,16 +17,49 @@
 }
 
 @section scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+    <abp-script src="/Pages/Communities/CommunityChat.js" />
     <abp-script src="/Pages/Communities/Detail.js" />
+}
+
+@section styles {
+    <abp-style src="/Pages/Communities/CommunityDetail.css" />
+    <abp-style src="/Pages/Communities/CommunityChat.css" />
+}
+
+@functions {
+    string MemberInitial(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return "?";
+        }
+
+        return name.Trim()[..1].ToUpperInvariant();
+    }
 }
 
 <input type="hidden" id="DetailCommunityId" value="@Model.Community.Id" />
 
-<div class="mk-page mk-student-page">
-    <div class="d-flex justify-content-between align-items-center mb-3">
+<div class="mk-page mk-student-page mk-community-detail-page">
+    <header class="mk-community-detail-header d-flex flex-wrap justify-content-between align-items-start gap-3">
         <div>
-            <h2 class="mb-1">@Model.Community.Name</h2>
-            <p class="mk-muted mb-0">@Model.Community.Description</p>
+            <h1 class="mk-community-detail-title mb-0">@Model.Community.Name</h1>
+            @if (!string.IsNullOrWhiteSpace(Model.Community.Description))
+            {
+                <p class="mk-muted mb-0 mt-1">@Model.Community.Description</p>
+            }
+            <div class="mk-community-detail-meta">
+                <span class="mk-meta-pill"><i class="fa fa-users"></i>@Model.Community.MemberCount @L["Members"]</span>
+                @if (!string.IsNullOrWhiteSpace(Model.Community.CourseName))
+                {
+                    <span class="mk-course-pill"><i class="fa fa-graduation-cap"></i>@Model.Community.CourseName</span>
+                }
+                <span class="mk-meta-pill">
+                    <i class="fa fa-@(Model.Community.IsPublic ? "globe" : "lock")"></i>
+                    @(Model.Community.IsPublic ? L["Public"].Value : L["Private"].Value)
+                </span>
+            </div>
         </div>
         <div class="d-flex flex-wrap gap-2">
             @if (Model.Community.CanEdit)
@@ -45,7 +78,7 @@
             }
             <a abp-button="Secondary" href="/Communities"><i class="fa fa-arrow-left me-1"></i>@L["BackToCommunities"]</a>
         </div>
-    </div>
+    </header>
 
     @if (!Model.Community.IsMember && !Model.Community.CanManage)
     {
@@ -136,10 +169,6 @@
                         <li class="@(channel.Id == selectedChannelId ? "active" : "")">
                             <a href="/Communities/Detail?id=@Model.Community.Id&channelId=@channel.Id">
                                 <span class="mk-channel-hash">#</span>@channel.Name
-                                @if (channel.IsReadOnly)
-                                {
-                                    <i class="fa fa-lock ms-1 small" title="@L["ChannelIsReadOnly"]"></i>
-                                }
                             </a>
                         </li>
                     }
@@ -147,99 +176,23 @@
             </aside>
 
             <main class="mk-community-main mk-card p-3">
-                @if (Model.SelectedChannel != null)
-                {
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <div>
-                            <h5 class="mb-0"><span class="mk-channel-hash">#</span>@Model.SelectedChannel.Name</h5>
-                            <p class="mk-muted small mb-0">@Model.SelectedChannel.Description</p>
-                        </div>
-                        @if (!Model.SelectedChannel.IsReadOnly || Model.Community.CanManage)
-                        {
-                            <button type="button" class="btn btn-sm btn-primary" id="NewPostButton"
-                                    data-channel-id="@Model.SelectedChannel.Id"
-                                    data-community-id="@Model.Community.Id"
-                                    data-read-only="@Model.SelectedChannel.IsReadOnly.ToString().ToLower()">
-                                <i class="fa fa-plus me-1"></i>@L["NewPost"]
-                            </button>
-                        }
-                    </div>
-
-                    <div id="PostsContainer">
-                        @if (!Model.Posts.Any())
-                        {
-                            <div class="mk-empty py-4 text-center">
-                                <div>@L["NoPostsYet"]</div>
-                            </div>
-                        }
-                        else
-                        {
-                            @foreach (var post in Model.Posts)
-                            {
-                                <div class="mk-community-post" data-post-id="@post.Id">
-                                    <div class="d-flex justify-content-between align-items-start gap-2">
-                                        <div>
-                                            @if (post.IsPinned)
-                                            {
-                                                <span class="mk-badge mb-2"><i class="fa fa-thumbtack"></i>@L["Pinned"]</span>
-                                            }
-                                            @if (!string.IsNullOrWhiteSpace(post.Title))
-                                            {
-                                                <h6 class="fw-bold mb-1">@post.Title</h6>
-                                            }
-                                            <div class="mk-muted small mb-2">@post.AuthorName · @post.CreationTime.ToString("g")</div>
-                                        </div>
-                                        @if (post.CanEdit || post.CanDelete)
-                                        {
-                                            <div class="btn-group btn-group-sm">
-                                                @if (post.CanEdit)
-                                                {
-                                                    <button type="button" class="btn btn-outline-secondary edit-post-button"
-                                                            data-post-id="@post.Id"
-                                                            data-title="@post.Title"
-                                                            data-body="@post.Body">@L["Edit"]</button>
-                                                }
-                                                @if (post.CanDelete)
-                                                {
-                                                    <button type="button" class="btn btn-outline-danger delete-post-button"
-                                                            data-post-id="@post.Id">@L["Delete"]</button>
-                                                }
-                                            </div>
-                                        }
-                                    </div>
-                                    <div class="mk-post-body">@post.Body</div>
-                                </div>
-                            }
-                        }
-                    </div>
-                }
+                <partial name="_CommunityChat" model="Model" />
             </main>
 
-            <aside class="mk-community-sidebar mk-community-info mk-card p-3">
-                <div class="d-flex flex-wrap gap-2 mb-3">
-                    @if (!string.IsNullOrWhiteSpace(Model.Community.CourseName))
-                    {
-                        <span class="mk-course-pill"><i class="fa fa-graduation-cap"></i>@Model.Community.CourseName</span>
-                    }
-                    <span class="mk-meta-pill"><i class="fa fa-users"></i>@Model.Community.MemberCount</span>
-                </div>
-
+            <aside class="mk-community-sidebar mk-community-info mk-card p-3 d-flex flex-column">
                 @if (!string.IsNullOrWhiteSpace(Model.Community.Rules))
                 {
-                    <h6 class="fw-bold">@L["CommunityRules"]</h6>
-                    <p class="mk-muted small">@Model.Community.Rules</p>
+                    <section class="mk-community-sidebar-section">
+                        <h6 class="mk-community-sidebar-title">@L["CommunityRules"]</h6>
+                        <p class="mk-community-sidebar-body">@Model.Community.Rules</p>
+                    </section>
                 }
 
-                @if (Model.Community.CanManage)
+                @if (Model.Community.CanManage && Model.JoinRequests.Any())
                 {
-                    <h6 class="fw-bold mt-3">@L["PendingJoinRequests"]</h6>
-                    @if (!Model.JoinRequests.Any())
-                    {
-                        <p class="mk-muted small">@L["NoPendingJoinRequests"]</p>
-                    }
-                    else
-                    {
-                        <ul class="list-unstyled mb-3">
+                    <section class="mk-community-sidebar-section">
+                        <h6 class="mk-community-sidebar-title">@L["PendingJoinRequests"]</h6>
+                        <ul class="list-unstyled mb-0">
                             @foreach (var request in Model.JoinRequests)
                             {
                                 <li class="small py-2 border-bottom">
@@ -260,92 +213,86 @@
                                 </li>
                             }
                         </ul>
-                    }
+                    </section>
                 }
 
-                <h6 class="fw-bold mt-3">@L["MembersPreview"]</h6>
-                <ul class="mk-member-preview list-unstyled mb-3">
-                    @foreach (var member in Model.Members.Take(8))
-                    {
-                        <li class="small py-1">
-                            <i class="fa fa-user me-1"></i>@member.UserName
-                            @if (member.IsOwner) { <span class="mk-badge ms-1">@L["Owner"]</span> }
-                        </li>
-                    }
-                </ul>
-
-                <h6 class="fw-bold">@L["Resources"]</h6>
-                @if (!Model.Resources.Any())
+                @if (Model.Members.Any())
                 {
-                    <p class="mk-muted small">@L["NoResourcesYet"]</p>
-                }
-                else
-                {
-                    <ul class="list-unstyled mb-3">
-                        @foreach (var resource in Model.Resources.Take(5))
-                        {
-                            <li class="small py-1">
-                                @if (!string.IsNullOrWhiteSpace(resource.Url))
-                                {
-                                    <a href="@resource.Url" target="_blank" rel="noopener">@resource.Title</a>
-                                }
-                                else
-                                {
-                                    <span>@resource.Title</span>
-                                }
-                            </li>
-                        }
-                    </ul>
+                    <section class="mk-community-sidebar-section">
+                        <h6 class="mk-community-sidebar-title">@L["MembersPreview"]</h6>
+                        <ul class="mk-community-member-list">
+                            @foreach (var member in Model.Members.Take(8))
+                            {
+                                <li class="mk-community-member-row">
+                                    <span class="mk-community-member-avatar" aria-hidden="true">@MemberInitial(member.UserName)</span>
+                                    <span>@member.UserName</span>
+                                </li>
+                            }
+                        </ul>
+                    </section>
                 }
 
-                <h6 class="fw-bold mt-3">@L["CourseResourcesFromCourse"]</h6>
-                @if (!Model.Community.CourseId.HasValue)
+                @if (Model.Community.CourseId.HasValue && Model.CourseResources.Any())
                 {
-                    <p class="mk-muted small">@L["CommunityNoLinkedCourse"]</p>
-                }
-                else if (!Model.CourseResources.Any())
-                {
-                    <p class="mk-muted small">@L["NoCourseResourcesYet"]</p>
-                }
-                else
-                {
-                    <ul class="mk-course-resource-list list-unstyled mb-3">
-                        @foreach (var resource in Model.CourseResources)
-                        {
-                            <li class="mk-course-resource-item">
-                                <div class="mk-course-resource-icon"><i class="fa fa-link"></i></div>
-                                <div class="mk-course-resource-text">
-                                    <a href="@resource.Url" target="_blank" rel="noopener" class="mk-course-resource-title">@resource.Title</a>
-                                    @if (!string.IsNullOrWhiteSpace(resource.Description))
-                                    {
-                                        <div class="mk-muted small">@resource.Description</div>
-                                    }
-                                </div>
-                            </li>
-                        }
-                    </ul>
+                    <section class="mk-community-sidebar-section">
+                        <h6 class="mk-community-sidebar-title">@L["CourseResourcesFromCourse"]</h6>
+                        <ul class="mk-course-resource-list list-unstyled mb-0">
+                            @foreach (var resource in Model.CourseResources)
+                            {
+                                <li class="mk-course-resource-item">
+                                    <div class="mk-course-resource-icon"><i class="fa fa-link"></i></div>
+                                    <div class="mk-course-resource-text">
+                                        <a href="@resource.Url" target="_blank" rel="noopener" class="mk-course-resource-title">@resource.Title</a>
+                                        @if (!string.IsNullOrWhiteSpace(resource.Description))
+                                        {
+                                            <div class="mk-muted small">@resource.Description</div>
+                                        }
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    </section>
                 }
 
                 @if (Model.RelatedQuestions.Any())
                 {
-                    <h6 class="fw-bold">@L["RelatedQuestions"]</h6>
-                    @foreach (var question in Model.RelatedQuestions.Take(3))
-                    {
-                        <a href="/Questions/Detail?id=@question.Id" class="mk-feed-item d-block small">@question.Title</a>
-                    }
+                    <section class="mk-community-sidebar-section">
+                        <h6 class="mk-community-sidebar-title">@L["RelatedQuestions"]</h6>
+                        <div class="mk-community-question-list">
+                            @foreach (var question in Model.RelatedQuestions)
+                            {
+                                <a href="/Questions/Detail?id=@question.Id" class="mk-community-question-link">
+                                    <span class="mk-community-question-title">@question.Title</span>
+                                    @if (question.TagNames != null && question.TagNames.Any())
+                                    {
+                                        <span class="mk-community-question-tags">
+                                            @foreach (var tagName in question.TagNames.Take(3))
+                                            {
+                                                <span class="mk-tag-badge">@tagName</span>
+                                            }
+                                        </span>
+                                    }
+                                </a>
+                            }
+                        </div>
+                        @if (Model.RelatedQuestions.Count > 3)
+                        {
+                            <a href="/Questions" class="btn btn-sm btn-outline-primary mt-2 w-100">@L["BrowseQuestions"]</a>
+                        }
+                    </section>
                 }
 
-                <div class="mt-3 d-flex flex-column gap-2">
-                    @if (Model.Community.CanLeave && await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Communities.Join))
-                    {
+                @if (Model.Community.CanLeave && await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Communities.Join))
+                {
+                    <div class="mk-community-sidebar-footer">
                         <button type="button"
                                 class="btn btn-sm btn-outline-secondary w-100"
                                 id="DetailLeaveCommunityButton"
                                 data-community-id="@Model.Community.Id">
                             @L["LeaveCommunity"]
                         </button>
-                    }
-                </div>
+                    </div>
+                }
             </aside>
         </div>
     }
