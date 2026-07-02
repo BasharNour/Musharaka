@@ -1874,6 +1874,42 @@
     border: 1px solid var(--qd-border);
 }
 
+.mk-question-detail-rebuild .mk-qd-like-pill {
+    cursor: pointer;
+    text-decoration: none;
+    color: var(--qd-muted);
+    transition: all .15s ease;
+}
+
+.mk-question-detail-rebuild button.mk-qd-like-pill {
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.mk-question-detail-rebuild .mk-qd-like-pill:hover,
+.mk-question-detail-rebuild .mk-qd-like-pill:focus {
+    color: var(--qd-primary);
+    border-color: rgba(37, 99, 235, 0.35);
+    background: rgba(37, 99, 235, 0.06);
+}
+
+.mk-question-detail-rebuild .mk-qd-like-pill.is-liked {
+    color: var(--qd-primary);
+    border-color: rgba(37, 99, 235, 0.45);
+    background: rgba(37, 99, 235, 0.1);
+}
+
+.mk-question-detail-rebuild .mk-qd-like-pill-sm {
+    font-size: 0.75rem;
+    padding: 4px 9px;
+}
+
+.mk-question-detail-rebuild .mk-qd-answer-actions-row {
+    margin-top: 0;
+    padding-top: 8px;
+    border-top: none;
+}
+
 /* ----- Buttons (normal sized) ----- */
 .mk-question-detail-rebuild .mk-qd-btn {
     width: auto !important;
@@ -2134,14 +2170,6 @@
 @media (max-width: 576px) {
     .mk-question-detail-rebuild .mk-qd-row {
         flex-direction: column;
-    }
-
-    .mk-question-detail-rebuild .mk-qd-vote {
-        flex-direction: row;
-        width: auto;
-        flex: 0 0 auto;
-        align-self: flex-start;
-        gap: 8px;
     }
 
     .mk-question-detail-rebuild .mk-qd-comments {

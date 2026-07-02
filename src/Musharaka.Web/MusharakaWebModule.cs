@@ -170,26 +170,26 @@ public class MusharakaWebModule : AbpModule
     {
         Configure<RazorPagesOptions>(options =>
         {
-            options.Conventions.AuthorizePage("/Questions/Index", MusharakaPermissions.Questions.Default);
-            options.Conventions.AuthorizePage("/Questions/Detail", MusharakaPermissions.Questions.Default);
+            options.Conventions.AllowAnonymousToPage("/Questions/Index");
+            options.Conventions.AllowAnonymousToPage("/Questions/Detail");
             options.Conventions.AuthorizePage("/Questions/CreateModal", MusharakaPermissions.Questions.Create);
             options.Conventions.AuthorizePage("/Questions/EditModal", MusharakaPermissions.Questions.Edit);
             options.Conventions.AuthorizePage("/Questions/CreateAnswerModal", MusharakaPermissions.Answers.Create);
             options.Conventions.AuthorizePage("/Questions/EditAnswerModal", MusharakaPermissions.Answers.Edit);
             options.Conventions.AuthorizePage("/Questions/EditCommentModal", MusharakaPermissions.Comments.Edit);
 
-            options.Conventions.AuthorizePage("/Courses/Index", MusharakaPermissions.Courses.Default);
+            options.Conventions.AllowAnonymousToPage("/Courses/Index");
             options.Conventions.AuthorizePage("/Courses/CreateModal", MusharakaPermissions.Courses.Create);
             options.Conventions.AuthorizePage("/Courses/EditModal", MusharakaPermissions.Courses.Edit);
 
-            options.Conventions.AuthorizePage("/Tags/Index", MusharakaPermissions.Tags.Default);
+            options.Conventions.AllowAnonymousToPage("/Tags/Index");
             options.Conventions.AuthorizePage("/Tags/CreateModal", MusharakaPermissions.Tags.Create);
             options.Conventions.AuthorizePage("/Tags/EditModal", MusharakaPermissions.Tags.Edit);
 
-            options.Conventions.AuthorizePage("/Communities/Index", MusharakaPermissions.Communities.Default);
+            options.Conventions.AllowAnonymousToPage("/Communities/Index");
             options.Conventions.AuthorizePage("/Communities/Detail", MusharakaPermissions.Communities.Default);
 
-            options.Conventions.AuthorizePage("/Challenges/Index", MusharakaPermissions.Challenges.Default);
+            options.Conventions.AllowAnonymousToPage("/Challenges/Index");
             options.Conventions.AuthorizePage("/Challenges/CreateModal", MusharakaPermissions.Challenges.Create);
             options.Conventions.AuthorizePage("/Challenges/EditModal", MusharakaPermissions.Challenges.Edit);
 

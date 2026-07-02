@@ -24,6 +24,7 @@ public class CourseResourceAppService : MusharakaAppService, ICourseResourceAppS
         _courseRepository = courseRepository;
     }
 
+    [AllowAnonymous]
     public async Task<List<CourseResourceDto>> GetListByCourseIdAsync(Guid courseId)
     {
         var course = await _courseRepository.GetAsync(courseId);
@@ -35,6 +36,7 @@ public class CourseResourceAppService : MusharakaAppService, ICourseResourceAppS
             .ToList();
     }
 
+    [AllowAnonymous]
     public async Task<CourseResourceDto> GetAsync(Guid id)
     {
         var resource = await _resourceRepository.GetAsync(id);

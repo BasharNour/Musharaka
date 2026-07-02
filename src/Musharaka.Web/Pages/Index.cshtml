@@ -28,12 +28,22 @@
         ("/Courses", "fa fa-graduation-cap", L["Courses"].Value, L["QuickCoursesDesc"].Value),
         ("/Tags", "fa fa-tag", L["Tags"].Value, L["QuickTagsDesc"].Value),
         ("/Communities", "fa fa-users", L["Communities"].Value, L["QuickCommunitiesDesc"].Value),
-        ("/Challenges", "fa fa-trophy", L["Challenges"].Value, L["QuickChallengesDesc"].Value),
-        ("/AiAssistant", "fa fa-robot", L["AiAssistant"].Value, L["QuickAiAssistantDesc"].Value),
-        ("/Reputation", "fa fa-star", L["Reputation"].Value, L["QuickReputationDesc"].Value),
-        ("/Profile", "fa fa-user", L["MyAccount"].Value, L["QuickProfileDesc"].Value),
-        ("/Certificates", "fa fa-certificate", L["Certificates"].Value, L["QuickCertificatesDesc"].Value)
     };
+
+    if (CurrentUser.IsAuthenticated)
+    {
+        quickLinks.Add(("/Challenges", "fa fa-trophy", L["Challenges"].Value, L["QuickChallengesDesc"].Value));
+    }
+
+    quickLinks.Add(("/AiAssistant", "fa fa-robot", L["AiAssistant"].Value, L["QuickAiAssistantDesc"].Value));
+    quickLinks.Add(("/Reputation", "fa fa-star", L["Reputation"].Value, L["QuickReputationDesc"].Value));
+
+    if (CurrentUser.IsAuthenticated)
+    {
+        quickLinks.Add(("/Profile", "fa fa-user", L["MyAccount"].Value, L["QuickProfileDesc"].Value));
+    }
+
+    quickLinks.Add(("/Certificates", "fa fa-certificate", L["Certificates"].Value, L["QuickCertificatesDesc"].Value));
 
     var howItWorks = new[]
     {

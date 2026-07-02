@@ -44,12 +44,14 @@ public class CourseAppService : MusharakaAppService, ICourseAppService
         _courseResourceRepository = courseResourceRepository;
     }
 
+    [AllowAnonymous]
     public async Task<CourseDto> GetAsync(Guid id)
     {
         var course = await _repository.GetAsync(id);
         return ObjectMapper.Map<Course, CourseDto>(course);
     }
 
+    [AllowAnonymous]
     public async Task<PagedResultDto<CourseDto>> GetListAsync(CourseListFilterDto input)
     {
         var queryable = await _repository.GetQueryableAsync();

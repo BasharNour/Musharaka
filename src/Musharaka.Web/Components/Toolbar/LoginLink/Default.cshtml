@@ -1,4 +1,13 @@
 ﻿@using Microsoft.AspNetCore.Mvc.Localization
 @using Musharaka.Localization
 @inject IHtmlLocalizer<MusharakaResource> L
-<a class="nav-link" role="button" href="~/Account/Login">Login</a>
+@{
+    var returnUrl = (Context.Request.Path + Context.Request.QueryString).ToString();
+    if (string.IsNullOrEmpty(returnUrl))
+    {
+        returnUrl = "/";
+    }
+    var encodedReturnUrl = Uri.EscapeDataString(returnUrl);
+}
+<a class="nav-link" role="button" href="~/Account/Login?ReturnUrl=@encodedReturnUrl">@L["Login"]</a>
+<a class="nav-link" role="button" href="~/Account/Register?ReturnUrl=@encodedReturnUrl">@L["Register"]</a>

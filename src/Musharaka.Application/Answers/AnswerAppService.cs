@@ -76,6 +76,7 @@ public class AnswerAppService : MusharakaAppService, IAnswerAppService
         return new PagedResultDto<AnswerDto>(totalCount, dtos);
     }
 
+    [AllowAnonymous]
     public async Task<List<AnswerDto>> GetListByQuestionIdAsync(Guid questionId)
     {
         var question = await _questionRepository.GetAsync(questionId);

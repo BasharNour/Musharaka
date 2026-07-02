@@ -29,6 +29,7 @@ public class ChallengeAppService : MusharakaAppService, IChallengeAppService
         _reputationRepository = reputationRepository;
     }
 
+    [AllowAnonymous]
     public async Task<List<ChallengeDto>> GetListAsync()
     {
         var queryable = await _challengeRepository.GetQueryableAsync();
@@ -37,6 +38,7 @@ public class ChallengeAppService : MusharakaAppService, IChallengeAppService
         return await MapToDtosAsync(challenges);
     }
 
+    [AllowAnonymous]
     public async Task<ChallengeDto> GetAsync(Guid id)
     {
         var challenge = await _challengeRepository.GetAsync(id);
@@ -44,6 +46,7 @@ public class ChallengeAppService : MusharakaAppService, IChallengeAppService
         return dtos[0];
     }
 
+    [AllowAnonymous]
     public async Task<List<ChallengeLeaderboardEntryDto>> GetLeaderboardAsync(Guid id)
     {
         var participants = await _participantRepository.GetListAsync(p => p.ChallengeId == id);

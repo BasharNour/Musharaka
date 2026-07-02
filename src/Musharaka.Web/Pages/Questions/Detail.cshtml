@@ -10,6 +10,11 @@
 @inject IStringLocalizer<MusharakaResource> L
 @inject IAuthorizationService AuthorizationService
 
+@{
+    var canVote = await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Votes.Create);
+    var loginReturnUrl = Uri.EscapeDataString(HttpContext.Request.Path + HttpContext.Request.QueryString);
+}
+
 @section scripts {
     <abp-script src="/Pages/Questions/Detail.js" />
 }
@@ -42,34 +47,6 @@
             <article class="mk-qd-card mk-qd-question">
                 <div class="mk-qd-row">
 
-                    <div class="mk-qd-vote">
-                        @if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Votes.Create))
-                        {
-                            <button type="button"
-                                    class="btn vote-button mk-qd-vote-btn mk-qd-vote-up"
-                                    data-target-type="@((int)VoteTargetType.Question)"
-                                    data-question-id="@Model.Question.Id"
-                                    data-vote-value="@((int)VoteValue.Upvote)"
-                                    data-score-selector="#QuestionScore"
-                                    title="@L["Upvote"]">
-                                <i class="fa fa-arrow-up"></i>
-                            </button>
-                        }
-                        <div class="mk-qd-score" id="QuestionScore">@Model.QuestionScore</div>
-                        @if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Votes.Create))
-                        {
-                            <button type="button"
-                                    class="btn vote-button mk-qd-vote-btn mk-qd-vote-down"
-                                    data-target-type="@((int)VoteTargetType.Question)"
-                                    data-question-id="@Model.Question.Id"
-                                    data-vote-value="@((int)VoteValue.Downvote)"
-                                    data-score-selector="#QuestionScore"
-                                    title="@L["Downvote"]">
-                                <i class="fa fa-arrow-down"></i>
-                            </button>
-                        }
-                    </div>
-
                     <div class="mk-qd-content">
 
                         <div class="mk-qd-head">
@@ -96,6 +73,26 @@
                         <div class="mk-qd-text">@Model.Question.Body</div>
 
                         <div class="mk-qd-actions">
+                            @if (canVote)
+                            {
+                                <button type="button"
+                                        class="mk-qd-action-pill mk-qd-like-pill vote-button like-button"
+                                        data-target-type="@((int)VoteTargetType.Question)"
+                                        data-question-id="@Model.Question.Id"
+                                        data-vote-value="@((int)VoteValue.Upvote)"
+                                        data-score-selector="#QuestionScore"
+                                        title="@L["Like"]">
+                                    <i class="fa fa-thumbs-up me-1"></i><span id="QuestionScore">@Model.QuestionScore</span>
+                                </button>
+                            }
+                            else
+                            {
+                                <a href="/Account/Login?ReturnUrl=@loginReturnUrl"
+                                   class="mk-qd-action-pill mk-qd-like-pill mk-qd-like-pill-guest"
+                                   title="@L["Like"]">
+                                    <i class="fa fa-thumbs-up me-1"></i><span>@Model.QuestionScore</span>
+                                </a>
+                            }
                             <span class="mk-qd-action-pill"><i class="fa fa-comment me-1"></i>@Model.QuestionComments.Count @L["Comments"]</span>
                             <span class="mk-qd-action-pill"><i class="fa fa-reply me-1"></i>@Model.Answers.Count @L["Answers"]</span>
                             @if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Answers.Create))
@@ -184,34 +181,6 @@
                     <div class="answer-item mk-qd-card mk-qd-answer @(answer.IsAccepted ? "mk-qd-answer-accepted" : null)" data-answer-id="@answer.Id">
                         <div class="mk-qd-row">
 
-                            <div class="mk-qd-vote">
-                                @if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Votes.Create))
-                                {
-                                    <button type="button"
-                                            class="btn vote-button mk-qd-vote-btn mk-qd-vote-up"
-                                            data-target-type="@((int)VoteTargetType.Answer)"
-                                            data-answer-id="@answer.Id"
-                                            data-vote-value="@((int)VoteValue.Upvote)"
-                                            data-score-selector="#@answerScoreId"
-                                            title="@L["Upvote"]">
-                                        <i class="fa fa-arrow-up"></i>
-                                    </button>
-                                }
-                                <div class="mk-qd-score" id="@answerScoreId">@Model.GetAnswerScore(answer.Id)</div>
-                                @if (await AuthorizationService.IsGrantedAsync(MusharakaPermissions.Votes.Create))
-                                {
-                                    <button type="button"
-                                            class="btn vote-button mk-qd-vote-btn mk-qd-vote-down"
-                                            data-target-type="@((int)VoteTargetType.Answer)"
-                                            data-answer-id="@answer.Id"
-                                            data-vote-value="@((int)VoteValue.Downvote)"
-                                            data-score-selector="#@answerScoreId"
-                                            title="@L["Downvote"]">
-                                        <i class="fa fa-arrow-down"></i>
-                                    </button>
-                                }
-                            </div>
-
                             <div class="mk-qd-content">
 
                                 <div class="mk-qd-head mk-qd-answer-head">
@@ -248,6 +217,29 @@
                                 </div>
 
                                 <div class="mk-qd-text mk-qd-answer-text">@answer.Body</div>
+
+                                <div class="mk-qd-actions mk-qd-answer-actions-row">
+                                    @if (canVote)
+                                    {
+                                        <button type="button"
+                                                class="mk-qd-action-pill mk-qd-like-pill mk-qd-like-pill-sm vote-button like-button"
+                                                data-target-type="@((int)VoteTargetType.Answer)"
+                                                data-answer-id="@answer.Id"
+                                                data-vote-value="@((int)VoteValue.Upvote)"
+                                                data-score-selector="#@answerScoreId"
+                                                title="@L["Like"]">
+                                            <i class="fa fa-thumbs-up me-1"></i><span id="@answerScoreId">@Model.GetAnswerScore(answer.Id)</span>
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <a href="/Account/Login?ReturnUrl=@loginReturnUrl"
+                                           class="mk-qd-action-pill mk-qd-like-pill mk-qd-like-pill-sm mk-qd-like-pill-guest"
+                                           title="@L["Like"]">
+                                            <i class="fa fa-thumbs-up me-1"></i><span>@Model.GetAnswerScore(answer.Id)</span>
+                                        </a>
+                                    }
+                                </div>
 
                                 @* ---------- Answer comments ---------- *@
                                 <div class="comments-section mk-qd-comments mk-qd-answer-comments">

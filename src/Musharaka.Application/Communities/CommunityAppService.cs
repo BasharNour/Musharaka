@@ -51,6 +51,7 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
         _permissionChecker = permissionChecker;
     }
 
+    [AllowAnonymous]
     public async Task<PagedResultDto<CommunityDto>> GetListAsync(CommunityListFilterDto input)
     {
         var queryable = await _communityRepository.GetQueryableAsync();
@@ -144,6 +145,7 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
         return await MapToHomeCommunitySummariesAsync(communities);
     }
 
+    [AllowAnonymous]
     public async Task<CommunityDto> GetAsync(Guid id)
     {
         var community = await _communityRepository.GetAsync(id);

@@ -44,12 +44,14 @@ public class QuestionAppService : MusharakaAppService, IQuestionAppService
         _reputationManager = reputationManager;
     }
 
+    [AllowAnonymous]
     public async Task<QuestionDto> GetAsync(Guid id)
     {
         var question = await _questionRepository.GetWithTagsAsync(id);
         return await ToDtoAsync(question);
     }
 
+    [AllowAnonymous]
     public async Task<PagedResultDto<QuestionDto>> GetListAsync(QuestionListFilterDto input)
     {
         var sorting = input.Sorting.IsNullOrWhiteSpace() ? "CreationTime desc" : input.Sorting;

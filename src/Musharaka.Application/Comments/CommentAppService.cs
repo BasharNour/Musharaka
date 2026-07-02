@@ -25,6 +25,7 @@ public class CommentAppService : MusharakaAppService, ICommentAppService
         return (await MapToDtosAsync(new List<Comment> { comment })).Single();
     }
 
+    [AllowAnonymous]
     public async Task<List<CommentDto>> GetListByQuestionIdAsync(Guid questionId)
     {
         var comments = await _commentRepository.GetListAsync(c => c.QuestionId == questionId);
@@ -39,6 +40,7 @@ public class CommentAppService : MusharakaAppService, ICommentAppService
         return grouped.GetValueOrDefault(answerId) ?? new List<CommentDto>();
     }
 
+    [AllowAnonymous]
     public async Task<Dictionary<Guid, List<CommentDto>>> GetListByAnswerIdsAsync(IReadOnlyList<Guid> answerIds)
     {
         var result = new Dictionary<Guid, List<CommentDto>>();

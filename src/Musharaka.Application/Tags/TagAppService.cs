@@ -21,12 +21,14 @@ public class TagAppService : MusharakaAppService, ITagAppService
         _repository = repository;
     }
 
+    [AllowAnonymous]
     public async Task<TagDto> GetAsync(Guid id)
     {
         var tag = await _repository.GetAsync(id);
         return ObjectMapper.Map<Tag, TagDto>(tag);
     }
 
+    [AllowAnonymous]
     public async Task<PagedResultDto<TagDto>> GetListAsync(TagListFilterDto input)
     {
         var queryable = await _repository.GetQueryableAsync();

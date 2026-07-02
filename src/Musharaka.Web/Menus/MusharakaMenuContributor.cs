@@ -69,7 +69,7 @@ public class MusharakaMenuContributor : IMenuContributor
                 url: "/Questions",
                 icon: "fa fa-comments",
                 order: 2
-            ).RequirePermissions(MusharakaPermissions.Questions.Default)
+            )
         );
 
         context.Menu.AddItem(
@@ -79,7 +79,7 @@ public class MusharakaMenuContributor : IMenuContributor
                 url: "/Courses",
                 icon: "fa fa-graduation-cap",
                 order: 3
-            ).RequirePermissions(MusharakaPermissions.Courses.Default)
+            )
         );
 
         context.Menu.AddItem(
@@ -89,7 +89,7 @@ public class MusharakaMenuContributor : IMenuContributor
                 url: "/Tags",
                 icon: "fa fa-tags",
                 order: 4
-            ).RequirePermissions(MusharakaPermissions.Tags.Default)
+            )
         );
 
         context.Menu.AddItem(
@@ -99,18 +99,22 @@ public class MusharakaMenuContributor : IMenuContributor
                 url: "/Communities",
                 icon: "fa fa-users",
                 order: 5
-            ).RequirePermissions(MusharakaPermissions.Communities.Default)
+            )
         );
 
-        context.Menu.AddItem(
-            new ApplicationMenuItem(
-                MusharakaMenus.Challenges,
-                l["Menu:Challenges"],
-                url: "/Challenges",
-                icon: "fa fa-trophy",
-                order: 6
-            ).RequirePermissions(MusharakaPermissions.Challenges.Default)
-        );
+        var currentUser = context.ServiceProvider.GetRequiredService<ICurrentUser>();
+        if (currentUser.IsAuthenticated)
+        {
+            context.Menu.AddItem(
+                new ApplicationMenuItem(
+                    MusharakaMenus.Challenges,
+                    l["Menu:Challenges"],
+                    url: "/Challenges",
+                    icon: "fa fa-trophy",
+                    order: 6
+                )
+            );
+        }
 
         context.Menu.AddItem(
             new ApplicationMenuItem(
@@ -134,7 +138,6 @@ public class MusharakaMenuContributor : IMenuContributor
 
         if (await context.IsGrantedAsync(MusharakaPermissions.Reputation.Default))
         {
-            var currentUser = context.ServiceProvider.GetRequiredService<ICurrentUser>();
             if (currentUser.IsAuthenticated && currentUser.Id.HasValue)
             {
                 var userManager = context.ServiceProvider.GetRequiredService<IdentityUserManager>();
