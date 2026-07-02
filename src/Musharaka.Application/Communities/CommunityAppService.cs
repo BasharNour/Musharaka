@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
 using Musharaka.Courses;
 using Musharaka.Home;
 using Musharaka.Permissions;
@@ -11,6 +12,8 @@ using Volo.Abp;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.Authorization;
 using Volo.Abp.Authorization.Permissions;
+using Volo.Abp.BlobStoring;
+using Volo.Abp.Domain.Entities;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Users;
 
@@ -30,6 +33,7 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
     private readonly IRepository<Course, Guid> _courseRepository;
     private readonly IRepository<Question, Guid> _questionRepository;
     private readonly IPermissionChecker _permissionChecker;
+    private readonly IBlobContainer<CommunityChatAttachmentContainer> _chatBlobContainer;
 
     public CommunityAppService(
         IRepository<StudyCommunity, Guid> communityRepository,
@@ -42,7 +46,8 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
         IRepository<CommunityChatAttachment, Guid> chatAttachmentRepository,
         IRepository<Course, Guid> courseRepository,
         IRepository<Question, Guid> questionRepository,
-        IPermissionChecker permissionChecker)
+        IPermissionChecker permissionChecker,
+        IBlobContainer<CommunityChatAttachmentContainer> chatBlobContainer)
     {
         _communityRepository = communityRepository;
         _memberRepository = memberRepository;
@@ -55,6 +60,7 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
         _courseRepository = courseRepository;
         _questionRepository = questionRepository;
         _permissionChecker = permissionChecker;
+        _chatBlobContainer = chatBlobContainer;
     }
 
     [AllowAnonymous]
@@ -503,8 +509,24 @@ public class CommunityAppService : MusharakaAppService, ICommunityAppService
     private async Task DeleteCommunityChildrenAsync(Guid communityId)
     {
         await _joinRequestRepository.DeleteAsync(r => r.CommunityId == communityId);
-        await _chatAttachmentRepository.DeleteAsync(a => a.CommunityId == communityId);
-        await _chatMessageRepository.DeleteAsync(m => m.CommunityId == communityId);
+
+        var attachments = await _chatAttachmentRepository.GetListAsync(a => a.CommunityId == communityId);
+        foreach (var attachment in attachments)
+        {
+            await _chatBlobContainer.DeleteAsync(attachment.BlobName);
+        }
+
+        using (DataFilter.Disable<ISoftDelete>())
+        {
+            await (await _chatMessageRepository.GetQueryableAsync())
+                .Where(m => m.CommunityId == communityId)
+                .ExecuteDeleteAsync();
+        }
+
+        await (await _chatAttachmentRepository.GetQueryableAsync())
+            .Where(a => a.CommunityId == communityId)
+            .ExecuteDeleteAsync();
+
         await _postRepository.DeleteAsync(p => p.CommunityId == communityId);
         await _resourceRepository.DeleteAsync(r => r.CommunityId == communityId);
         await _channelRepository.DeleteAsync(c => c.CommunityId == communityId);
