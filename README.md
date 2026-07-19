@@ -1,68 +1,131 @@
 # Musharaka
 
-## About this solution
+## 📚 Overview
 
-This is a layered startup solution based on [Domain Driven Design (DDD)](https://abp.io/docs/latest/framework/architecture/domain-driven-design) practises. All the fundamental ABP modules are already installed. Check the [Application Startup Template](https://abp.io/docs/latest/solution-templates/layered-web-application) documentation for more info.
+Musharaka is a full-stack academic collaboration platform developed as a graduation project. The platform enables university students to ask and answer academic questions, collaborate through course-based communities, communicate using real-time chat, and enhance their learning experience through AI-powered assistance and gamification.
 
-### Pre-requirements
+The system was built using the ABP Framework and follows a layered architecture based on Domain-Driven Design (DDD) principles.
 
-* [.NET10.0+ SDK](https://dotnet.microsoft.com/download/dotnet)
-* [Node v18 or 20](https://nodejs.org/en)
+---
 
-### Configurations
+## ✨ Features
 
-The solution comes with a default configuration that works out of the box. However, you may consider to change the following configuration before running your solution:
+- Course-based Questions & Answers
+- Course Communities
+- Real-time Chat using SignalR
+- AI Learning Assistant
+- Reputation System
+- Challenges & Leaderboards
+- Badges, Achievements & Certificates
+- Voting & Comments
+- Search, Filtering & Pagination
+- Role-Based Authorization
+- Admin Dashboard
 
-* Check the `ConnectionStrings` in `appsettings.json` files under the `Musharaka.Web` and `Musharaka.DbMigrator` projects and change it if you need.
+---
 
-### Before running the application
+## 🛠 Technologies
 
-* Run `abp install-libs` command on your solution folder to install client-side package dependencies. This step is automatically done when you create a new solution, if you didn't especially disabled it. However, you should run it yourself if you have first cloned this solution from your source control, or added a new client-side package dependency to your solution.
-* Run `Musharaka.DbMigrator` to create the initial database. This step is also automatically done when you create a new solution, if you didn't especially disabled it. This should be done in the first run. It is also needed if a new database migration is added to the solution later.
+- ASP.NET Core (.NET 10)
+- ABP Framework
+- Entity Framework Core
+- SQL Server
+- SignalR
+- Razor Pages
+- Bootstrap 5
+- JavaScript
+- Git & GitHub
 
-#### Generating a Signing Certificate
+---
 
-In the production environment, you need to use a production signing certificate. ABP Framework sets up signing and encryption certificates in your application and expects an `openiddict.pfx` file in your application.
+## 🏗 Architecture
 
-To generate a signing certificate, you can use the following command:
+The application follows the ABP Layered Architecture:
+
+- Domain Layer
+- Application Layer
+- Entity Framework Core Layer
+- Web Layer (MVC / Razor Pages)
+
+The project also follows Domain-Driven Design (DDD) principles to provide a modular, maintainable, and scalable architecture.
+
+---
+
+## 📸 Screenshots
+
+Suggested screenshots:
+
+- Public Home Page
+  <img width="624" height="351" alt="image" src="https://github.com/user-attachments/assets/bff46317-7f96-40b1-a8d6-89153f167893" />
+
+- User Dashboard
+  <img width="624" height="351" alt="image" src="https://github.com/user-attachments/assets/a3126781-27c1-42a9-b1d4-8ab82c912b75" />
+
+- Questions List 
+  <img width="624" height="351" alt="image" src="https://github.com/user-attachments/assets/a430e627-3f19-4c48-a2d0-604f95ed04b2" />
+
+- Question Details 
+  <img width="624" height="351" alt="image" src="https://github.com/user-attachments/assets/9b28303e-4060-42fe-a552-7c85e35205d6" />
+
+- Communities 
+  <img width="624" height="351" alt="image" src="https://github.com/user-attachments/assets/379aca3e-eaa0-4a15-93dc-66bc7405da3b" />
+
+- Challenges
+  <img width="624" height="351" alt="image" src="https://github.com/user-attachments/assets/dcb3fbe3-3aa1-49ad-821b-9911ed2be80c" />
+
+- AI Assistant Interface
+  <img width="624" height="351" alt="image" src="https://github.com/user-attachments/assets/7cbc2639-471c-40c3-af67-307c9fea8f53" />
+
+- User Profile and Account Management
+  <img width="624" height="351" alt="image" src="https://github.com/user-attachments/assets/03405683-97c0-480a-9e19-baef1592f182" />
+
+-Administrator Dashboard
+<img width="624" height="351" alt="image" src="https://github.com/user-attachments/assets/2a6fc904-51ee-443c-b26e-08d5cfdd4cdc" />
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- .NET 10 SDK
+- SQL Server
+- Node.js 18 or later
+
+### Installation
+
+Clone the repository:
 
 ```bash
-dotnet dev-certs https -v -ep openiddict.pfx -p fd6f236a-7bb6-4ab4-9ee6-76490ef46229
+git clone https://github.com/your-username/Musharaka.git
 ```
 
-> `fd6f236a-7bb6-4ab4-9ee6-76490ef46229` is the password of the certificate, you can change it to any password you want.
+Navigate to the project:
 
-It is recommended to use **two** RSA certificates, distinct from the certificate(s) used for HTTPS: one for encryption, one for signing.
+```bash
+cd Musharaka
+```
 
-For more information, please refer to: [OpenIddict Certificate Configuration](https://documentation.openiddict.com/configuration/encryption-and-signing-credentials.html#registering-a-certificate-recommended-for-production-ready-scenarios)
+Run the database migrations:
 
-> Also, see the [Configuring OpenIddict](https://abp.io/docs/latest/Deployment/Configuring-OpenIddict#production-environment) documentation for more information.
+```bash
+dotnet run --project src/Musharaka.DbMigrator
+```
 
-### Solution structure
+Start the application:
 
-This is a layered monolith application that consists of the following applications:
+```bash
+dotnet run --project src/Musharaka.Web
+```
 
-* `Musharaka.DbMigrator`: A console application which applies the migrations and also seeds the initial data. It is useful on development as well as on production environment.
-* `Musharaka.Web`: ASP.NET Core MVC / Razor Pages application that is the essential web application of the solution.
+---
 
-#### Test Projects
+## 👥 Contributors
 
-The `test` folder contains the following test projects:
+Developed as a Software Engineering Graduation Project.
 
-* `Musharaka.Application.Tests`: Application layer tests.
-* `Musharaka.Domain.Tests`: Domain layer tests.
-* `Musharaka.EntityFrameworkCore.Tests`: Entity Framework Core integration tests.
+---
 
+## 📄 License
 
-
-
-## Deploying the application
-
-Deploying an ABP application follows the same process as deploying any .NET or ASP.NET Core application. However, there are important considerations to keep in mind. For detailed guidance, refer to ABP's [deployment documentation](https://abp.io/docs/latest/Deployment/Index).
-
-### Additional resources
-
-You can see the following resources to learn more about your solution and the ABP Framework:
-
-* [Web Application Development Tutorial](https://abp.io/docs/latest/tutorials/book-store/part-1)
-* [Application Startup Template](https://abp.io/docs/latest/startup-templates/application/index)
+This project was developed for educational purposes as part of a university graduation project.
